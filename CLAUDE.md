@@ -16,7 +16,7 @@ Foydalanuvchi bilan muloqot tili — o'zbekcha.
 - @react-three/postprocessing + postprocessing (N8AO, Bloom, ACES, Vignette, SMAA) — alohida `Effects` chunk'i, tur ekranga chiqqandan keyin yuklanadi
 - Edge Functions: `create-staff` (admin), `send-lead` (ommaviy, zayavka → Telegram)
 
-Buyruqlar: `npm run dev`, `npm run build`, `npm run preview`. Test va linter sozlanmagan — har o'zgarishdan keyin `npm run build` ishlatiladi.
+Buyruqlar: `npm run dev`, `npm run build`, `npm run preview`. Node `>=20.19` (`package.json` → `engines`). Test va linter sozlanmagan — har o'zgarishdan keyin `npm run build` ishlatiladi.
 
 `.env` (gitda yo'q, namunasi `.env.example`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY` (publishable/anon kalit).
 Service role kaliti hech qachon frontendga yoki gitga tushmasligi kerak — u faqat Edge Function muhitida.
@@ -125,6 +125,13 @@ SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. T
 
 Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (hozircha 004 va 005 schema.sql ga kiritilmagan — schema.sql qayta ishga tushirilsa, 004 va 005 ni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati qaytadi).
 
+## Deploy (Vercel)
+
+- `vercel.json`: framework `vite`, chiqish `dist`, barcha yo'llar `index.html` ga (SPA rewrite; mavjud fayllar — `/assets`, `/tour` — avval beriladi), `/assets/*` uchun 1 yillik immutable kesh.
+- Vercel → Settings → Environment Variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY` (Production va Preview). Ular build vaqtida bundle'ga yoziladi — o'zgarsa qayta deploy kerak.
+- Supabase → Authentication → URL Configuration: Site URL = Vercel domeni, Redirect URLs ga `https://<domen>/login` va `https://<domen>/reset-password` (kod `window.location.origin` ishlatadi).
+- `send-lead` secreti `SITE_URL` ni Vercel domeniga yangilang (Telegram xabaridagi havolalar).
+
 ## Edge Functions va secretlar
 
 - Deploy: `npx supabase functions deploy <nom> --remote=dkseutvhviwhfcptcegl --no-verify-jwt --use-api` (ikkala funksiyada `verify_jwt` o'chiq, `supabase/config.jsonc`).
@@ -135,7 +142,7 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
 
 - Ranglar (`@theme`): ivory `#faf8f3` (fon), beige `#e8dfd0`, beige-dark `#d8ccb7`, ink `#1f1f1f`, ink-soft `#4a4844`, muted `#77726a`, gold `#b8975a`, gold-dark `#977a44`. Holat ranglari: yashil `#3f6b4a`/`#5c9a6b`, qizil `#a2473c`/`#b4483c`, pending fon `#f6efe0`.
 - Shriftlar: sarlavhalar Playfair Display (`font-serif`, weight 500), matn Inter.
-- Klasslar: `.container-lux`, `.eyebrow` (kichik katta harfli gold yorliq), `.btn` + `.btn-primary | -outline | -gold | -ghost | -danger`, `.card-lux` (oq, beige chegara, `rounded-[1.25rem]`), `.card-hover` (hoverda 2px ko'tariladi), `.input-lux`, `.link-underline`.
+- Klasslar: `.container-lux`, `.eyebrow` (sarlavha ustidagi kichik gold yorliq, oddiy yozuvda — uppercase va keng harf oralig'isiz), `.btn` + `.btn-primary | -outline | -gold | -ghost | -danger`, `.card-lux` (oq, beige chegara, `rounded-[1.25rem]`), `.card-hover` (hoverda 2px ko'tariladi), `.input-lux`, `.link-underline`.
 - Tugmalar: pill shakl, hoverda 1px ko'tariladi, bosilganda `scale(0.98)`. Ease: `--ease-lux` / `EASE_LUX`.
 - Sahifa shabloni: `<Page>` (fade-and-rise), dashboardda `PageHeader` → kontent; kartalar `card-lux`; bo'sh holat `EmptyState`.
 - Har bir foydalanuvchi amali uchun toast (`useToast().show(t('...'))`).
@@ -152,7 +159,7 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
 - Sonli shakllar: `_one` / `_other` (ru da `_few`, `_many` ham). Ko'pligi kerak bo'lmasa, base kalit + `{{count}}` yetadi.
 - Validatorlar matn emas, i18n kalit qaytaradi (`utils/validation.js`, `tError`).
 - Kalit nomlari bo'lim bo'yicha: `nav`, `auth`, `catalog`, `detail`, `property`, `amenities`, `compare`, `favorites`, `recent`, `profile`, `listing.status`, `listingForm`, `seller`, `admin.users`, `admin.properties`, `admin.overview`, `dashboard.<role>`.
-- Narx: USD, `formatPrice` (ijara uchun `/oy`). Sana: `formatDate(value, i18n.resolvedLanguage)`.
+- Narx: USD, `formatPrice` (ijara uchun `/oy`). Sana: `formatDate(value, i18n.resolvedLanguage)` → uz `16-dekabr, 2026` (oy nomlari qo'lda, brauzerlarda uz CLDR yo'q), ru `16 декабря 2026 г.`, en `16 December 2026`; vaqt bilan — `formatDateTime`. `Intl.DateTimeFormat` ni `uz` uchun to'g'ridan-to'g'ri ishlatmang.
 
 ## Bajarilgan ishlar
 

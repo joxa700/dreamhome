@@ -1,6 +1,6 @@
 // "$125,000" for every language — USD reads most naturally in this form.
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-const DATE_LOCALES = { uz: 'uz-Latn-UZ', ru: 'ru-RU', en: 'en-GB' };
+const DATE_LOCALES = { ru: 'ru-RU', en: 'en-GB' };
 
 export const formatUsd = (value) => usd.format(Number(value) || 0);
 
@@ -15,15 +15,27 @@ export function formatArea(value) {
   return Number.isInteger(n) ? String(n) : n.toFixed(1);
 }
 
+// Browsers ship little or no Uzbek CLDR data (Chrome prints "2026 M12 16"),
+// so Uzbek dates are built by hand in the form people write them: "16-dekabr, 2026".
+const UZ_MONTHS = [
+  'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
+  'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr',
+];
+const pad = (n) => String(n).padStart(2, '0');
+const uzDate = (d) => `${d.getDate()}-${UZ_MONTHS[d.getMonth()]}, ${d.getFullYear()}`;
+
+/** "16-dekabr, 2026" · "16 декабря 2026 г." · "16 December 2026" */
 export function formatDate(value, lng) {
-  return new Intl.DateTimeFormat(DATE_LOCALES[lng] ?? 'en-GB', { dateStyle: 'long' }).format(new Date(value));
+  const d = new Date(value);
+  if (lng === 'uz') return uzDate(d);
+  return new Intl.DateTimeFormat(DATE_LOCALES[lng] ?? 'en-GB', { dateStyle: 'long' }).format(d);
 }
 
-/** Date and time, e.g. "17 dekabr 2026, 14:05". */
+/** "16-dekabr, 2026, 14:05" · "16 дек. 2026 г., 14:05" · "16 Dec 2026, 14:05" */
 export function formatDateTime(value, lng) {
-  return new Intl.DateTimeFormat(DATE_LOCALES[lng] ?? 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(
-    new Date(value)
-  );
+  const d = new Date(value);
+  if (lng === 'uz') return `${uzDate(d)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return new Intl.DateTimeFormat(DATE_LOCALES[lng] ?? 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(d);
 }
 
 /** "Yunusobod, Toshkent" */

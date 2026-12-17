@@ -9,9 +9,9 @@ import { PlusIcon } from '../../../components/ui/Icons';
 import { Avatar } from '../../../components/layout/UserMenu';
 import { staffAction, staffErrorKey } from '../../../lib/staffApi';
 import AddStaffModal from './AddStaffModal';
+import { formatDate } from '../../../utils/format';
 
 const FILTERS = ['all', 'buyer', 'seller', 'admin'];
-const DATE_LOCALES = { uz: 'uz-Latn-UZ', ru: 'ru-RU', en: 'en-GB' };
 
 const ROLE_BADGE = {
   admin: 'bg-ink text-white',
@@ -119,11 +119,6 @@ export default function AdminUsers() {
         (!q || [u.full_name, u.email, u.phone].some((v) => v?.toLowerCase().includes(q)))
     );
   }, [users, filter, query]);
-
-  const dateFmt = useMemo(
-    () => new Intl.DateTimeFormat(DATE_LOCALES[i18n.resolvedLanguage] ?? 'en-GB', { dateStyle: 'medium' }),
-    [i18n.resolvedLanguage]
-  );
 
   const runAction = async () => {
     const { action, user } = confirm;
@@ -254,7 +249,7 @@ export default function AdminUsers() {
                         <StatusBadge active={u.is_active} />
                       </td>
                       <td className="px-5 py-4 whitespace-nowrap text-ink-soft">
-                        {dateFmt.format(new Date(u.created_at))}
+                        {formatDate(u.created_at, i18n.resolvedLanguage)}
                       </td>
                       <td className="px-5 py-4">
                         <RowActions user={u} busy={busyId === u.id} onAsk={ask} />
@@ -287,7 +282,7 @@ export default function AdminUsers() {
                   </div>
                   <div>
                     <dt className="text-xs text-muted">{t('admin.users.columns.created')}</dt>
-                    <dd className="mt-0.5">{dateFmt.format(new Date(u.created_at))}</dd>
+                    <dd className="mt-0.5">{formatDate(u.created_at, i18n.resolvedLanguage)}</dd>
                   </div>
                   <div>
                     <dt className="text-xs text-muted">{t('admin.users.columns.status')}</dt>

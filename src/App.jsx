@@ -8,10 +8,10 @@ import Home from './pages/Home';
 import Properties from './pages/Properties';
 import PropertyDetail from './pages/PropertyDetail';
 import Compare from './pages/Compare';
-import PlaceholderPage from './pages/PlaceholderPage';
 import Contact from './pages/Contact';
 import { TourLoader } from './components/tour/TourLoader';
 import NotFound from './pages/NotFound';
+import Spinner from './components/ui/Spinner';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import ForgotPassword from './pages/auth/ForgotPassword';
@@ -32,6 +32,8 @@ const AdminUsers = lazy(() => import('./pages/dashboard/admin/AdminUsers'));
 const LeadsPage = lazy(() => import('./pages/dashboard/LeadsPage'));
 // The 3D tour (and three.js with it) never enters the main bundle.
 const PropertyTour = lazy(() => import('./pages/PropertyTour'));
+// About carries the calculator, the map and the scroll story: loaded on demand.
+const About = lazy(() => import('./pages/About'));
 
 /**
  * Builds /<role> routes for a dashboard.
@@ -78,7 +80,14 @@ export default function App() {
         <Route path="properties" element={<Properties />} />
         <Route path="properties/:id" element={<PropertyDetail />} />
         <Route path="compare" element={<Compare />} />
-        <Route path="about" element={<PlaceholderPage page="about" />} />
+        <Route
+          path="about"
+          element={
+            <Suspense fallback={<Spinner fullPage />}>
+              <About />
+            </Suspense>
+          }
+        />
         <Route path="contact" element={<Contact />} />
 
         {/* Guests only */}

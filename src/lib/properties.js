@@ -189,3 +189,22 @@ export async function fetchFavoriteProperties(userId, { limit } = {}) {
     .filter((p) => p && p.status === 'approved' && !p.is_hidden)
     .map(normalize);
 }
+
+/* ---------------------------------------------------------------------
+ * About page: live platform figures
+ * ------------------------------------------------------------------- */
+
+/** { total, cities: { Toshkent: 15, … }, tour, sale, rent } — approved, visible listings only. */
+export async function fetchPlatformStats() {
+  const { data, error } = await publicProperties('city, listing_type, has_3d_tour');
+  if (error) throw error;
+  const stats = { total: 0, cities: {}, tour: 0, sale: 0, rent: 0 };
+  for (const row of data ?? []) {
+    stats.total += 1;
+    if (row.city) stats.cities[row.city] = (stats.cities[row.city] ?? 0) + 1;
+    if (row.has_3d_tour) stats.tour += 1;
+    if (row.listing_type === 'sale') stats.sale += 1;
+    if (row.listing_type === 'rent') stats.rent += 1;
+  }
+  return stats;
+}

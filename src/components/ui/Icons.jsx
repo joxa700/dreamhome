@@ -212,3 +212,16 @@ export const TagIcon = make(
     <circle cx="7.5" cy="8.5" r="1.3" />
   </>
 );
+export const SendIcon = make(<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" />);
+export const CalculatorIcon = make(
+  <>
+    <rect x="5" y="3" width="14" height="18" rx="2" />
+    <path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01" />
+  </>
+);
+export const ClipboardCheckIcon = make(
+  <>
+    <path d="M9 4h6v3H9zM9 5.5H6.5A1.5 1.5 0 0 0 5 7v12.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15" />
+    <path d="m9 14 2 2 4-4" />
+  </>
+);

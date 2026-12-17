@@ -536,7 +536,8 @@
       "compare": "Taqqoslash",
       "tour": "3D virtual tur",
       "favorited": "Saralangan",
-      "compared": "Taqqoslashda"
+      "compared": "Taqqoslashda",
+      "mortgage": "Ipotekani hisoblash"
     },
     "gallery": {
       "open": "Galereyani ochish",
@@ -952,6 +953,158 @@
       "title": "3D turni yuklab bo'lmadi",
       "text": "Internet aloqasini tekshirib, sahifani qayta yuklang",
       "retry": "Qayta yuklash"
+    }
+  },
+  "about": {
+    "hero": {
+      "eyebrow": "Biz haqimizda",
+      "title": "Toshkent, Samarqand va Buxorodagi uylar uchun tekshirilgan katalog",
+      "text": "DREAMHOME — kvartira, hovli uy va villalarni sotish va ijaraga berish uchun platforma. Har bir e'lon katalogga chiqishidan oldin administrator tomonidan tekshiriladi, sotuvchi bilan bog'lanish esa bitta qisqa formadan iborat.",
+      "facts": {
+        "cities": "3 ta shahar",
+        "languages": "O'zbek, rus va ingliz tillarida",
+        "currency": "Narxlar AQSh dollarida"
+      },
+      "catalog": "Katalogni ko'rish",
+      "mortgage": "Ipotekani hisoblash",
+      "imageAlt": "Yorug' zamonaviy kvartira interyeri"
+    },
+    "journey": {
+      "eyebrow": "Qanday ishlaydi",
+      "title": "E'lonning yo'li",
+      "text": "Sotuvchi e'lon qo'shgan paytdan xaridorning zayavkasi jamoaga yetib kelguncha — besh qadam.",
+      "steps": {
+        "submit": {
+          "title": "Sotuvchi e'lon qo'shadi",
+          "text": "Kabinetdagi 5 qadamli forma: narx, manzil, xonalar, qulayliklar va 10 tagacha rasm. Rasmlar yuklanishdan oldin brauzerning o'zida siqiladi."
+        },
+        "review": {
+          "title": "Admin tekshiradi",
+          "text": "Yangi e'lon «Tekshiruvda» holatida turadi. Administrator uni tasdiqlaydi yoki sababini yozib rad etadi. Tahrirlangan e'lon ham qayta tekshiruvga tushadi."
+        },
+        "catalog": {
+          "title": "Katalogda chiqadi",
+          "text": "Faqat tasdiqlangan e'lonlar ko'rinadi. Ularni shahar, tuman, narx, xonalar soni va maydon bo'yicha filtrlash mumkin."
+        },
+        "lead": {
+          "title": "Xaridor zayavka qoldiradi",
+          "text": "E'lon sahifasida ism va +998 raqamni qoldirish kifoya. Buning uchun ro'yxatdan o'tish shart emas."
+        },
+        "telegram": {
+          "title": "Telegram'ga keladi",
+          "text": "Zayavka darhol jamoaning Telegram chatiga yuboriladi, sotuvchi esa uni kabinetidagi «Zayavkalar» bo'limida ko'radi."
+        }
+      },
+      "mock": {
+        "formTitle": "Yangi e'lon",
+        "price": "Narx",
+        "area": "Maydon",
+        "photos": "Rasmlar",
+        "send": "Tekshiruvga yuborish",
+        "listingTitle": "3 xonali kvartira, Yunusobod",
+        "place": "Yunusobod, Toshkent",
+        "checkPhotos": "Rasmlar",
+        "checkPrice": "Narx va maydon",
+        "checkAddress": "Manzil",
+        "approve": "Tasdiqlash",
+        "reject": "Rad etish",
+        "name": "Ismingiz",
+        "nameValue": "Aziz",
+        "phone": "Telefon",
+        "sendLead": "Zayavka yuborish",
+        "chat": "DREAMHOME zayavkalar",
+        "bot": "bot",
+        "newLead": "Yangi zayavka",
+        "inCabinet": "Sotuvchi kabinetida ham ko'rinadi"
+      }
+    },
+    "map": {
+      "eyebrow": "Shaharlar",
+      "title": "Uchta shahar, bitta katalog",
+      "text": "Shahar ustiga olib boring — hozir nechta e'lon borligini ko'rasiz. Bossangiz, katalog shu shahar bo'yicha ochiladi.",
+      "aria": "O'zbekiston xaritasi: Toshkent, Samarqand va Buxoro",
+      "cities": {
+        "Toshkent": "Toshkent",
+        "Samarqand": "Samarqand",
+        "Buxoro": "Buxoro"
+      }
+    },
+    "stats": {
+      "eyebrow": "Jonli raqamlar",
+      "title": "Katalog hozir",
+      "text": "Raqamlar sahifa ochilganda to'g'ridan-to'g'ri bazadan olinadi va faqat tasdiqlangan, ko'rinib turgan e'lonlarni hisoblaydi.",
+      "error": "Raqamlarni hozir yuklab bo'lmadi. Sahifani keyinroq yangilang.",
+      "approved": "Tasdiqlangan e'lonlar",
+      "cities": "Shaharlar",
+      "tour": "3D turli e'lonlar",
+      "saleRent": "Sotuv / ijara",
+      "saleRentLine": "{{sale}} ta sotuv, {{rent}} ta ijara"
+    },
+    "mortgage": {
+      "eyebrow": "Kalkulyator",
+      "title": "Ipoteka kalkulyatori",
+      "text": "Narx, boshlang'ich to'lov, foiz stavkasi va muddatni kiriting — oylik to'lov va ortiqcha to'lovni ko'rasiz.",
+      "price": "Uy narxi",
+      "down": "Boshlang'ich to'lov",
+      "rate": "Yillik foiz stavkasi",
+      "rateHint": "Stavkani bankingizdan bilib, o'zingiz kiriting.",
+      "ratePlaceholder": "Masalan, bankingiz taklifi",
+      "years": "Muddat",
+      "yearsSuffix": "yil",
+      "monthly": "Oylik to'lov",
+      "enterRate": "Hisoblash uchun yillik foiz stavkasini kiriting.",
+      "total": "Jami to'lanadi",
+      "overpay": "Ortiqcha to'lov (foizlar)",
+      "chartAria": "Jami summa tarkibi: boshlang'ich to'lov, kredit summasi va foizlar",
+      "parts": {
+        "down": "Boshlang'ich to'lov",
+        "loan": "Kredit summasi",
+        "interest": "Foizlar"
+      },
+      "disclaimer": "Hisob annuitet usulida (har oy teng to'lov) va taxminiy. Bank komissiyalari, sug'urta va boshqa shartlar hisobga olinmagan."
+    },
+    "faq": {
+      "eyebrow": "Savol-javob",
+      "title": "Ko'p beriladigan savollar",
+      "items": {
+        "whoPosts": {
+          "q": "Kim e'lon joylashtira oladi?",
+          "a": "E'lonlarni faqat sotuvchi akkauntlari joylashtiradi — bunday akkauntni administrator ochadi. Mulkingizni sotmoqchi bo'lsangiz, «Aloqa» sahifasida «Mulkingizni soting» arizasini qoldiring, jamoa siz bilan bog'lanadi."
+        },
+        "moderation": {
+          "q": "E'lon qachon katalogda paydo bo'ladi?",
+          "a": "Administrator tasdiqlagandan keyin. Rad etilsa, sotuvchi sababini kabinetida ko'radi. Tasdiqlangan e'lon tahrirlansa yoki rasmlari o'zgarsa, u yana tekshiruvga qaytadi."
+        },
+        "contact": {
+          "q": "Sotuvchi bilan qanday bog'lanaman?",
+          "a": "E'lon sahifasidagi «Sotuvchi bilan bog'lanish» tugmasini bosing va ismingiz bilan telefon raqamingizni qoldiring. Zayavka sotuvchining kabinetiga va jamoaning Telegram chatiga tushadi, siz bilan telefon orqali bog'lanishadi."
+        },
+        "account": {
+          "q": "Ro'yxatdan o'tish shartmi?",
+          "a": "Katalogni ko'rish, taqqoslash va zayavka qoldirish uchun — yo'q. Akkaunt sevimli e'lonlarni saqlash uchun kerak. Taqqoslash ro'yxati va yaqinda ko'rilgan e'lonlar brauzeringizda saqlanadi."
+        },
+        "privacy": {
+          "q": "Telefon raqamimni kim ko'radi?",
+          "a": "Zayavkangizni faqat siz yozgan e'lonning sotuvchisi va administrator ko'radi. Sotuvchilarning telefon raqamlari ham sayt sahifalarida ochiq ko'rsatilmaydi."
+        },
+        "prices": {
+          "q": "Narxlar qaysi valyutada?",
+          "a": "Barcha narxlar AQSh dollarida. Ijara e'lonlarida narx bir oy uchun ko'rsatiladi."
+        },
+        "tour": {
+          "q": "3D tur nima?",
+          "a": "«3D tur» belgisi bor e'lonlarda kvartirani brauzerning o'zida ko'rish mumkin: yuqoridan reja ko'rinishi, ichkarida xonama-xona yurish, kunduzgi va kechki yorug'lik. Hech narsa o'rnatish kerak emas."
+        },
+        "mortgage": {
+          "q": "Ipoteka kalkulyatori qanchalik aniq?",
+          "a": "U har oy teng to'lov (annuitet) formulasi bilan hisoblaydi, stavkani esa siz o'zingiz kiritasiz. Natija taxminiy: bankning komissiyalari, sug'urta va boshqa shartlari hisobga olinmaydi."
+        }
+      }
+    },
+    "cta": {
+      "title": "Savollaringiz bormi?",
+      "text": "Savolingizni yozing yoki mulkingizni sotish uchun ariza qoldiring — jamoamiz siz bilan telefon orqali bog'lanadi.",
+      "button": "Bizga yozish"
     }
   }
 }

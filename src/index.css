@@ -337,3 +337,51 @@
     }
   }
 }
+
+/* ---------------------------------------------------------- About: range slider */
+@layer components {
+  .range-lux {
+    --fill: 0%;
+    appearance: none;
+    height: 1.5rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range-lux::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--color-gold) var(--fill), var(--color-beige) var(--fill));
+  }
+  .range-lux::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--color-beige);
+  }
+  .range-lux::-moz-range-progress {
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--color-gold);
+  }
+  .range-lux::-webkit-slider-thumb {
+    appearance: none;
+    margin-top: -8px;
+    height: 20px;
+    width: 20px;
+    border-radius: 9999px;
+    background: #fff;
+    border: 1.5px solid var(--color-gold-dark);
+    box-shadow: 0 2px 6px rgb(31 31 31 / 0.15);
+    transition: transform 0.25s var(--ease-lux);
+  }
+  .range-lux::-moz-range-thumb {
+    height: 18px;
+    width: 18px;
+    border-radius: 9999px;
+    background: #fff;
+    border: 1.5px solid var(--color-gold-dark);
+  }
+  .range-lux:hover::-webkit-slider-thumb,
+  .range-lux:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+}

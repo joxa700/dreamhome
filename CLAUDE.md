@@ -41,6 +41,8 @@ src/
   components/
     layout/               Navbar, Footer, UserMenu (Avatar), LanguageSwitcher, Logo
     property/             PropertyCard (FavoriteButton), Gallery, FiltersPanel, CompareBar, amenities.js
+    about/                ListingJourney (scroll-hikoya, 5 qadam), CityMap (sxematik SVG xarita), LiveStats (count-up),
+                          MortgageCalculator (annuitet, stavkani foydalanuvchi kiritadi), Faq
     leads/                LeadForm (PhoneField, honeypot), ContactSellerModal
     tour/                 floorplan.js (xonalar, devorlar, hammom qoplamasi, mebel joylashuvi — toza ma'lumot),
                           Apartment (qobiq, `shell.grow`), Furniture (Poly Haven GLB + Built), Built.js (o'zimiz modellagan
@@ -50,7 +52,7 @@ src/
     dashboard/DashboardUI.jsx   PageHeader, StatCard, StatusBadge, EmptyState, ConfirmModal, FilterTabs
     ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, ImageWithFallback
   layouts/                MainLayout (Navbar + Footer + CompareBar), DashboardLayout (sidebar)
-  pages/                  Home, Properties, PropertyDetail, PropertyTour, Contact, Compare, auth/*,
+  pages/                  Home, Properties, PropertyDetail, PropertyTour, Contact, Compare, About (lazy), auth/*,
                           dashboard/LeadsPage (seller + admin), dashboard/{buyer,seller,admin}/*
 public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (ambientCG PBR, 128/512/1024 WebP),
                           env/ (HDRI + deraza ortidagi panorama), CREDITS.md — har bir asset manbasi (hammasi CC0)
@@ -66,7 +68,7 @@ supabase/
 
 ## Marshrutlar
 
-- Ommaviy: `/`, `/properties`, `/properties/:id`, `/compare`, `/about` (placeholder), `/contact` (`?type=sell` → sotish arizasi)
+- Ommaviy: `/`, `/properties`, `/properties/:id`, `/compare`, `/about` (`?price=` + `#mortgage` → kalkulyator shu narx bilan), `/contact` (`?type=sell` → sotish arizasi)
 - `/properties/:id/tour` — to'liq ekranli 3D tur, MainLayout'dan tashqarida, faqat `has_3d_tour = true` uchun
 - Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/forgot-password`. Kirgandan keyin `location.state.from` ga, bo'lmasa rol sahifasiga qaytaradi.
 - `/buyer` — overview, `favorites`, `recent`, `profile`
@@ -201,12 +203,16 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - ACES Filmic, N8AO, Bloom, Vignette, SMAA; sifat Yuqori/O'rta (avto: telefon → O'rta, FPS < 26 → O'rta, qo'lda tanlov `dh_tour_quality`)
 - Progressiv yuklash: 128px teksturalar → 512/1024, HDRI, panorama va effektlar xonadon ko'ringandan keyin
 
+**Day 6 — About sahifasi**
+- `/about`: missiya, "E'lonning yo'li" (scroll bilan yonadigan 5 qadam + UI illyustratsiyalar), O'zbekiston SVG xaritasi (hover → shahardagi e'lonlar soni, bosish → katalog filtri), jonli statistika (`fetchPlatformStats`), ipoteka kalkulyatori, FAQ, CTA
+- E'lon sahifasida (faqat sotuv) "Ipotekani hisoblash" → `/about?price=<narx>#mortgage`
+- Soxta jamoa, sharh yoki raqamlar yo'q — hamma raqam bazadan, kalkulyatorda bank stavkalari yo'q
+
 ## Ochiq ishlar
 
 - Sotuvchi va admin oqimlari haqiqiy akkauntlar bilan to'liq sinalmagan (migratsiya 004 ishga tushirilgandan keyin)
 - 3D tur hozircha bitta kvartira modeli (flagship rejasi) — har bir `has_3d_tour` e'lon shu modelni ko'rsatadi
 - 3D tur assetlarini qayta tayyorlash skripti repoda yo'q (gltf-transform simplify/meshopt/WebP, sharp bilan tekstura to'plamlari) — tartib `public/tour/CREDITS.md` da
-- `/about` — placeholder
 - Telegram oqimi migratsiya 005 va secretlar qo'yilgandan keyin haqiqiy bot bilan sinalishi kerak
 - Asosiy JS paket ~900 KB (Vite ogohlantiradi); 3D tur chunk'i ~1.12 MB / 307 KB gzip + Effects ~380 KB / 185 KB gzip, faqat tur ochilganda.
   Tur assetlari jami 8.5 MB: birinchi ekrangacha ~3.2 MB (JS + modellar + 128px teksturalar), keyin Yuqori ~5 MB / O'rta ~2.5 MB

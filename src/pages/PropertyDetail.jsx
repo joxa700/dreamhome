@@ -13,6 +13,7 @@ import {
   BedIcon,
   ChevronRightIcon,
   CompareIcon,
+  CalculatorIcon,
   CubeIcon,
   HeartIcon,
   MessageIcon,
@@ -293,6 +294,15 @@ export default function PropertyDetail() {
               <div>
                 <p className="text-xs text-muted">{t('detail.fields.price')}</p>
                 <p className="mt-1 font-serif text-3xl">{price}</p>
+                {p.listing_type === 'sale' && (
+                  <Link
+                    to={`/about?price=${Math.round(Number(p.price) || 0)}#mortgage`}
+                    className="group mt-3 inline-flex min-h-11 items-center gap-2 text-sm text-gold-dark transition-colors hover:text-ink"
+                  >
+                    <CalculatorIcon className="h-4 w-4" />
+                    <span className="link-underline">{t('detail.actions.mortgage')}</span>
+                  </Link>
+                )}
               </div>
               <div className="hidden lg:block">{actions}</div>
 

@@ -536,7 +536,8 @@
       "compare": "Compare",
       "tour": "3D virtual tour",
       "favorited": "Saved",
-      "compared": "Comparing"
+      "compared": "Comparing",
+      "mortgage": "Calculate mortgage"
     },
     "gallery": {
       "open": "Open gallery",
@@ -952,6 +953,158 @@
       "title": "Couldn't load the 3D tour",
       "text": "Check your internet connection and reload the page",
       "retry": "Reload"
+    }
+  },
+  "about": {
+    "hero": {
+      "eyebrow": "About us",
+      "title": "A checked catalog of homes in Tashkent, Samarkand and Bukhara",
+      "text": "DREAMHOME is a platform for selling and renting apartments, houses and villas. An administrator checks every listing before it appears in the catalog, and reaching a seller takes one short form.",
+      "facts": {
+        "cities": "3 cities",
+        "languages": "In Uzbek, Russian and English",
+        "currency": "Prices in US dollars"
+      },
+      "catalog": "Browse the catalog",
+      "mortgage": "Calculate a mortgage",
+      "imageAlt": "Bright modern apartment interior"
+    },
+    "journey": {
+      "eyebrow": "How it works",
+      "title": "The path of a listing",
+      "text": "From the moment a seller adds a listing to a buyer’s request reaching the team — five steps.",
+      "steps": {
+        "submit": {
+          "title": "A seller adds a listing",
+          "text": "A 5-step form in the dashboard: price, address, rooms, amenities and up to 10 photos. Photos are compressed in the browser before upload."
+        },
+        "review": {
+          "title": "An admin reviews it",
+          "text": "A new listing waits as “In review”. An administrator approves it or rejects it with a reason. An edited listing goes back for review too."
+        },
+        "catalog": {
+          "title": "It appears in the catalog",
+          "text": "Only approved listings are visible. You can filter them by city, district, price, rooms and area."
+        },
+        "lead": {
+          "title": "A buyer sends a request",
+          "text": "On the listing page a name and a +998 number are enough. No sign-up needed."
+        },
+        "telegram": {
+          "title": "It arrives in Telegram",
+          "text": "The request goes straight to the team’s Telegram chat, and the seller sees it under “Leads” in their dashboard."
+        }
+      },
+      "mock": {
+        "formTitle": "New listing",
+        "price": "Price",
+        "area": "Area",
+        "photos": "Photos",
+        "send": "Send for review",
+        "listingTitle": "3-room apartment, Yunusobod",
+        "place": "Yunusobod, Tashkent",
+        "checkPhotos": "Photos",
+        "checkPrice": "Price and area",
+        "checkAddress": "Address",
+        "approve": "Approve",
+        "reject": "Reject",
+        "name": "Your name",
+        "nameValue": "Aziz",
+        "phone": "Phone",
+        "sendLead": "Send request",
+        "chat": "DREAMHOME requests",
+        "bot": "bot",
+        "newLead": "New request",
+        "inCabinet": "Also in the seller’s dashboard"
+      }
+    },
+    "map": {
+      "eyebrow": "Cities",
+      "title": "Three cities, one catalog",
+      "text": "Hover over a city to see how many listings it has right now. Click to open the catalog filtered by that city.",
+      "aria": "Map of Uzbekistan: Tashkent, Samarkand and Bukhara",
+      "cities": {
+        "Toshkent": "Tashkent",
+        "Samarqand": "Samarkand",
+        "Buxoro": "Bukhara"
+      }
+    },
+    "stats": {
+      "eyebrow": "Live figures",
+      "title": "The catalog right now",
+      "text": "These figures come straight from the database when the page opens and count only approved, visible listings.",
+      "error": "The figures could not be loaded. Please refresh the page later.",
+      "approved": "Approved listings",
+      "cities": "Cities",
+      "tour": "Listings with a 3D tour",
+      "saleRent": "Sale / rent",
+      "saleRentLine": "{{sale}} for sale, {{rent}} for rent"
+    },
+    "mortgage": {
+      "eyebrow": "Calculator",
+      "title": "Mortgage calculator",
+      "text": "Enter the price, down payment, interest rate and term to see the monthly payment and the overpayment.",
+      "price": "Home price",
+      "down": "Down payment",
+      "rate": "Annual interest rate",
+      "rateHint": "Ask your bank for the rate and enter it yourself.",
+      "ratePlaceholder": "e.g. your bank’s offer",
+      "years": "Term",
+      "yearsSuffix": "years",
+      "monthly": "Monthly payment",
+      "enterRate": "Enter an annual interest rate to see the result.",
+      "total": "Total paid",
+      "overpay": "Overpayment (interest)",
+      "chartAria": "Breakdown of the total: down payment, loan amount and interest",
+      "parts": {
+        "down": "Down payment",
+        "loan": "Loan amount",
+        "interest": "Interest"
+      },
+      "disclaimer": "Annuity calculation (equal monthly payments), approximate. Bank fees, insurance and other terms are not included."
+    },
+    "faq": {
+      "eyebrow": "Questions",
+      "title": "Frequently asked questions",
+      "items": {
+        "whoPosts": {
+          "q": "Who can post listings?",
+          "a": "Only seller accounts post listings, and an administrator opens those accounts. If you want to sell your property, send a “Sell your property” request on the Contact page and the team will get in touch."
+        },
+        "moderation": {
+          "q": "When does a listing appear in the catalog?",
+          "a": "Once an administrator approves it. If it is rejected, the seller sees the reason in the dashboard. If an approved listing is edited or its photos change, it goes back for review."
+        },
+        "contact": {
+          "q": "How do I contact a seller?",
+          "a": "Press “Contact seller” on the listing page and leave your name and phone number. The request reaches the seller’s dashboard and the team’s Telegram chat, and they will call you."
+        },
+        "account": {
+          "q": "Do I need to sign up?",
+          "a": "Not to browse the catalog, compare listings or send a request. An account is needed to save favorites. Your compare list and recently viewed listings are kept in your browser."
+        },
+        "privacy": {
+          "q": "Who sees my phone number?",
+          "a": "Only the seller of the listing you wrote about and the administrator see your request. Sellers’ phone numbers are not shown on the site’s pages either."
+        },
+        "prices": {
+          "q": "What currency are prices in?",
+          "a": "All prices are in US dollars. Rental listings show the price per month."
+        },
+        "tour": {
+          "q": "What is the 3D tour?",
+          "a": "Listings marked “3D tour” can be explored right in the browser: a floor plan from above, a walk through the rooms, daylight and evening light. Nothing to install."
+        },
+        "mortgage": {
+          "q": "How accurate is the mortgage calculator?",
+          "a": "It uses the equal-payment (annuity) formula, and you enter the rate yourself. The result is approximate: bank fees, insurance and other terms are not included."
+        }
+      }
+    },
+    "cta": {
+      "title": "Have questions?",
+      "text": "Write us your question or send a request to sell your property — our team will call you back.",
+      "button": "Write to us"
     }
   }
 }

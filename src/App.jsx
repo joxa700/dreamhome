@@ -1,4 +1,4 @@
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout';
 import DashboardLayout from './layouts/DashboardLayout';
@@ -9,6 +9,8 @@ import Properties from './pages/Properties';
 import PropertyDetail from './pages/PropertyDetail';
 import Compare from './pages/Compare';
 import PlaceholderPage from './pages/PlaceholderPage';
+import Contact from './pages/Contact';
+import { TourLoader } from './components/tour/TourLoader';
 import NotFound from './pages/NotFound';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
@@ -27,6 +29,9 @@ const PropertyForm = lazy(() => import('./pages/dashboard/seller/PropertyForm'))
 const AdminOverview = lazy(() => import('./pages/dashboard/admin/AdminOverview'));
 const AdminProperties = lazy(() => import('./pages/dashboard/admin/AdminProperties'));
 const AdminUsers = lazy(() => import('./pages/dashboard/admin/AdminUsers'));
+const LeadsPage = lazy(() => import('./pages/dashboard/LeadsPage'));
+// The 3D tour (and three.js with it) never enters the main bundle.
+const PropertyTour = lazy(() => import('./pages/PropertyTour'));
 
 /**
  * Builds /<role> routes for a dashboard.
@@ -57,6 +62,16 @@ function dashboardRoutes(role, overview, sections) {
 export default function App() {
   return (
     <Routes>
+      {/* Full-screen 3D tour: no navbar / footer. */}
+      <Route
+        path="properties/:id/tour"
+        element={
+          <Suspense fallback={<TourLoader />}>
+            <PropertyTour />
+          </Suspense>
+        }
+      />
+
       <Route element={<MainLayout />}>
         {/* Public */}
         <Route index element={<Home />} />
@@ -64,7 +79,7 @@ export default function App() {
         <Route path="properties/:id" element={<PropertyDetail />} />
         <Route path="compare" element={<Compare />} />
         <Route path="about" element={<PlaceholderPage page="about" />} />
-        <Route path="contact" element={<PlaceholderPage page="contact" />} />
+        <Route path="contact" element={<Contact />} />
 
         {/* Guests only */}
         <Route element={<GuestRoute />}>
@@ -85,7 +100,7 @@ export default function App() {
           ['properties', <SellerProperties />],
           ['properties/new', <PropertyForm key="new" />],
           ['properties/:id/edit', <PropertyForm key="edit" />],
-          ['leads', 'leads'],
+          ['leads', <LeadsPage role="seller" />],
           ['profile', <ProfilePage role="seller" />],
           ['settings', <Navigate to="/seller/profile" replace />],
         ])}
@@ -93,7 +108,7 @@ export default function App() {
           ['properties', <AdminProperties />],
           ['moderation', <Navigate to="/admin/properties?tab=pending" replace />],
           ['users', <AdminUsers />],
-          ['leads', 'leads'],
+          ['leads', <LeadsPage role="admin" />],
           ['profile', <ProfilePage role="admin" />],
         ])}
 

@@ -12,6 +12,8 @@ Foydalanuvchi bilan muloqot tili — o'zbekcha.
 - i18next + react-i18next + browser-languagedetector
 - Supabase: Postgres + RLS, Auth (PKCE), Storage, Edge Function (`create-staff`, Deno)
 - recharts (admin grafiklari), browser-image-compression (rasmlarni brauzerda WebP ga siqish) — ikkalasi ham faqat kerak bo'lganda yuklanadi
+- three + @react-three/fiber + @react-three/drei — faqat 3D tur chunk'ida (`TourCanvas`), asosiy paketga tushmaydi
+- Edge Functions: `create-staff` (admin), `send-lead` (ommaviy, zayavka → Telegram)
 
 Buyruqlar: `npm run dev`, `npm run build`, `npm run preview`. Test va linter sozlanmagan — har o'zgarishdan keyin `npm run build` ishlatiladi.
 
@@ -33,30 +35,38 @@ src/
     listings.js           sotuvchi/admin: CRUD, rasm yuklash, moderatsiya, statistika, profil/avatar
     localList.js          localStorage ro'yxatlari: compare (max 3), recent (oxirgi 10)
     staffApi.js           create-staff Edge Function klienti
+    leads.js              send-lead klienti, +998 telefon maskasi, zayavkalar ro'yxati/holati, badge hisoblagichi
     images.js             Unsplash o'lcham yordamchisi, marketing rasmlari
   components/
     layout/               Navbar, Footer, UserMenu (Avatar), LanguageSwitcher, Logo
     property/             PropertyCard (FavoriteButton), Gallery, FiltersPanel, CompareBar, amenities.js
+    leads/                LeadForm (PhoneField, honeypot), ContactSellerModal
+    tour/                 floorplan.js (xonalar, devorlar, eshiklar, mebel — toza ma'lumot), Apartment, Furniture (Kenney GLB),
+                          materials.js (canvas teksturalar), TourCanvas (sahna, kamera, yorug'lik), TourLoader (three'siz)
     dashboard/DashboardUI.jsx   PageHeader, StatCard, StatusBadge, EmptyState, ConfirmModal, FilterTabs
     ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, ImageWithFallback
   layouts/                MainLayout (Navbar + Footer + CompareBar), DashboardLayout (sidebar)
-  pages/                  Home, Properties, PropertyDetail, Compare, auth/*, dashboard/{buyer,seller,admin}/*
+  pages/                  Home, Properties, PropertyDetail, PropertyTour, Contact, Compare, auth/*,
+                          dashboard/LeadsPage (seller + admin), dashboard/{buyer,seller,admin}/*
+public/tour/models/       Kenney Furniture Kit GLB modellari (CC0, litsenziya fayli yonida)
   utils/                  format.js, validation.js (i18n kalit qaytaradi), propertyFilters.js
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
   schema.sql              to'liq sxema (idempotent)
-  migrations/             002, 004 (pastga qarang)
+  migrations/             002, 004, 005 (pastga qarang)
   seed/003_demo_properties.sql   21 ta demo e'lon
   functions/create-staff/ admin uchun xodimlarni boshqarish
+  functions/send-lead/    ommaviy zayavka: validatsiya, spam himoyasi, insert, Telegram xabari
 ```
 
 ## Marshrutlar
 
-- Ommaviy: `/`, `/properties`, `/properties/:id`, `/compare`, `/about`, `/contact` (placeholder)
+- Ommaviy: `/`, `/properties`, `/properties/:id`, `/compare`, `/about` (placeholder), `/contact` (`?type=sell` → sotish arizasi)
+- `/properties/:id/tour` — to'liq ekranli 3D tur, MainLayout'dan tashqarida, faqat `has_3d_tour = true` uchun
 - Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/forgot-password`. Kirgandan keyin `location.state.from` ga, bo'lmasa rol sahifasiga qaytaradi.
 - `/buyer` — overview, `favorites`, `recent`, `profile`
-- `/seller` — overview, `properties`, `properties/new`, `properties/:id/edit`, `leads` (placeholder), `profile`
-- `/admin` — overview, `properties?tab=pending|approved|rejected|all`, `users`, `leads` (placeholder), `profile`
+- `/seller` — overview, `properties`, `properties/new`, `properties/:id/edit`, `leads?status=`, `profile`
+- `/admin` — overview, `properties?tab=pending|approved|rejected|all`, `users`, `leads?type=&status=`, `profile`
 - `ProtectedRoute roles={[...]}` login'ga `state.from` bilan yuboradi.
 
 ## Rollar mantiqi
@@ -75,7 +85,7 @@ supabase/
 | `properties` | seller_id, title, description, price, listing_type (sale/rent), property_type (apartment/house/villa), city, district, address, bedrooms, area_m2, floor, total_floors, condition (new/renovated/needs_repair), amenities text[], status (pending/approved/rejected), rejection_reason, is_hidden, has_3d_tour, created_at, updated_at |
 | `property_images` | property_id, url, sort_order (0 = muqova) |
 | `favorites` | (user_id, property_id) PK |
-| `leads` | property_id, name, phone, message (UI hali yo'q) |
+| `leads` | property_id, property_title (snapshot), type (property_inquiry/contact/sell_request), status (new/contacted/closed), name, phone (`+998XXXXXXXXX`), message (≤ 1000), created_at, updated_at |
 | `public_profiles` (view) | sotuvchi/admin ismi va avatari — telefonsiz |
 
 Yordamchi funksiyalar: `is_admin()`, `user_role()` (SECURITY DEFINER, RLS rekursiyasiz).
@@ -93,7 +103,7 @@ Storage bucketlari (public read):
 - **property_images:** ota e'lon ko'rinsa o'qiladi; yozish — e'lon egasi yoki admin.
 - **favorites:** faqat o'zinikini o'qish/qo'shish/o'chirish; faqat ko'rinadigan e'longa qo'shiladi.
 - **profiles:** o'zinikini o'qish/tahrirlash; admin hammasini.
-- **leads:** hamma faqat tasdiqlangan e'longa yozadi; sotuvchi o'z e'lonlarinikini, admin hammasini o'qiydi.
+- **leads (005):** brauzerdan INSERT yo'q — faqat `send-lead` (service role). Sotuvchi o'z e'lonlarinikini, admin hammasini o'qiydi va **faqat `status`** ni o'zgartiradi (column grant + `protect_lead_fields` triggeri). O'chirish — admin.
 - **Storage:** `property-images` ga faqat `<o'z id>/<o'z e'loni id>/` ichiga yuklash; o'chirish — egasi yoki admin. `avatars` — faqat o'z papkasi.
 
 Frontend RLS'ga tayanadi, lekin ommaviy so'rovlar baribir `approved` + `!is_hidden` ni aniq filtrlaydi (`lib/properties.js`), chunki sotuvchi/admin RLS bo'yicha ko'proq ko'radi.
@@ -106,8 +116,15 @@ SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. T
 2. `supabase/migrations/002_buyer_only_signup.sql` — ro'yxatdan o'tish faqat buyer
 3. `supabase/seed/003_demo_properties.sql` — demo e'lonlar (`v_email` dagi sotuvchi oldin yaratilgan bo'lishi kerak)
 4. `supabase/migrations/004_day3.sql` — `rejection_reason`, `updated_at`, qayta tasdiqlash triggerlari, RLS yangilanishi, `avatars` bucket
+5. `supabase/migrations/005_leads.sql` — leads: type/status/property_title, brauzerdan insert yopiladi, seller/admin status yangilaydi
 
-Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (hozircha 004 schema.sql ga kiritilmagan).
+Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (hozircha 004 va 005 schema.sql ga kiritilmagan — schema.sql qayta ishga tushirilsa, 004 va 005 ni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati qaytadi).
+
+## Edge Functions va secretlar
+
+- Deploy: `npx supabase functions deploy <nom> --remote=dkseutvhviwhfcptcegl --no-verify-jwt --use-api` (ikkala funksiyada `verify_jwt` o'chiq, `supabase/config.jsonc`).
+- `send-lead` secretlari: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `SITE_URL` — faqat `supabase secrets set` orqali, hech qachon frontend yoki gitga emas.
+- `send-lead` qoidalari: honeypot maydoni `website` (to'lsa — soxta muvaffaqiyat, hech narsa saqlanmaydi); bitta telefondan 10 daqiqada ko'pi bilan 3 ta; Telegram xatosi foydalanuvchiga ko'rsatilmaydi (zayavka baribir saqlanadi). Xato kodlari: `invalid_input` (+`fields`), `rate_limited`, `property_unavailable`, `server_error`.
 
 ## Dizayn tizimi
 
@@ -158,9 +175,16 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Sotuvchi kabineti: holat bo'yicha statistika, e'lonlar ro'yxati (tahrirlash, yashirish, o'chirish + storage tozalash), 5 qadamli forma (drag & drop rasmlar, siqish, tartiblash, muqova)
 - Admin kabineti: statistika kartalari, shahar (bar) va tur (donut) grafiklari, moderatsiya (tablar, qidiruv, ko'rish oynasi, tasdiqlash / sabab bilan rad etish / o'chirish), sidebar'da kutilayotganlar soni
 
+**Day 4 — zayavkalar va 3D tur**
+- Migratsiya 005, `send-lead` Edge Function (validatsiya, honeypot, 3 ta/10 daqiqa, Telegram HTML xabar, Toshkent vaqti)
+- E'lon sahifasi: "Sotuvchi bilan bog'lanish" modali (+998 maska, tayyor xabar); `/contact` sahifasi (savol / mulkni sotish)
+- Sotuvchi va admin "Zayavkalar" sahifasi: holat, tur, qidiruv filtrlari, holatni almashtirish, sidebar'da yangi zayavkalar badge'i
+- 3D tur `/properties/:id/tour`: 120 m² kvartira (6 xona), "Reja" (dollhouse, OrbitControls, xona yorliqlari) va "Ichkarida" (sudrab qarash, poldagi nuqtalar, eshiklar orqali yurish), kunduz/kechasi, ContactShadows, yuklanish foizi, WebGL fallback, dpr ≤ 1.5
+
 ## Ochiq ishlar
 
 - Sotuvchi va admin oqimlari haqiqiy akkauntlar bilan to'liq sinalmagan (migratsiya 004 ishga tushirilgandan keyin)
-- `leads` (mijoz so'rovlari) UI, "Sotuvchi bilan bog'lanish" va 3D tur tugmalari hali "tez kunda" toasti
-- `/about`, `/contact` — placeholder
-- Asosiy JS paket ~870 KB (Vite ogohlantiradi)
+- 3D tur hozircha bitta kvartira modeli (flagship rejasi) — har bir `has_3d_tour` e'lon shu modelni ko'rsatadi
+- `/about` — placeholder
+- Telegram oqimi migratsiya 005 va secretlar qo'yilgandan keyin haqiqiy bot bilan sinalishi kerak
+- Asosiy JS paket ~900 KB (Vite ogohlantiradi); 3D tur chunk'i ~1.09 MB / 298 KB gzip, faqat tur ochilganda

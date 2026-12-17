@@ -1,0 +1,126 @@
+import { supabase } from './supabase';
+
+/*
+ * Leads (zayavkalar).
+ * Visitors send them through the public "send-lead" Edge Function (it
+ * validates, rate-limits, stores and notifies Telegram). Sellers and admins
+ * read them straight from the table; RLS decides whose rows come back.
+ */
+
+export const LEAD_TYPES = ['property_inquiry', 'contact', 'sell_request'];
+export const LEAD_STATUSES = ['new', 'contacted', 'closed'];
+export const MESSAGE_MAX = 1000;
+
+const FUNCTION_NAME = 'send-lead';
+
+export class LeadError extends Error {
+  constructor(code, fields = null) {
+    super(code);
+    this.code = code;
+    this.fields = fields;
+  }
+}
+
+/** { type, name, phone, message, property_id?, website } → { ok, id } */
+export async function sendLead(payload) {
+  const { data, error } = await supabase.functions.invoke(FUNCTION_NAME, { body: payload });
+  if (!error) return data;
+
+  const response = error.context;
+  let body = null;
+  if (response && typeof response.json === 'function') {
+    try {
+      body = await response.json();
+    } catch {
+      body = null;
+    }
+  }
+  if (body?.error) throw new LeadError(body.error, body.fields ?? null);
+  if (response?.status === 404 || error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') {
+    throw new LeadError('network');
+  }
+  throw new LeadError('generic');
+}
+
+const ERROR_KEYS = {
+  rate_limited: 'leads.errors.rateLimited',
+  property_unavailable: 'leads.errors.propertyUnavailable',
+  invalid_input: 'leads.errors.invalidInput',
+  network: 'leads.errors.network',
+};
+export const leadErrorKey = (code) => ERROR_KEYS[code] ?? 'leads.errors.generic';
+
+const FIELD_KEYS = {
+  name_short: 'validation.nameShort',
+  name_long: 'leads.errors.nameLong',
+  phone_invalid: 'validation.phoneUz',
+  message_long: 'leads.errors.messageLong',
+};
+export const leadFieldKey = (code) => FIELD_KEYS[code] ?? 'leads.errors.invalidInput';
+
+/* --------------------------------------------------------------- phone */
+
+/** Keeps the 9 national digits of whatever was typed or pasted. */
+export function phoneDigits(value) {
+  let d = String(value ?? '').replace(/\D/g, '');
+  if (d.startsWith('998')) d = d.slice(3);
+  return d.slice(0, 9);
+}
+
+/** "901234567" → "+998 90 123 45 67" (partial input is formatted as typed). */
+export function formatUzPhone(value) {
+  const d = phoneDigits(value);
+  const parts = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean);
+  return ['+998', ...parts].join(' ');
+}
+
+/** "+998901234567" for the API, or null while incomplete. */
+export const phoneE164 = (value) => {
+  const d = phoneDigits(value);
+  return d.length === 9 ? `+998${d}` : null;
+};
+
+/* ---------------------------------------------------- dashboard side */
+
+export async function fetchLeads() {
+  const { data, error } = await supabase
+    .from('leads')
+    .select(
+      'id, type, status, name, phone, message, property_id, property_title, created_at, updated_at, ' +
+        'property:properties(id, title, price, listing_type, city, district, status, is_hidden, property_images(url, sort_order))'
+    )
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((lead) => {
+    const images = [...(lead.property?.property_images ?? [])].sort((a, b) => a.sort_order - b.sort_order);
+    return { ...lead, image: images[0]?.url ?? null };
+  });
+}
+
+export async function updateLeadStatus(id, status) {
+  const { data, error } = await supabase
+    .from('leads')
+    .update({ status })
+    .eq('id', id)
+    .select('id, status, updated_at')
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchNewLeadsCount() {
+  const { count, error } = await supabase
+    .from('leads')
+    .select('id', { count: 'exact', head: true })
+    .eq('status', 'new');
+  if (error) throw error;
+  return count ?? 0;
+}
+
+/* Lets the sidebar badge refresh after a status change. */
+const listeners = new Set();
+export const onLeadsChange = (fn) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+export const notifyLeadsChange = () => listeners.forEach((fn) => fn());

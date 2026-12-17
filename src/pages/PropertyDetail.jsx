@@ -7,7 +7,7 @@ import Gallery from '../components/property/Gallery';
 import PropertyCard from '../components/property/PropertyCard';
 import { amenityIcon } from '../components/property/amenities';
 import { Avatar } from '../components/layout/UserMenu';
-import { useToast } from '../components/ui/Toast';
+import ContactSellerModal from '../components/leads/ContactSellerModal';
 import {
   AreaIcon,
   BedIcon,
@@ -25,6 +25,9 @@ import { formatArea, formatDate, formatPrice, placeLabel } from '../utils/format
 import { useFavorites } from '../context/FavoritesContext';
 import { useCompare } from '../hooks/useCompare';
 import { pushRecent } from '../lib/localList';
+
+// Start downloading the tour (and three.js) as soon as the visitor reaches for the button.
+const preloadTour = () => import('./PropertyTour').then((m) => m.preloadScene());
 
 function DetailSkeleton() {
   return (
@@ -56,7 +59,6 @@ function Fact({ icon: Icon, label, value }) {
 export default function PropertyDetail() {
   const { id } = useParams();
   const { t, i18n } = useTranslation();
-  const toast = useToast();
   const favorites = useFavorites();
   const compare = useCompare();
 
@@ -64,6 +66,7 @@ export default function PropertyDetail() {
   const [seller, setSeller] = useState(null);
   const [similar, setSimilar] = useState([]);
   const [error, setError] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -115,7 +118,6 @@ export default function PropertyDetail() {
   if (property === null) return <NotFound />;
 
   const p = property;
-  const soon = () => toast.show(t('common.comingSoonToast'));
   const liked = favorites.isFavorite(p.id);
   const compared = compare.has(p.id);
   const price = formatPrice(p.price, p.listing_type, t);
@@ -140,7 +142,7 @@ export default function PropertyDetail() {
 
   const actions = (
     <div className="space-y-3">
-      <button type="button" onClick={soon} className="btn btn-primary w-full py-3.5">
+      <button type="button" onClick={() => setContactOpen(true)} className="btn btn-primary w-full py-3.5">
         <MessageIcon className="h-4 w-4" />
         {t('detail.actions.contact')}
       </button>
@@ -165,10 +167,16 @@ export default function PropertyDetail() {
         </button>
       </div>
       {p.has_3d_tour && (
-        <button type="button" onClick={soon} className="btn btn-gold w-full py-3.5">
+        <Link
+          to={`/properties/${p.id}/tour`}
+          onMouseEnter={preloadTour}
+          onFocus={preloadTour}
+          onTouchStart={preloadTour}
+          className="btn btn-gold w-full py-3.5"
+        >
           <CubeIcon className="h-4 w-4" />
           {t('detail.actions.tour')}
-        </button>
+        </Link>
       )}
     </div>
   );
@@ -326,6 +334,7 @@ export default function PropertyDetail() {
           </section>
         )}
       </div>
+      <ContactSellerModal property={p} open={contactOpen} onClose={() => setContactOpen(false)} />
     </Page>
   );
 }

@@ -501,6 +501,13 @@
       "verify_jwt": false,
       "import_map": "./functions/create-staff/deno.json",
       "entrypoint": "./functions/create-staff/index.ts"
+    },
+    "send-lead": {
+      "enabled": true,
+      // Public endpoint: visitors are not logged in.
+      "verify_jwt": false,
+      "import_map": "./functions/send-lead/deno.json",
+      "entrypoint": "./functions/send-lead/index.ts"
     }
   }
 }

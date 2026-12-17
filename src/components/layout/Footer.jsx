@@ -12,7 +12,7 @@ export default function Footer() {
       links: [
         { to: '/properties?listing=sale', label: t('footer.buy') },
         { to: '/properties?listing=rent', label: t('footer.rent') },
-        { to: '/contact', label: t('footer.sell') },
+        { to: '/contact?type=sell', label: t('footer.sell') },
       ],
     },
     {

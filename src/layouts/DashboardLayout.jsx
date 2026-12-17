@@ -17,6 +17,7 @@ import {
 import { Avatar } from '../components/layout/UserMenu';
 import Spinner from '../components/ui/Spinner';
 import { fetchPendingCount, onPendingChange } from '../lib/listings';
+import { fetchNewLeadsCount, onLeadsChange } from '../lib/leads';
 
 export const DASHBOARD_NAV = {
   buyer: [
@@ -30,37 +31,37 @@ export const DASHBOARD_NAV = {
     { to: '/seller', key: 'overview', icon: GridIcon, end: true },
     { to: '/seller/properties', key: 'listings', icon: ListIcon, end: true },
     { to: '/seller/properties/new', key: 'add', icon: PlusIcon },
-    { to: '/seller/leads', key: 'leads', icon: MessageIcon },
+    { to: '/seller/leads', key: 'leads', icon: MessageIcon, badge: 'leads' },
     { to: '/seller/profile', key: 'profile', icon: SettingsIcon },
   ],
   admin: [
     { to: '/admin', key: 'overview', icon: GridIcon, end: true },
     { to: '/admin/properties', key: 'properties', icon: CubeIcon, badge: 'pending' },
     { to: '/admin/users', key: 'users', icon: UsersIcon },
-    { to: '/admin/leads', key: 'leads', icon: MessageIcon },
+    { to: '/admin/leads', key: 'leads', icon: MessageIcon, badge: 'leads' },
     { to: '/admin/profile', key: 'profile', icon: SettingsIcon },
   ],
 };
 
-/** Number of listings waiting for moderation; refreshes after every admin action. */
-function usePendingCount(enabled) {
+/** A live count for a sidebar badge; refreshes on `subscribe` events and every minute. */
+function useLiveCount(enabled, fetchCount, subscribe) {
   const [count, setCount] = useState(null);
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
     const load = () =>
-      fetchPendingCount()
+      fetchCount()
         .then((n) => alive && setCount(n))
         .catch(() => {});
     load();
-    const off = onPendingChange(load);
+    const off = subscribe(load);
     const timer = setInterval(load, 60_000);
     return () => {
       alive = false;
       off();
       clearInterval(timer);
     };
-  }, [enabled]);
+  }, [enabled, fetchCount, subscribe]);
   return count;
 }
 
@@ -81,8 +82,12 @@ export default function DashboardLayout({ role }) {
   const { profile, user } = useAuth();
   const { pathname } = useLocation();
   const items = DASHBOARD_NAV[role];
-  const pending = usePendingCount(role === 'admin');
-  const badges = { pending };
+  // Listings waiting for moderation (admin) and new leads (seller, admin).
+  const pending = useLiveCount(role === 'admin', fetchPendingCount, onPendingChange);
+  const leads = useLiveCount(role !== 'buyer', fetchNewLeadsCount, onLeadsChange);
+  const badges = { pending, leads };
+  const badgeLabel = (badge) =>
+    t(badge === 'leads' ? 'dashboard.newLeadsBadge' : 'dashboard.pendingBadge', { count: badges[badge] ?? 0 });
 
   return (
     <div className="container-lux grid gap-8 py-8 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:py-14">
@@ -113,7 +118,7 @@ export default function DashboardLayout({ role }) {
                   <>
                     <Icon className="h-[1.1rem] w-[1.1rem]" />
                     {t(`dashboard.${role}.nav.${key}`)}
-                    {badge && <Badge value={badges[badge]} label={t('dashboard.pendingBadge', { count: badges[badge] ?? 0 })} />}
+                    {badge && <Badge value={badges[badge]} label={badgeLabel(badge)} />}
                   </>
                 )}
               </NavLink>
@@ -139,7 +144,7 @@ export default function DashboardLayout({ role }) {
               <>
                 <Icon className="h-4 w-4" />
                 {t(`dashboard.${role}.nav.${key}`)}
-                {badge && <Badge value={badges[badge]} label={t('dashboard.pendingBadge', { count: badges[badge] ?? 0 })} />}
+                {badge && <Badge value={badges[badge]} label={badgeLabel(badge)} />}
               </>
             )}
           </NavLink>

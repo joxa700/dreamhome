@@ -109,7 +109,7 @@
     "contact": {
       "eyebrow": "Contact",
       "title": "Get in touch",
-      "subtitle": "Have questions? A contact form will be available here soon."
+      "subtitle": "Ask a question or let us sell your property — a manager will call you back."
     },
     "notFound": {
       "eyebrow": "404",
@@ -180,7 +180,8 @@
     "passwordMin": "Password must be at least {{count}} characters",
     "passwordWeak": "Password must contain at least one letter and one digit",
     "passwordMatch": "Passwords do not match",
-    "phone": "Enter a valid phone number"
+    "phone": "Enter a valid phone number",
+    "phoneUz": "Enter the full number: +998 and 9 digits"
   },
   "errors": {
     "invalidCredentials": "Incorrect email or password.",
@@ -221,7 +222,7 @@
         "overview": "Overview",
         "listings": "My listings",
         "add": "New listing",
-        "leads": "Client leads",
+        "leads": "Leads",
         "settings": "Settings",
         "profile": "My profile"
       },
@@ -248,7 +249,8 @@
       }
     },
     "loadError": "Couldn't load the data.",
-    "pendingBadge": "Listings waiting for review: {{count}}"
+    "pendingBadge": "Listings waiting for review: {{count}}",
+    "newLeadsBadge": "New leads: {{count}}"
   },
   "admin": {
     "users": {
@@ -766,6 +768,185 @@
       "submitted": "Sent to the administrator for review",
       "error": "Couldn't save the listing. Try again — uploaded photos are kept.",
       "saved": "Changes saved"
+    }
+  },
+  "leads": {
+    "types": {
+      "property_inquiry": "Property inquiry",
+      "contact": "Message",
+      "sell_request": "Sell request"
+    },
+    "status": {
+      "new": "New",
+      "contacted": "Contacted",
+      "closed": "Closed"
+    },
+    "form": {
+      "name": "Your name",
+      "namePlaceholder": "e.g. Aziz Karimov",
+      "phone": "Phone number",
+      "message": "Message",
+      "defaultMessage": "I'm interested in this home",
+      "submit": "Send",
+      "honeypot": "Website",
+      "consent": "By sending this form you agree that we may call you."
+    },
+    "modal": {
+      "title": "Contact the seller",
+      "subtitle": "Leave your number — the seller will call to arrange a viewing.",
+      "submit": "Send inquiry"
+    },
+    "success": {
+      "title": "Your request is sent",
+      "text": {
+        "property_inquiry": "The seller will call the number you left shortly.",
+        "contact": "Our manager will contact you during working hours.",
+        "sell_request": "A manager will call to go through the details of your property."
+      },
+      "again": "Write again",
+      "close": "Close"
+    },
+    "toast": {
+      "sent": "Request sent",
+      "status": "Status changed: {{status}}",
+      "error": "Could not save the status. Please try again."
+    },
+    "errors": {
+      "rateLimited": "Too many requests from this number. Try again in 10 minutes.",
+      "propertyUnavailable": "This listing is no longer available.",
+      "invalidInput": "Please check your details and send again.",
+      "network": "Cannot reach the server. Check your connection and try again.",
+      "generic": "Could not send the request. Please try again shortly.",
+      "nameLong": "Name must be 80 characters or fewer",
+      "messageLong": "Message must be 1000 characters or fewer"
+    },
+    "dashboard": {
+      "title": "Leads",
+      "subtitle": {
+        "seller": "Requests from clients about your listings.",
+        "admin": "Every lead on the site: property inquiries, messages and sell requests."
+      },
+      "statusLabel": "Status",
+      "typeLabel": "Lead type",
+      "all": "All",
+      "allTypes": "All types",
+      "search": "Search by name, phone or listing",
+      "call": "Call",
+      "more": "Read more",
+      "less": "Show less",
+      "propertyRemoved": "Listing deleted",
+      "openProperty": "Open listing",
+      "emptyFiltered": "No leads match this filter",
+      "empty": {
+        "title": "No leads yet",
+        "text": {
+          "seller": "When a client taps \"Contact the seller\" on your listing, the request shows up here.",
+          "admin": "Every request sent from the site shows up here and in Telegram."
+        }
+      }
+    }
+  },
+  "contactPage": {
+    "chooseLabel": "Request type",
+    "options": {
+      "contact": {
+        "title": "Ask a question",
+        "text": "About choosing a home, prices or the platform"
+      },
+      "sell_request": {
+        "title": "Sell your property",
+        "text": "We list your apartment, house or villa"
+      }
+    },
+    "formTitle": {
+      "contact": "Write your question",
+      "sell_request": "Tell us about your property"
+    },
+    "placeholder": {
+      "contact": "What kind of home are you looking for, or what would you like to ask?",
+      "sell_request": "Property type, city and district, area, rooms, expected price"
+    },
+    "submit": {
+      "contact": "Send question",
+      "sell_request": "Send request"
+    },
+    "photoAlt": "Modern residential building",
+    "steps": {
+      "contact": {
+        "eyebrow": "What happens next",
+        "s1": {
+          "title": "A manager gets it",
+          "text": "Your message reaches our team right away."
+        },
+        "s2": {
+          "title": "We call you",
+          "text": "We call the number you left during working hours."
+        },
+        "s3": {
+          "title": "Homes that fit",
+          "text": "We pick matching homes from the catalog."
+        }
+      },
+      "sell_request": {
+        "eyebrow": "How selling starts",
+        "s1": {
+          "title": "Request",
+          "text": "A few lines about the property are enough."
+        },
+        "s2": {
+          "title": "Call with a manager",
+          "text": "We agree on price, documents and the photo shoot."
+        },
+        "s3": {
+          "title": "Listed in the catalog",
+          "text": "Buyers see the listing once it passes moderation."
+        }
+      }
+    },
+    "privacy": "Your number is used only to contact you"
+  },
+  "tour": {
+    "eyebrow": "3D virtual tour",
+    "back": "Back to listing",
+    "modes": {
+      "label": "View",
+      "plan": "Plan",
+      "inside": "Inside"
+    },
+    "light": {
+      "label": "Lighting",
+      "day": "Day",
+      "night": "Night"
+    },
+    "rooms": {
+      "label": "Rooms",
+      "living": "Living room",
+      "kitchen": "Kitchen",
+      "hall": "Hallway",
+      "bedroom1": "Bedroom",
+      "bedroom2": "Kids' room",
+      "bathroom": "Bathroom"
+    },
+    "area": "{{value}} m²",
+    "totalArea": "{{rooms}} rooms · {{value}} m²",
+    "goTo": "Go to: {{room}}",
+    "hintPlan": "Drag to rotate. Tap a room's name to step inside.",
+    "hintInside": "Drag to look around. Tap a floor marker to walk to another room.",
+    "loading": "Preparing the 3D tour",
+    "loadingEngine": "Loading the 3D engine…",
+    "loadingModels": "Furnishing the rooms…",
+    "noWebgl": {
+      "title": "Your browser can't open 3D",
+      "text": "WebGL is turned off or not supported on this device. Open the tour in a recent Chrome, Safari or Edge."
+    },
+    "unavailable": {
+      "title": "No 3D tour for this listing",
+      "text": "The seller hasn't added a virtual tour yet. See photos and details on the listing page."
+    },
+    "error": {
+      "title": "Couldn't load the 3D tour",
+      "text": "Check your internet connection and reload the page.",
+      "retry": "Reload"
     }
   }
 }

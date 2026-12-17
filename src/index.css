@@ -233,3 +233,107 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------------------------------------------------------- 3D tour */
+@layer components {
+  .tour-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    min-height: 44px;
+    padding: 0.45rem 0.95rem;
+    border-radius: 9999px;
+    background-color: rgb(255 255 255 / 0.92);
+    border: 1px solid var(--color-beige);
+    box-shadow: 0 10px 30px -14px rgb(31 31 31 / 0.35);
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+    color: var(--color-ink);
+    transition:
+      transform 0.35s var(--ease-lux),
+      opacity 0.35s var(--ease-lux),
+      background-color 0.35s var(--ease-lux),
+      color 0.35s var(--ease-lux);
+  }
+  .tour-label:hover {
+    transform: translateY(-2px);
+    background-color: var(--color-ink);
+    color: #fff;
+  }
+  .tour-label:active {
+    transform: scale(0.97);
+  }
+  .tour-label.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+  }
+  .tour-label__name {
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+  @media (max-width: 639px) {
+    .tour-label {
+      min-height: 36px;
+      padding: 0.3rem 0.7rem;
+    }
+    .tour-label__name {
+      font-size: 0.72rem;
+    }
+  }
+  .tour-label__area {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--color-gold-dark);
+  }
+  .tour-label:hover .tour-label__area {
+    color: var(--color-gold);
+  }
+
+  .tour-spot {
+    min-height: 32px;
+    padding: 0.35rem 0.8rem;
+    border-radius: 9999px;
+    background-color: rgb(31 31 31 / 0.72);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 500;
+    white-space: nowrap;
+    backdrop-filter: blur(6px);
+    transition:
+      transform 0.3s var(--ease-lux),
+      background-color 0.3s var(--ease-lux);
+  }
+  .tour-spot:hover {
+    transform: translateY(-2px);
+    background-color: var(--color-gold-dark);
+  }
+  /* Far markers keep only the ring; the label is still reachable by keyboard. */
+  .tour-spot.is-hidden {
+    opacity: 0;
+  }
+  .tour-spot.is-hidden:focus-visible {
+    opacity: 1;
+  }
+
+  .tour-panel {
+    background-color: rgb(255 255 255 / 0.88);
+    border: 1px solid rgb(232 223 208 / 0.9);
+    box-shadow: 0 18px 40px -24px rgb(31 31 31 / 0.4);
+    backdrop-filter: blur(10px);
+  }
+
+  .tour-indeterminate {
+    animation: tour-slide 1.3s var(--ease-lux) infinite;
+  }
+  @keyframes tour-slide {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
+}

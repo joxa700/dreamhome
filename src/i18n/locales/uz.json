@@ -109,7 +109,7 @@
     "contact": {
       "eyebrow": "Aloqa",
       "title": "Biz bilan bog'laning",
-      "subtitle": "Savollaringiz bormi? Aloqa shakli tez orada shu yerda bo'ladi."
+      "subtitle": "Savolingizni yozing yoki mulkingizni sotishni bizga ishonib topshiring — menejerimiz siz bilan telefon orqali bog'lanadi."
     },
     "notFound": {
       "eyebrow": "404",
@@ -180,7 +180,8 @@
     "passwordMin": "Parol kamida {{count}} ta belgidan iborat bo'lsin",
     "passwordWeak": "Parolda kamida bitta harf va bitta raqam bo'lsin",
     "passwordMatch": "Parollar mos kelmadi",
-    "phone": "To'g'ri telefon raqamini kiriting"
+    "phone": "To'g'ri telefon raqamini kiriting",
+    "phoneUz": "Raqamni to'liq kiriting: +998 va 9 ta raqam"
   },
   "errors": {
     "invalidCredentials": "Elektron pochta yoki parol noto'g'ri.",
@@ -221,7 +222,7 @@
         "overview": "Umumiy ko'rinish",
         "listings": "Mening e'lonlarim",
         "add": "Yangi e'lon",
-        "leads": "Mijoz so'rovlari",
+        "leads": "Zayavkalar",
         "settings": "Sozlamalar",
         "profile": "Mening profilim"
       },
@@ -238,7 +239,7 @@
         "moderation": "Moderatsiya",
         "properties": "E'lonlar",
         "users": "Foydalanuvchilar",
-        "leads": "So'rovlar",
+        "leads": "Zayavkalar",
         "profile": "Mening profilim"
       },
       "stats": {
@@ -248,7 +249,8 @@
       }
     },
     "loadError": "Ma'lumotlarni yuklab bo'lmadi.",
-    "pendingBadge": "Tekshiruv kutayotgan e'lonlar: {{count}}"
+    "pendingBadge": "Tekshiruv kutayotgan e'lonlar: {{count}}",
+    "newLeadsBadge": "Yangi zayavkalar: {{count}}"
   },
   "admin": {
     "users": {
@@ -766,6 +768,185 @@
       "submitted": "Admin tekshiruviga yuborildi",
       "error": "E'lonni saqlab bo'lmadi. Qayta urinib ko'ring — yuklangan rasmlar saqlanib qoladi.",
       "saved": "O'zgarishlar saqlandi"
+    }
+  },
+  "leads": {
+    "types": {
+      "property_inquiry": "Uy bo'yicha so'rov",
+      "contact": "Murojaat",
+      "sell_request": "Sotish arizasi"
+    },
+    "status": {
+      "new": "Yangi",
+      "contacted": "Bog'lanildi",
+      "closed": "Yopilgan"
+    },
+    "form": {
+      "name": "Ismingiz",
+      "namePlaceholder": "Masalan, Aziz Karimov",
+      "phone": "Telefon raqam",
+      "message": "Xabar",
+      "defaultMessage": "Shu uy bilan qiziqyapman",
+      "submit": "Yuborish",
+      "honeypot": "Veb-sayt",
+      "consent": "Yuborish orqali siz bilan telefon orqali bog'lanishimizga rozilik bildirasiz."
+    },
+    "modal": {
+      "title": "Sotuvchi bilan bog'lanish",
+      "subtitle": "Raqamingizni qoldiring — sotuvchi qo'ng'iroq qilib, ko'rish vaqtini kelishib oladi.",
+      "submit": "So'rov yuborish"
+    },
+    "success": {
+      "title": "So'rovingiz yuborildi",
+      "text": {
+        "property_inquiry": "Sotuvchi tez orada siz qoldirgan raqamga qo'ng'iroq qiladi.",
+        "contact": "Menejerimiz ish vaqtida siz bilan bog'lanadi.",
+        "sell_request": "Menejerimiz qo'ng'iroq qilib, mulkingiz tafsilotlarini aniqlaydi."
+      },
+      "again": "Yana yozish",
+      "close": "Yopish"
+    },
+    "toast": {
+      "sent": "So'rov yuborildi",
+      "status": "Holat o'zgardi: {{status}}",
+      "error": "Holatni saqlab bo'lmadi. Qayta urinib ko'ring."
+    },
+    "errors": {
+      "rateLimited": "Bu raqamdan juda ko'p so'rov yuborildi. 10 daqiqadan so'ng qayta urinib ko'ring.",
+      "propertyUnavailable": "Bu e'lon endi mavjud emas yoki yashirilgan.",
+      "invalidInput": "Ma'lumotlarni tekshirib, qayta yuboring.",
+      "network": "Server bilan aloqa yo'q. Internetni tekshirib, qayta urinib ko'ring.",
+      "generic": "So'rovni yuborib bo'lmadi. Birozdan so'ng qayta urinib ko'ring.",
+      "nameLong": "Ism 80 ta belgidan oshmasin",
+      "messageLong": "Xabar 1000 ta belgidan oshmasin"
+    },
+    "dashboard": {
+      "title": "Zayavkalar",
+      "subtitle": {
+        "seller": "E'lonlaringiz bo'yicha mijozlar qoldirgan so'rovlar.",
+        "admin": "Saytdagi barcha so'rovlar: uylar bo'yicha, umumiy murojaatlar va sotish arizalari."
+      },
+      "statusLabel": "Holat",
+      "typeLabel": "So'rov turi",
+      "all": "Barchasi",
+      "allTypes": "Barcha turlar",
+      "search": "Ism, telefon yoki e'lon bo'yicha qidirish",
+      "call": "Qo'ng'iroq qilish",
+      "more": "To'liq o'qish",
+      "less": "Qisqartirish",
+      "propertyRemoved": "E'lon o'chirilgan",
+      "openProperty": "E'lonni ochish",
+      "emptyFiltered": "Bu filtr bo'yicha zayavka yo'q",
+      "empty": {
+        "title": "Hozircha zayavkalar yo'q",
+        "text": {
+          "seller": "Mijoz e'loningiz sahifasida \"Sotuvchi bilan bog'lanish\" tugmasini bosganda so'rov shu yerda paydo bo'ladi.",
+          "admin": "Saytdan yuborilgan har bir so'rov shu yerda va Telegram'da paydo bo'ladi."
+        }
+      }
+    }
+  },
+  "contactPage": {
+    "chooseLabel": "Murojaat turi",
+    "options": {
+      "contact": {
+        "title": "Savol berish",
+        "text": "Uy tanlash, narxlar yoki platforma haqida"
+      },
+      "sell_request": {
+        "title": "Mulkingizni soting",
+        "text": "Kvartira, hovli yoki villangizni joylashtiramiz"
+      }
+    },
+    "formTitle": {
+      "contact": "Savolingizni yozing",
+      "sell_request": "Mulkingiz haqida qisqacha"
+    },
+    "placeholder": {
+      "contact": "Qanday uy qidiryapsiz yoki nima haqida so'ramoqchisiz?",
+      "sell_request": "Mulk turi, shahar va tuman, maydoni, xonalar soni, kutayotgan narxingiz"
+    },
+    "submit": {
+      "contact": "Savolni yuborish",
+      "sell_request": "Ariza yuborish"
+    },
+    "photoAlt": "Zamonaviy turar-joy binosi",
+    "steps": {
+      "contact": {
+        "eyebrow": "Keyin nima bo'ladi",
+        "s1": {
+          "title": "So'rov menejerga tushadi",
+          "text": "Xabaringiz darhol jamoamizga yetkaziladi."
+        },
+        "s2": {
+          "title": "Qo'ng'iroq qilamiz",
+          "text": "Ish vaqtida siz qoldirgan raqamga bog'lanamiz."
+        },
+        "s3": {
+          "title": "Mos variantlar",
+          "text": "Talabingizga mos uylarni katalogdan tanlab beramiz."
+        }
+      },
+      "sell_request": {
+        "eyebrow": "Sotish qanday boshlanadi",
+        "s1": {
+          "title": "Ariza",
+          "text": "Mulkingiz haqida qisqacha yozing — shu yetarli."
+        },
+        "s2": {
+          "title": "Menejer bilan suhbat",
+          "text": "Narx, hujjatlar va suratga olishni kelishib olamiz."
+        },
+        "s3": {
+          "title": "Katalogda e'lon",
+          "text": "E'lon moderatsiyadan o'tgach, xaridorlarga ko'rinadi."
+        }
+      }
+    },
+    "privacy": "Raqamingiz faqat siz bilan bog'lanish uchun ishlatiladi"
+  },
+  "tour": {
+    "eyebrow": "3D virtual tur",
+    "back": "E'longa qaytish",
+    "modes": {
+      "label": "Ko'rinish",
+      "plan": "Reja",
+      "inside": "Ichkarida"
+    },
+    "light": {
+      "label": "Yoritish",
+      "day": "Kunduz",
+      "night": "Kechasi"
+    },
+    "rooms": {
+      "label": "Xonalar",
+      "living": "Mehmonxona",
+      "kitchen": "Oshxona",
+      "hall": "Dahliz",
+      "bedroom1": "Yotoqxona",
+      "bedroom2": "Bolalar xonasi",
+      "bathroom": "Hammom"
+    },
+    "area": "{{value}} m²",
+    "totalArea": "{{rooms}} xona · {{value}} m²",
+    "goTo": "O'tish: {{room}}",
+    "hintPlan": "Aylantirish uchun suring. Xonaga kirish uchun uning nomini bosing.",
+    "hintInside": "Atrofga qarash uchun suring. Boshqa xonaga o'tish uchun poldagi nuqtani bosing.",
+    "loading": "3D tur tayyorlanmoqda",
+    "loadingEngine": "3D dvigatel yuklanmoqda…",
+    "loadingModels": "Xonalar jihozlanmoqda…",
+    "noWebgl": {
+      "title": "Brauzeringiz 3D ko'rinishni ochmayapti",
+      "text": "Bu qurilmada WebGL o'chirilgan yoki qo'llab-quvvatlanmaydi. Turni Chrome, Safari yoki Edge'ning yangi versiyasida oching."
+    },
+    "unavailable": {
+      "title": "Bu e'lon uchun 3D tur yo'q",
+      "text": "Sotuvchi hali virtual tur qo'shmagan. Suratlar va tafsilotlarni e'lon sahifasida ko'ring."
+    },
+    "error": {
+      "title": "3D turni yuklab bo'lmadi",
+      "text": "Internet aloqasini tekshirib, sahifani qayta yuklang.",
+      "retry": "Qayta yuklash"
     }
   }
 }

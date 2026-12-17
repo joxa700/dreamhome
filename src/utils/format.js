@@ -19,5 +19,12 @@ export function formatDate(value, lng) {
   return new Intl.DateTimeFormat(DATE_LOCALES[lng] ?? 'en-GB', { dateStyle: 'long' }).format(new Date(value));
 }
 
+/** Date and time, e.g. "17 dekabr 2026, 14:05". */
+export function formatDateTime(value, lng) {
+  return new Intl.DateTimeFormat(DATE_LOCALES[lng] ?? 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(value)
+  );
+}
+
 /** "Yunusobod, Toshkent" */
 export const placeLabel = (p) => [p.district, p.city].filter(Boolean).join(', ');

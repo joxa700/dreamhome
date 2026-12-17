@@ -1093,7 +1093,7 @@
         },
         "tour": {
           "q": "What is the 3D tour?",
-          "a": "Listings marked “3D tour” can be explored right in the browser: a floor plan from above, a walk through the rooms, daylight and evening light. Nothing to install."
+          "a": "Listings marked “3D tour” can be explored right in the browser: a floor plan from above, a walk through the rooms, daylight and evening light. Nothing to install. For now, the 3D tour is shown on a sample apartment."
         },
         "mortgage": {
           "q": "How accurate is the mortgage calculator?",

@@ -62,11 +62,14 @@ const loader = new TextureLoader();
 let loadToken = 0;
 const loadedSize = {};
 
-/** Load (or upgrade to) one texture size for every set. Later calls win. */
-export function loadTextureSize(size, anisotropy = 4) {
+/**
+ * Load (or upgrade to) one texture size for every set, or only for `names`
+ * (the showroom uses a few sets). Later calls win.
+ */
+export function loadTextureSize(size, anisotropy = 4, names = Object.keys(TEXTURE_SETS)) {
   const token = ++loadToken;
   const jobs = [];
-  for (const name of Object.keys(TEXTURE_SETS)) {
+  for (const name of names) {
     if (loadedSize[name] === size) continue;
     for (const map of MAPS) {
       jobs.push(
@@ -81,7 +84,7 @@ export function loadTextureSize(size, anisotropy = 4) {
     }
   }
   return Promise.all(jobs).then(() => {
-    if (token === loadToken || size === 128) for (const name of Object.keys(TEXTURE_SETS)) loadedSize[name] = size;
+    if (token === loadToken || size === 128) for (const name of names) loadedSize[name] = size;
   });
 }
 
@@ -121,7 +124,7 @@ export function worldUV(geometry, metres) {
 
 /* ------------------------------------------------------------ materials */
 
-function pbr(name, { color = '#ffffff', roughness = 1, metalness = 0, normalScale = 1, aoMapIntensity = 1, ...rest } = {}) {
+export function pbr(name, { color = '#ffffff', roughness = 1, metalness = 0, normalScale = 1, aoMapIntensity = 1, ...rest } = {}) {
   const s = set(name);
   const m = new MeshStandardMaterial({
     color,

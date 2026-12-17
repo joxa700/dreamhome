@@ -21,7 +21,8 @@
     "openMenu": "Menyuni ochish",
     "closeMenu": "Menyuni yopish",
     "language": "Til",
-    "account": "Hisob"
+    "account": "Hisob",
+    "interior": "Interior"
   },
   "roles": {
     "buyer": "Xaridor",
@@ -1276,6 +1277,65 @@
       "ceramic": "Keramika",
       "terracotta": "Terrakota",
       "live_plant": "Jonli o'simlik"
+    },
+    "showroom": {
+      "eyebrow": "3D shourum",
+      "lead": "Salon bo'ylab xuddi o'zingiz yurgandek sayr qiling: beshta xonaga bo'lingan jihozlarga yaqinlashing, aylantirib ko'ring va rangini tanlang.",
+      "enter": "Salonga kirish",
+      "resume": "Davom etish",
+      "paused": "Pauza",
+      "exit": "Salondan chiqish",
+      "home": "Bosh sahifaga qaytish",
+      "loadingEngine": "3D dvigatel yuklanmoqda…",
+      "loading": "Salon jihozlanmoqda…",
+      "streaming": "Qolgan jihozlar yuklanmoqda: {{loaded}} / {{total}}",
+      "touchHint": "Chapdagi joystik — yurish, ekranni suring — qarash, jihozni bosing — ko'rish",
+      "inspect": "Ko'rish",
+      "aisle": "Asosiy yo'lak",
+      "empty": "Bo'sh joy",
+      "soon": "Tez kunda",
+      "till": {
+        "title": "Aqlli kassa"
+      },
+      "controls": {
+        "walk": "yurish",
+        "run": "tezroq",
+        "mouse": "Sichqoncha",
+        "look": "qarash",
+        "inspect": "ko'rish",
+        "search": "qidirish",
+        "map": "xarita"
+      },
+      "map": {
+        "title": "Salon xaritasi"
+      },
+      "search": {
+        "title": "Jihoz qidirish",
+        "placeholder": "Jihoz nomi yoki xona…",
+        "empty": "Hech narsa topilmadi",
+        "hint": "Natijani bosing — siz o'sha jihoz oldiga borasiz",
+        "close": "Yopish"
+      },
+      "modal": {
+        "drag": "Aylantirish uchun suring",
+        "dims": "O'lchamlar",
+        "cm": "{{value}} sm",
+        "material": "Material",
+        "size": "O'lcham (E × C × B)",
+        "color": "Rang",
+        "original": "Asl rang",
+        "addToCart": "Savatga",
+        "cartSoon": "Savat tez kunda ishga tushadi",
+        "noModel": "3D modelni yuklab bo'lmadi"
+      },
+      "noWebgl": {
+        "title": "Brauzeringiz 3D shourumni ochmayapti",
+        "text": "Bu qurilmada WebGL o'chirilgan yoki qo'llab-quvvatlanmaydi. Chrome, Safari yoki Edge'ning yangi versiyasida oching."
+      },
+      "error": {
+        "title": "Shourumni yuklab bo'lmadi",
+        "text": "Internet aloqasini tekshirib, sahifani qayta yuklang"
+      }
     }
   }
 }

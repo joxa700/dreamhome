@@ -21,7 +21,8 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "language": "Language",
-    "account": "Account"
+    "account": "Account",
+    "interior": "Interior"
   },
   "roles": {
     "buyer": "Buyer",
@@ -1276,6 +1277,65 @@
       "ceramic": "Ceramic",
       "terracotta": "Terracotta",
       "live_plant": "Live plant"
+    },
+    "showroom": {
+      "eyebrow": "3D showroom",
+      "lead": "Walk the showroom as if you were there: step up to the furniture in five rooms, turn it around and pick a colour.",
+      "enter": "Enter the showroom",
+      "resume": "Continue",
+      "paused": "Paused",
+      "exit": "Leave the showroom",
+      "home": "Back to home",
+      "loadingEngine": "Loading the 3D engine…",
+      "loading": "Setting up the showroom…",
+      "streaming": "Loading the rest: {{loaded}} / {{total}}",
+      "touchHint": "Joystick on the left to walk, swipe to look around, tap a piece to view it",
+      "inspect": "View",
+      "aisle": "Main aisle",
+      "empty": "Empty spot",
+      "soon": "Coming soon",
+      "till": {
+        "title": "Smart till"
+      },
+      "controls": {
+        "walk": "walk",
+        "run": "faster",
+        "mouse": "Mouse",
+        "look": "look",
+        "inspect": "view",
+        "search": "search",
+        "map": "map"
+      },
+      "map": {
+        "title": "Showroom map"
+      },
+      "search": {
+        "title": "Find a piece",
+        "placeholder": "Name or room…",
+        "empty": "Nothing found",
+        "hint": "Pick a result and you will walk up to it",
+        "close": "Close"
+      },
+      "modal": {
+        "drag": "Drag to turn",
+        "dims": "Dimensions",
+        "cm": "{{value}} cm",
+        "material": "Material",
+        "size": "Size (W × D × H)",
+        "color": "Colour",
+        "original": "Original",
+        "addToCart": "Add to cart",
+        "cartSoon": "The cart is coming soon",
+        "noModel": "The 3D model could not be loaded"
+      },
+      "noWebgl": {
+        "title": "Your browser cannot open the 3D showroom",
+        "text": "WebGL is turned off or not supported on this device. Open the page in a recent Chrome, Safari or Edge."
+      },
+      "error": {
+        "title": "The showroom could not be loaded",
+        "text": "Check your connection and reload the page"
+      }
     }
   }
 }

@@ -77,6 +77,20 @@ export async function fetchFurnitureAdmin() {
   return (data ?? []).sort((a, b) => ZONES.indexOf(a.zone) - ZONES.indexOf(b.zone));
 }
 
+/** Active products for the 3D showroom (public: RLS lets anyone read active rows). */
+export async function fetchShowroomProducts() {
+  const { data, error } = await supabase
+    .from('furniture_products')
+    .select(
+      'id, zone, slot, name_uz, name_ru, name_en, description_uz, description_ru, description_en, price_uzs, material, width_cm, depth_cm, height_cm, model_url, thumbnail_url, variants'
+    )
+    .eq('is_active', true)
+    .order('zone')
+    .order('slot');
+  if (error) throw error;
+  return (data ?? []).filter((p) => ZONES.includes(p.zone) && SLOTS.includes(p.slot) && p.model_url);
+}
+
 /* -------------------------------------------------------------- files */
 
 /** A GLB starts with the ASCII magic "glTF". */

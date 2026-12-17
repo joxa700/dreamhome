@@ -5,7 +5,6 @@ import {
   ACESFilmicToneMapping,
   CatmullRomCurve3,
   Color,
-  DataUtils,
   EquirectangularReflectionMapping,
   Euler,
   MathUtils,
@@ -18,7 +17,8 @@ import {
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import Apartment, { shell } from './Apartment';
 import Furniture, { preloadFurniture } from './Furniture';
-import { getMaterials, glowMaterials, loadTextureSize, nightSkyTexture, previewTextures, tourUrl } from './materials';
+import { getMaterials, glowMaterials, loadTextureSize, nightSkyTexture, previewTextures } from './materials';
+import { HDR_URL, prepareHdr, skyUrl } from './sky';
 import { QUALITY } from './quality';
 import { TourLoader } from './TourLoader';
 import { CENTER, CUT_H, EYE_H, ROOMS, doorPath, doorsOf, roomArea, roomById, roomCenter } from './floorplan';
@@ -288,45 +288,6 @@ const NIGHT = {
 
 /* The panorama outside: rotated so the city view faces the big living-room windows. */
 const SKY_ROTATION = 2.2;
-const HDR_URL = tourUrl('env/hotel_rooftop_balcony_1k.hdr');
-const skyUrl = (size) => tourUrl(`env/sky_${size}.webp`);
-
-/*
- * The HDRI was shot on a rooftop lawn: its lower half is green, which would
- * tint every ceiling. For lighting we turn the ground into warm grey of the
- * same brightness (the window panorama keeps the real photo), and warm the
- * overcast daylight a little, like a real interior photo's white balance.
- */
-function prepareHdr(tex) {
-  const { data, width, height } = tex.image;
-  if (!(data instanceof Uint16Array)) return tex;
-  const lum = (row) => {
-    let sum = 0;
-    for (let x = 0; x < width; x += 8) {
-      const i = (row * width + x) * 4;
-      sum += DataUtils.fromHalfFloat(data[i + 1]);
-    }
-    return sum;
-  };
-  const skyFirst = lum(Math.floor(height * 0.1)) > lum(Math.floor(height * 0.9));
-  for (let y = 0; y < height; y += 1) {
-    const v = skyFirst ? y / height : 1 - y / height; // 0 = zenith, 1 = nadir
-    const k = MathUtils.smoothstep(v, 0.5, 0.56);
-    for (let x = 0; x < width; x += 1) {
-      const i = (y * width + x) * 4;
-      const r = DataUtils.fromHalfFloat(data[i]) * 1.06;
-      const g = DataUtils.fromHalfFloat(data[i + 1]);
-      const b = DataUtils.fromHalfFloat(data[i + 2]) * 0.86;
-      const l = (0.2126 * r + 0.7152 * g + 0.0722 * b) * 1.1;
-      data[i] = DataUtils.toHalfFloat(MathUtils.lerp(r, l * 1.04, k));
-      data[i + 1] = DataUtils.toHalfFloat(MathUtils.lerp(g, l * 0.98, k));
-      data[i + 2] = DataUtils.toHalfFloat(MathUtils.lerp(b, l * 0.9, k));
-    }
-  }
-  tex.needsUpdate = true;
-  return tex;
-}
-
 // Sun from the north-west, ~35° high: it falls through the living-room windows.
 const SUN_DIR = new Vector3(-0.55, 0.68, -0.85).normalize();
 const SUN_TARGET = new Vector3(...CENTER);

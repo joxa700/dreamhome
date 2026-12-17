@@ -12,7 +12,7 @@ Foydalanuvchi bilan muloqot tili — o'zbekcha.
 - i18next + react-i18next + browser-languagedetector
 - Supabase: Postgres + RLS, Auth (PKCE), Storage, Edge Function (`create-staff`, Deno)
 - recharts (admin grafiklari), browser-image-compression (rasmlarni brauzerda WebP ga siqish) — ikkalasi ham faqat kerak bo'lganda yuklanadi
-- three + @react-three/fiber + @react-three/drei — faqat 3D tur chunk'ida (`TourCanvas`), asosiy paketga tushmaydi
+- three + @react-three/fiber + @react-three/drei — faqat 3D chunk'larda (`TourCanvas`, `ShowroomCanvas`, `ModelPreview`), asosiy paketga tushmaydi
 - @react-three/postprocessing + postprocessing (N8AO, Bloom, ACES, Vignette, SMAA) — alohida `Effects` chunk'i, tur ekranga chiqqandan keyin yuklanadi
 - Edge Functions: `create-staff` (admin), `send-lead` (ommaviy, zayavka → Telegram)
 
@@ -46,15 +46,20 @@ src/
                           MortgageCalculator (annuitet, stavkani foydalanuvchi kiritadi), Faq
     leads/                LeadForm (PhoneField, honeypot), ContactSellerModal
     interior/             ModelPreview (admin formasidagi GLB ko'rish, lazy chunk, `ref.snapshot()` → WebP)
+    showroom/             DREAMHOME Interior 3D shourumi: layout.js (zal rejasi, zonalar, SLOT_CONFIG, placement, to'qnashuvlar —
+                          three'siz), rig.js (o'yinchi holati, page ↔ sahna), Hud (minixarita, fokus kartasi, qidiruv, joystik —
+                          three'siz), ProductModal (three'siz) + ProductViewer (360°, lazy), ShowroomCanvas, Hall, Products,
+                          Player (WASD/pointer lock/touch, OBB to'qnashuv, nur bilan fokus), model.js (GLB nusxa, real o'lcham, rang)
     tour/                 floorplan.js (xonalar, devorlar, hammom qoplamasi, mebel joylashuvi — toza ma'lumot),
                           Apartment (qobiq, `shell.grow`), Furniture (Poly Haven GLB + Built), Built.js (o'zimiz modellagan
                           mebel: yumaloq qirrali, material bo'yicha birlashtirilgan), materials.js (PBR to'plamlar, progressiv
-                          yuklash, world-UV, canvas rasmlar), quality.js (Yuqori/O'rta, three'siz), Effects (postprocessing),
+                          yuklash, world-UV, canvas rasmlar), sky.js (HDRI + panorama, shourum bilan umumiy),
+                          quality.js (Yuqori/O'rta, three'siz), Effects (postprocessing, shourum ham ishlatadi),
                           TourCanvas (sahna, kamera, quyosh/HDRI/chiroqlar), TourLoader (three'siz)
     dashboard/DashboardUI.jsx   PageHeader, StatCard, StatusBadge, EmptyState, ConfirmModal, FilterTabs
     ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, ImageWithFallback
   layouts/                MainLayout (Navbar + Footer + CompareBar), DashboardLayout (sidebar)
-  pages/                  Home, Properties, PropertyDetail, PropertyTour, Contact, Compare, About (lazy), auth/*,
+  pages/                  Home, Properties, PropertyDetail, PropertyTour, Interior (lazy), Contact, Compare, About (lazy), auth/*,
                           dashboard/LeadsPage (seller + admin), dashboard/{buyer,seller,admin}/*
                           admin/AdminFurniture, admin/FurnitureForm, admin/AdminOrders — DREAMHOME Interior
 public/furniture/         demo jihozlar: models/*.glb (meshopt + WebP), thumbs/*.webp, CREDITS.md (Poly Haven, CC0)
@@ -76,6 +81,7 @@ supabase/
 
 - Ommaviy: `/`, `/properties`, `/properties/:id`, `/compare`, `/about` (`?price=` + `#mortgage` → kalkulyator shu narx bilan), `/contact` (`?type=sell` → sotish arizasi)
 - `/properties/:id/tour` — to'liq ekranli 3D tur, MainLayout'dan tashqarida, faqat `has_3d_tour = true` uchun
+- `/interior` — DREAMHOME Interior 3D shourumi (to'liq ekran, MainLayout'dan tashqarida), navbar'da "Interior"
 - Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/forgot-password`. Kirgandan keyin `location.state.from` ga, bo'lmasa rol sahifasiga qaytaradi.
 - `/buyer` — overview, `favorites`, `recent`, `profile`
 - `/seller` — overview, `properties`, `properties/new`, `properties/:id/edit`, `leads?status=`, `profile`
@@ -173,7 +179,7 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
 - Sonli shakllar: `_one` / `_other` (ru da `_few`, `_many` ham). Ko'pligi kerak bo'lmasa, base kalit + `{{count}}` yetadi.
 - Validatorlar matn emas, i18n kalit qaytaradi (`utils/validation.js`, `tError`).
 - Kalit nomlari bo'lim bo'yicha: `nav`, `auth`, `catalog`, `detail`, `property`, `amenities`, `compare`, `favorites`, `recent`, `profile`, `listing.status`, `listingForm`, `seller`, `admin.users`, `admin.properties`, `admin.overview`, `dashboard.<role>`.
-- Jihoz narxi: so'm, `formatUzs(value, t)` → `12 490 000 so'm` / `сум` / `UZS` (`interior.price`). Kalitlar: `interior.*` (zonalar, materiallar), `admin.furniture.*`, `admin.orders.*`.
+- Jihoz narxi: so'm, `formatUzs(value, t)` → `12 490 000 so'm` / `сум` / `UZS` (`interior.price`). Kalitlar: `interior.*` (zonalar, materiallar), `interior.showroom.*` (shourum UI), `admin.furniture.*`, `admin.orders.*`.
 - Narx: USD, `formatPrice` (ijara uchun `/oy`). Sana: `formatDate(value, i18n.resolvedLanguage)` → uz `16-dekabr, 2026` (oy nomlari qo'lda, brauzerlarda uz CLDR yo'q), ru `16 декабря 2026 г.`, en `16 December 2026`; vaqt bilan — `formatDateTime`. `Intl.DateTimeFormat` ni `uz` uchun to'g'ridan-to'g'ri ishlatmang.
 
 ## Bajarilgan ishlar
@@ -227,11 +233,31 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Admin → Buyurtmalar: mijoz, telefon, mahsulotlar, jami, holat; sidebar'da yangi buyurtmalar badge'i
 - Hali yo'q: 3D shourum (2-bosqich), savat va `send-lead` da `furniture_order` qabul qilish (3-bosqich)
 
+**Day 8 — DREAMHOME Interior, 2-bosqich (`Interior phase 2`)**
+- `/interior`: 30 × 20 m zal — mikrotsement pol, oq suvoq, shimol/janubda baland deraza tasmasi, yo'lak uchlarida butun bo'yli oyna
+  (HDRI + shahar panoramasi), qora trek chiroqlar (har zonaga bitta spot), past to'siqlar, gilamlar, aksent devorlar, 3 tilda osma
+  zona yozuvlari, eshik yonida "Aqlli kassa — tez kunda" (3-bosqich joyi)
+- 5 zona × 4 joy (`SLOT_CONFIG`: joy, burchak, max footprint, `align`, decor 3-joy — osma). Jihoz katalogdagi sm o'lchamida
+  (footprint'dan katta bo'lsa kichraytiriladi, kartada asl o'lcham); kichik buyumlar (vaza, ramka, stol oynasi) podiumda; bo'sh joy — "Bo'sh joy" podiumi
+- Kirish ekrani = yuklanish ekrani (xira sahna ustida, foiz), modellar zona-zona (kirishga yaqini birinchi), birinchi zona tayyor
+  bo'lgach kirish mumkin, qolgani yurganda yuklanadi; sahifadan chiqishda GLB'lar dispose + `useGLTF.clear`
+- Boshqaruv: desktop — pointer lock, WASD/strelkalar + Shift, ko'z balandligi 1.65 m, silliq tezlanish, to'qnashuv (devor, to'siq,
+  kassa, jihozlar — OBB); Esc → pauza kartasi. Telefon — chap joystik (chetga itarilsa tezroq), o'ngda suring — qarash, bosish — ko'rish
+- 2.5 m ichida qaralgan jihoz: yengil oltin emissive + poldagi halqa + pastki karta (rasm, nom, material, o'lcham, narx, "E — ko'rish")
+- E / bosish → modal: 360° ko'rish, rang variantlari asosiy materialni jonli bo'yaydi (zaldagi jihozni ham), o'lcham chiziqlari,
+  tavsif, "Savatga" (tez kunda). M → minixarita (zonalar, jihoz nuqtalari — bosilsa o'sha yerga yuradi, o'yinchi strelkasi) + zona belgisi.
+  F → qidiruv (3 tildagi nom yoki zona), natija → yo'lak orqali jihoz oldiga silliq yurish
+- Sifat turdagi kabi (Yuqori/O'rta, FPS < 30 → avtomatik O'rta), telefonda dpr ≤ 1.25, WebGL yo'q bo'lsa xabar
+- O'lchov (Intel HD 530, 1440×900): O'rta ~43 fps, Yuqori ~24 fps (avtomatik O'rta'ga tushadi); 390px emulyatsiyada ~75 fps
+
 ## Ochiq ishlar
 
 - Sotuvchi va admin oqimlari haqiqiy akkauntlar bilan to'liq sinalmagan (migratsiya 004 ishga tushirilgandan keyin)
+- Interior 3-bosqich: savat, "aqlli kassa", `send-lead` da `furniture_order` qabul qilish
+- Shourum faqat Intel HD 530 va headless Chromium'da sinaldi — haqiqiy telefon (iOS Safari, Android) va o'rta noutbukda FPS tekshirilmagan
 - 3D tur hozircha bitta kvartira modeli (flagship rejasi) — har bir `has_3d_tour` e'lon shu modelni ko'rsatadi
 - 3D tur assetlarini qayta tayyorlash skripti repoda yo'q (gltf-transform simplify/meshopt/WebP, sharp bilan tekstura to'plamlari) — tartib `public/tour/CREDITS.md` da
 - Telegram oqimi migratsiya 005 va secretlar qo'yilgandan keyin haqiqiy bot bilan sinalishi kerak
-- Asosiy JS paket ~900 KB (Vite ogohlantiradi); 3D tur chunk'i ~1.12 MB / 307 KB gzip + Effects ~380 KB / 185 KB gzip, faqat tur ochilganda.
+- Asosiy JS paket ~950 KB / 287 KB gzip (Vite ogohlantiradi); umumiy three chunk'i ~1.05 MB / 282 KB gzip + Effects ~380 KB / 185 KB gzip, faqat tur yoki shourum ochilganda.
+  Shourum: sahifa 30 KB / 10 KB gzip, sahna 22 KB / 8.6 KB, 360° ko'ruvchi 23 KB / 7.3 KB; assetlar — 4 ta tekstura to'plami (128px 27 KB, keyin 512px 0.3 MB yoki 1024px 1.4 MB), HDRI 1.6 MB, panorama 0.1/0.5 MB, demo modellar 7.4 MB (zona-zona).
   Tur assetlari jami 8.5 MB: birinchi ekrangacha ~3.2 MB (JS + modellar + 128px teksturalar), keyin Yuqori ~5 MB / O'rta ~2.5 MB

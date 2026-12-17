@@ -13,6 +13,7 @@ import { EASE_LUX } from '../Page';
 export const NAV_LINKS = [
   { to: '/', key: 'nav.home', end: true },
   { to: '/properties', key: 'nav.properties' },
+  { to: '/interior', key: 'nav.interior' },
   { to: '/about', key: 'nav.about' },
   { to: '/contact', key: 'nav.contact' },
 ];

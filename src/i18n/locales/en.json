@@ -1,0 +1,476 @@
+{
+  "app": {
+    "name": "DREAMHOME",
+    "tagline": "The home of your dreams — one step away"
+  },
+  "languages": {
+    "uz": "O'zbekcha",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "nav": {
+    "home": "Home",
+    "properties": "Properties",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Log in",
+    "register": "Register",
+    "addProperty": "Add Property",
+    "dashboard": "Dashboard",
+    "logout": "Log out",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "account": "Account"
+  },
+  "roles": {
+    "buyer": "Buyer",
+    "seller": "Seller",
+    "admin": "Administrator"
+  },
+  "common": {
+    "loading": "Loading…",
+    "comingSoon": "Coming soon",
+    "backHome": "Back to home",
+    "comingSoonToast": "This feature is coming soon ✨",
+    "imageUnavailable": "Image unavailable",
+    "listings_one": "{{count}} listing",
+    "listings_other": "{{count}} listings"
+  },
+  "footer": {
+    "tagline": "A premium marketplace for exceptional homes. Buy, sell or rent — with confidence.",
+    "explore": "Explore",
+    "company": "Company",
+    "contactTitle": "Get in touch",
+    "buy": "Buy",
+    "rent": "Rent",
+    "sell": "Sell",
+    "address": "Tashkent, Uzbekistan",
+    "hours": "Mon–Sat, 9:00–19:00",
+    "rights": "All rights reserved."
+  },
+  "home": {
+    "heroEyebrow": "DREAMHOME · Luxury real estate",
+    "heroTitle": "Find Your Perfect Place to Call Home",
+    "heroSubtitle": "Curated apartments, houses and villas in Tashkent, Samarkand and Bukhara — verified sellers and transparent prices.",
+    "featured": {
+      "eyebrow": "New on the market",
+      "title": "Featured properties",
+      "viewAll": "View all",
+      "empty": "No listings yet."
+    },
+    "categories": {
+      "eyebrow": "Categories",
+      "title": "Explore by type"
+    },
+    "locations": {
+      "eyebrow": "Popular locations",
+      "title": "Where would you like to live?"
+    },
+    "why": {
+      "eyebrow": "Why DREAMHOME",
+      "title": "Elegance in the details",
+      "items": {
+        "curated": {
+          "title": "Curated listings",
+          "text": "Every listing is moderated — only quality, up-to-date offers."
+        },
+        "verified": {
+          "title": "Trusted sellers",
+          "text": "Every seller is verified by the DREAMHOME team."
+        },
+        "tour": {
+          "title": "3D virtual tours",
+          "text": "Explore every corner of a home without leaving yours."
+        },
+        "prices": {
+          "title": "Transparent prices",
+          "text": "No hidden fees — clear prices and complete information."
+        }
+      }
+    },
+    "cta": {
+      "title": "The home of your dreams is waiting",
+      "text": "Find the one that fits you among our curated listings.",
+      "button": "Open the catalog"
+    }
+  },
+  "placeholder": {
+    "title": "This page is being prepared",
+    "text": "This section will be added in the next stages of the project."
+  },
+  "pages": {
+    "about": {
+      "eyebrow": "Company",
+      "title": "About us",
+      "subtitle": "DREAMHOME is a real-estate platform built on elegance, trust and transparency."
+    },
+    "contact": {
+      "eyebrow": "Contact",
+      "title": "Get in touch",
+      "subtitle": "Have questions? A contact form will be available here soon."
+    },
+    "notFound": {
+      "eyebrow": "404",
+      "title": "Page not found",
+      "subtitle": "The page you are looking for does not exist or has been moved."
+    }
+  },
+  "auth": {
+    "panel": {
+      "title": "Every home has its own story",
+      "text": "Sign in and take one step closer to the home of your dreams."
+    },
+    "fields": {
+      "fullName": "Full name",
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "newPassword": "New password"
+    },
+    "placeholders": {
+      "fullName": "First Last",
+      "email": "you@example.com",
+      "password": "At least 8 characters"
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Log in to your account to continue.",
+      "remember": "Remember me",
+      "forgot": "Forgot password?",
+      "submit": "Log in",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Register",
+      "resetDone": "Your password has been updated. Log in with your new password.",
+      "confirmEmail": "Registration complete. Confirm your email, then log in."
+    },
+    "register": {
+      "title": "Create an account",
+      "subtitle": "Join DREAMHOME in a few seconds.",
+      "submit": "Register",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "checkEmailTitle": "Check your email",
+      "checkEmailText": "A confirmation link was sent to {{email}}. Click it, then log in."
+    },
+    "forgot": {
+      "title": "Reset password",
+      "subtitle": "Enter your email and we will send you a reset link.",
+      "submit": "Send link",
+      "sentTitle": "Link sent",
+      "sentText": "If {{email}} is registered, a password reset link has been sent to it.",
+      "back": "Back to log in"
+    },
+    "reset": {
+      "title": "New password",
+      "subtitle": "Set a new password for your account.",
+      "submit": "Save password",
+      "invalidTitle": "Invalid link",
+      "invalidText": "The reset link has expired or is invalid. Please request a new one.",
+      "requestNew": "Request a new link"
+    }
+  },
+  "validation": {
+    "required": "This field is required",
+    "email": "Enter a valid email address",
+    "nameShort": "Name must be at least 2 characters",
+    "passwordMin": "Password must be at least {{count}} characters",
+    "passwordWeak": "Password must contain at least one letter and one digit",
+    "passwordMatch": "Passwords do not match",
+    "phone": "Enter a valid phone number"
+  },
+  "errors": {
+    "invalidCredentials": "Incorrect email or password.",
+    "emailNotConfirmed": "Your email is not confirmed yet. Click the link in your inbox.",
+    "userExists": "An account with this email already exists.",
+    "weakPassword": "This password is too weak. Choose a stronger one.",
+    "samePassword": "The new password must differ from the old one.",
+    "rateLimit": "Too many attempts. Please try again shortly.",
+    "network": "Could not reach the server. Check your internet connection.",
+    "sessionMissing": "No session found. Open the reset link again.",
+    "config": "Supabase is not configured: check the keys in your .env file.",
+    "generic": "Something went wrong. Please try again.",
+    "profileMissingTitle": "Profile not found",
+    "profileMissingText": "No profile exists for your account. Check the database setup or contact support."
+  },
+  "dashboard": {
+    "panel": "Control panel",
+    "welcome": "Welcome, {{name}}",
+    "statsNote": "Statistics will be connected in the next stage.",
+    "buyer": {
+      "subtitle": "Your saved homes and inquiries live here.",
+      "nav": {
+        "overview": "Overview",
+        "favorites": "Favorites",
+        "inquiries": "My inquiries",
+        "settings": "Settings"
+      },
+      "stats": {
+        "favorites": "Saved homes",
+        "inquiries": "Inquiries sent",
+        "viewed": "Viewed listings"
+      }
+    },
+    "seller": {
+      "subtitle": "Manage your listings and client inquiries.",
+      "nav": {
+        "overview": "Overview",
+        "listings": "My listings",
+        "add": "New listing",
+        "leads": "Client leads",
+        "settings": "Settings"
+      },
+      "stats": {
+        "active": "Active listings",
+        "pending": "In moderation",
+        "leads": "New leads"
+      }
+    },
+    "admin": {
+      "subtitle": "Oversee the platform, listings and users.",
+      "nav": {
+        "overview": "Overview",
+        "moderation": "Moderation",
+        "properties": "All listings",
+        "users": "Users",
+        "leads": "Leads"
+      },
+      "stats": {
+        "pending": "Awaiting moderation",
+        "users": "Users",
+        "leads": "Leads"
+      }
+    }
+  },
+  "admin": {
+    "users": {
+      "title": "Users",
+      "subtitle": "See every account and manage staff.",
+      "addStaff": "Add staff",
+      "search": "Search by name, email or phone",
+      "filters": {
+        "all": "All",
+        "buyer": "Buyers",
+        "seller": "Sellers",
+        "admin": "Admins"
+      },
+      "columns": {
+        "user": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "role": "Role",
+        "status": "Status",
+        "created": "Created",
+        "actions": "Actions"
+      },
+      "status": {
+        "active": "Active",
+        "inactive": "Deactivated"
+      },
+      "actions": {
+        "deactivate": "Deactivate",
+        "activate": "Activate",
+        "delete": "Delete"
+      },
+      "empty": "No users found.",
+      "retry": "Try again",
+      "total": "Showing: {{count}}",
+      "confirm": {
+        "deactivateTitle": "Deactivate this account?",
+        "deactivateText": "{{name}} will not be able to log in and their listings will be hidden from the catalog. You can reactivate the account later.",
+        "activateTitle": "Activate this account?",
+        "activateText": "{{name}} will be able to log in again. Hidden listings stay hidden.",
+        "deleteTitle": "Delete this account permanently?",
+        "deleteText": "The account of {{name}} and all their listings will be deleted. This cannot be undone.",
+        "cancel": "Cancel"
+      },
+      "done": {
+        "deactivate": "Account deactivated.",
+        "activate": "Account activated.",
+        "delete": "Account deleted."
+      },
+      "modal": {
+        "title": "New staff member",
+        "subtitle": "A seller account will be created with the email already confirmed.",
+        "fullName": "Full name",
+        "email": "Email",
+        "phone": "Phone",
+        "phonePlaceholder": "+998 90 123 45 67",
+        "password": "Temporary password",
+        "generate": "Generate",
+        "passwordHint": "Ask the staff member to change the password after the first login.",
+        "submit": "Create staff member",
+        "cancel": "Cancel",
+        "close": "Close",
+        "successTitle": "Staff member created",
+        "successText": "Send these details to the staff member securely. The password will not be shown again.",
+        "loginUrl": "Login page",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copyAll": "Copy all",
+        "createAnother": "Add another",
+        "done": "Done"
+      },
+      "errors": {
+        "emailExists": "An account with this email already exists.",
+        "forbidden": "Only administrators can do this.",
+        "unauthorized": "Your session has expired. Please log in again.",
+        "invalidInput": "Some data is invalid. Check the fields.",
+        "weakPassword": "This password is too weak. Choose a stronger one.",
+        "notSeller": "This action is only for seller accounts.",
+        "notFound": "User not found.",
+        "cannotSelf": "You cannot apply this action to your own account.",
+        "functionUnavailable": "Could not reach the \"create-staff\" function. Check that it is deployed to Supabase.",
+        "generic": "Something went wrong. Please try again."
+      }
+    }
+  },
+  "search": {
+    "listing": "Listing type",
+    "any": "All",
+    "location": "Location",
+    "anyLocation": "All locations",
+    "allOfCity": "{{city}} — whole city",
+    "type": "Property type",
+    "anyType": "Any type",
+    "minPrice": "Min price",
+    "maxPrice": "Max price",
+    "bedrooms": "Bedrooms",
+    "submit": "Search"
+  },
+  "property": {
+    "perMonth": "{{price}}/mo",
+    "listing": {
+      "sale": "For sale",
+      "rent": "For rent"
+    },
+    "types": {
+      "apartment": "Apartment",
+      "house": "House",
+      "villa": "Villa"
+    },
+    "typesPlural": {
+      "apartment": "Apartments",
+      "house": "Houses",
+      "villa": "Villas"
+    },
+    "condition": {
+      "new": "New",
+      "renovated": "Renovated",
+      "needs_repair": "Needs repair"
+    },
+    "rooms_one": "{{count}} room",
+    "rooms_other": "{{count}} rooms",
+    "area": "{{value}} m²",
+    "viewDetails": "Details",
+    "favorite": "Add to favorites",
+    "tour3d": "3D tour"
+  },
+  "amenities": {
+    "parking": "Parking",
+    "elevator": "Elevator",
+    "balcony": "Balcony",
+    "air_conditioning": "Air conditioning",
+    "furniture": "Furnished",
+    "security": "Security",
+    "cctv": "CCTV",
+    "pool": "Swimming pool",
+    "garden": "Garden",
+    "gym": "Gym",
+    "heating": "Heating",
+    "fireplace": "Fireplace",
+    "internet": "Internet",
+    "playground": "Playground",
+    "terrace": "Terrace",
+    "concierge": "Concierge",
+    "storage": "Storage room",
+    "smart_home": "Smart home"
+  },
+  "catalog": {
+    "eyebrow": "Catalog",
+    "title": "Property catalog",
+    "subtitle": "Curated apartments, houses and villas for sale and rent.",
+    "results_one": "{{count}} property found",
+    "results_other": "{{count}} properties found",
+    "shown": "Showing {{shown}} of {{total}}",
+    "loadMore": "Load more",
+    "loadError": "Could not load listings.",
+    "retry": "Try again",
+    "empty": {
+      "title": "Nothing found",
+      "text": "Try changing or resetting the filters."
+    },
+    "sort": {
+      "label": "Sort",
+      "newest": "Newest first",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low"
+    },
+    "filters": {
+      "title": "Filters",
+      "open": "Filters",
+      "close": "Close filters",
+      "reset": "Reset",
+      "location": "Location",
+      "city": "City",
+      "anyCity": "All cities",
+      "district": "District",
+      "anyDistrict": "All districts",
+      "listing": "Listing type",
+      "all": "All",
+      "type": "Property type",
+      "price": "Price (USD)",
+      "min": "Min",
+      "max": "Max",
+      "bedrooms": "Bedrooms",
+      "area": "Area (m²)",
+      "condition": "Condition",
+      "any": "Any",
+      "show_one": "Show {{count}} result",
+      "show_other": "Show {{count}} results"
+    }
+  },
+  "detail": {
+    "breadcrumbs": "Breadcrumbs",
+    "back": "Back to catalog",
+    "loadError": "Could not load this listing. Please try again.",
+    "description": "Description",
+    "details": "Key information",
+    "amenities": "Amenities",
+    "seller": "Seller",
+    "sellerFallback": "DREAMHOME seller",
+    "sellerVerified": "Verified seller",
+    "similar": "Similar properties",
+    "listed": "Listed on {{date}}",
+    "floorOf": "{{floor}} / {{total}}",
+    "floorsTotal_one": "{{count}} floor",
+    "floorsTotal_other": "{{count}} floors",
+    "fields": {
+      "title": "Name",
+      "price": "Price",
+      "address": "Address",
+      "bedrooms": "Rooms",
+      "area": "Area",
+      "floor": "Floor",
+      "condition": "Condition",
+      "type": "Property type",
+      "listing": "Listing type"
+    },
+    "actions": {
+      "contact": "Contact seller",
+      "favorite": "Favorite",
+      "compare": "Compare",
+      "tour": "3D virtual tour"
+    },
+    "gallery": {
+      "open": "Open gallery",
+      "close": "Close",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "photos_one": "{{count}} photo",
+      "photos_other": "{{count}} photos"
+    }
+  }
+}

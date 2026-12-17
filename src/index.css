@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #faf8f3;
+  --color-beige: #e8dfd0;
+  --color-beige-dark: #d8ccb7;
+  --color-ink: #1f1f1f;
+  --color-ink-soft: #4a4844;
+  --color-muted: #77726a;
+  --color-gold: #b8975a;
+  --color-gold-dark: #977a44;
+
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: var(--color-beige);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .container-lux {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .container-lux {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container-lux {
+      padding-inline: 3rem;
+    }
+  }
+
+  .eyebrow {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-gold-dark);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.8rem 1.6rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition:
+      background-color 0.35s var(--ease-lux),
+      color 0.35s var(--ease-lux),
+      border-color 0.35s var(--ease-lux),
+      transform 0.35s var(--ease-lux),
+      box-shadow 0.35s var(--ease-lux);
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .btn:disabled {
+    opacity: 0.6;
+  }
+  .btn:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+
+  .btn-primary {
+    background-color: var(--color-ink);
+    color: #fff;
+  }
+  .btn-primary:not(:disabled):hover {
+    background-color: #000;
+    box-shadow: 0 10px 30px -12px rgb(31 31 31 / 0.45);
+  }
+
+  .btn-outline {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+    background-color: transparent;
+  }
+  .btn-outline:not(:disabled):hover {
+    background-color: var(--color-ink);
+    color: #fff;
+  }
+
+  .btn-gold {
+    background-color: var(--color-gold);
+    color: #fff;
+  }
+  .btn-gold:not(:disabled):hover {
+    background-color: var(--color-gold-dark);
+    box-shadow: 0 10px 30px -12px rgb(184 151 90 / 0.6);
+  }
+
+  .btn-ghost {
+    color: var(--color-ink);
+    background-color: transparent;
+  }
+  .btn-ghost:not(:disabled):hover {
+    background-color: var(--color-beige);
+  }
+
+  .card-lux {
+    background-color: #fff;
+    border: 1px solid rgb(232 223 208 / 0.9);
+    border-radius: 1.25rem;
+    box-shadow: 0 1px 2px rgb(31 31 31 / 0.03);
+  }
+
+  .input-lux {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-beige-dark);
+    background-color: #fff;
+    padding: 0.8rem 1rem;
+    font-size: 0.95rem;
+    color: var(--color-ink);
+    transition:
+      border-color 0.25s var(--ease-lux),
+      box-shadow 0.25s var(--ease-lux);
+  }
+  .input-lux::placeholder {
+    color: #a7a197;
+  }
+  .input-lux:focus {
+    outline: none;
+    border-color: var(--color-gold);
+    box-shadow: 0 0 0 4px rgb(184 151 90 / 0.15);
+  }
+  .input-lux[aria-invalid="true"] {
+    border-color: #b4483c;
+  }
+  .input-lux[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 4px rgb(180 72 60 / 0.12);
+  }
+
+  .link-underline {
+    position: relative;
+  }
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    height: 1px;
+    width: 100%;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s var(--ease-lux);
+  }
+  .link-underline:hover::after,
+  .link-underline.active::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

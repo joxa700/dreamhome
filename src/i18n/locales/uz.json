@@ -1,0 +1,476 @@
+{
+  "app": {
+    "name": "DREAMHOME",
+    "tagline": "Orzuingizdagi uy — bir qadam narida"
+  },
+  "languages": {
+    "uz": "O'zbekcha",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "nav": {
+    "home": "Bosh sahifa",
+    "properties": "Ko'chmas mulk",
+    "about": "Biz haqimizda",
+    "contact": "Aloqa",
+    "login": "Kirish",
+    "register": "Ro'yxatdan o'tish",
+    "addProperty": "E'lon qo'shish",
+    "dashboard": "Shaxsiy kabinet",
+    "logout": "Chiqish",
+    "openMenu": "Menyuni ochish",
+    "closeMenu": "Menyuni yopish",
+    "language": "Til",
+    "account": "Hisob"
+  },
+  "roles": {
+    "buyer": "Xaridor",
+    "seller": "Sotuvchi",
+    "admin": "Administrator"
+  },
+  "common": {
+    "loading": "Yuklanmoqda…",
+    "comingSoon": "Tez kunda",
+    "backHome": "Bosh sahifaga qaytish",
+    "comingSoonToast": "Bu funksiya tez orada ishga tushadi ✨",
+    "imageUnavailable": "Rasm mavjud emas",
+    "listings_one": "{{count}} ta e'lon",
+    "listings_other": "{{count}} ta e'lon"
+  },
+  "footer": {
+    "tagline": "Nafis uy-joylar uchun premium bozor. Sotib oling, soting yoki ijaraga oling — ishonch bilan.",
+    "explore": "Ko'rib chiqish",
+    "company": "Kompaniya",
+    "contactTitle": "Bog'lanish",
+    "buy": "Sotib olish",
+    "rent": "Ijaraga olish",
+    "sell": "Mulk sotish",
+    "address": "Toshkent, O'zbekiston",
+    "hours": "Du–Sha, 9:00–19:00",
+    "rights": "Barcha huquqlar himoyalangan."
+  },
+  "home": {
+    "heroEyebrow": "DREAMHOME · Hashamatli ko'chmas mulk",
+    "heroTitle": "Uy deb ataydigan mukammal joyingizni toping",
+    "heroSubtitle": "Toshkent, Samarqand va Buxorodagi saralangan kvartiralar, hovli uylar va villalar — tekshirilgan sotuvchilar va shaffof narxlar bilan.",
+    "featured": {
+      "eyebrow": "Yangi takliflar",
+      "title": "Tanlangan e'lonlar",
+      "viewAll": "Barchasini ko'rish",
+      "empty": "Hozircha e'lonlar yo'q."
+    },
+    "categories": {
+      "eyebrow": "Toifalar",
+      "title": "Turiga ko'ra tanlang"
+    },
+    "locations": {
+      "eyebrow": "Mashhur hududlar",
+      "title": "Qayerda yashashni xohlaysiz?"
+    },
+    "why": {
+      "eyebrow": "Nega DREAMHOME",
+      "title": "Nafislik tafsilotlarda",
+      "items": {
+        "curated": {
+          "title": "Saralangan e'lonlar",
+          "text": "Har bir e'lon moderatsiyadan o'tadi — faqat sifatli va dolzarb takliflar."
+        },
+        "verified": {
+          "title": "Ishonchli sotuvchilar",
+          "text": "Barcha sotuvchilar DREAMHOME jamoasi tomonidan tasdiqlangan."
+        },
+        "tour": {
+          "title": "3D virtual turlar",
+          "text": "Uyni joyingizdan turmay, har bir burchagigacha ko'zdan kechiring."
+        },
+        "prices": {
+          "title": "Shaffof narxlar",
+          "text": "Yashirin to'lovlarsiz, aniq narxlar va to'liq ma'lumot."
+        }
+      }
+    },
+    "cta": {
+      "title": "Orzuingizdagi uy sizni kutmoqda",
+      "text": "Yuzlab saralangan e'lonlar orasidan o'zingizga mosini toping.",
+      "button": "Katalogni ochish"
+    }
+  },
+  "placeholder": {
+    "title": "Bu sahifa tayyorlanmoqda",
+    "text": "Ushbu bo'lim loyihaning keyingi bosqichlarida qo'shiladi."
+  },
+  "pages": {
+    "about": {
+      "eyebrow": "Kompaniya",
+      "title": "Biz haqimizda",
+      "subtitle": "DREAMHOME — nafislik, ishonch va shaffoflikka asoslangan ko'chmas mulk platformasi."
+    },
+    "contact": {
+      "eyebrow": "Aloqa",
+      "title": "Biz bilan bog'laning",
+      "subtitle": "Savollaringiz bormi? Aloqa shakli tez orada shu yerda bo'ladi."
+    },
+    "notFound": {
+      "eyebrow": "404",
+      "title": "Sahifa topilmadi",
+      "subtitle": "Siz qidirayotgan sahifa mavjud emas yoki boshqa manzilga ko'chirilgan."
+    }
+  },
+  "auth": {
+    "panel": {
+      "title": "Har bir uy — o'z hikoyasi",
+      "text": "Hisobingizga kiring va orzuingizdagi uyga bir qadam yaqinlashing."
+    },
+    "fields": {
+      "fullName": "To'liq ism",
+      "email": "Elektron pochta",
+      "password": "Parol",
+      "confirmPassword": "Parolni tasdiqlang",
+      "newPassword": "Yangi parol"
+    },
+    "placeholders": {
+      "fullName": "Ism Familiya",
+      "email": "siz@example.com",
+      "password": "Kamida 8 ta belgi"
+    },
+    "showPassword": "Parolni ko'rsatish",
+    "hidePassword": "Parolni yashirish",
+    "login": {
+      "title": "Xush kelibsiz",
+      "subtitle": "Davom etish uchun hisobingizga kiring.",
+      "remember": "Meni eslab qol",
+      "forgot": "Parolni unutdingizmi?",
+      "submit": "Kirish",
+      "noAccount": "Hisobingiz yo'qmi?",
+      "registerLink": "Ro'yxatdan o'ting",
+      "resetDone": "Parolingiz yangilandi. Endi yangi parol bilan kiring.",
+      "confirmEmail": "Ro'yxatdan o'tish yakunlandi. Pochtangizni tasdiqlang va tizimga kiring."
+    },
+    "register": {
+      "title": "Hisob yaratish",
+      "subtitle": "Bir necha soniyada DREAMHOME a'zosiga aylaning.",
+      "submit": "Ro'yxatdan o'tish",
+      "haveAccount": "Hisobingiz bormi?",
+      "loginLink": "Kirish",
+      "checkEmailTitle": "Pochtangizni tekshiring",
+      "checkEmailText": "{{email}} manziliga tasdiqlash havolasi yuborildi. Havolani bosing, so'ng tizimga kiring."
+    },
+    "forgot": {
+      "title": "Parolni tiklash",
+      "subtitle": "Elektron pochtangizni kiriting — sizga tiklash havolasini yuboramiz.",
+      "submit": "Havolani yuborish",
+      "sentTitle": "Havola yuborildi",
+      "sentText": "Agar {{email}} ro'yxatdan o'tgan bo'lsa, unga parolni tiklash havolasi yuborildi.",
+      "back": "Kirish sahifasiga qaytish"
+    },
+    "reset": {
+      "title": "Yangi parol",
+      "subtitle": "Hisobingiz uchun yangi parol o'rnating.",
+      "submit": "Parolni saqlash",
+      "invalidTitle": "Havola yaroqsiz",
+      "invalidText": "Tiklash havolasi eskirgan yoki noto'g'ri. Yangi havola so'rang.",
+      "requestNew": "Yangi havola so'rash"
+    }
+  },
+  "validation": {
+    "required": "Bu maydon to'ldirilishi shart",
+    "email": "To'g'ri elektron pochta manzilini kiriting",
+    "nameShort": "Ism kamida 2 ta belgidan iborat bo'lsin",
+    "passwordMin": "Parol kamida {{count}} ta belgidan iborat bo'lsin",
+    "passwordWeak": "Parolda kamida bitta harf va bitta raqam bo'lsin",
+    "passwordMatch": "Parollar mos kelmadi",
+    "phone": "To'g'ri telefon raqamini kiriting"
+  },
+  "errors": {
+    "invalidCredentials": "Elektron pochta yoki parol noto'g'ri.",
+    "emailNotConfirmed": "Elektron pochtangiz hali tasdiqlanmagan. Pochtangizdagi havolani bosing.",
+    "userExists": "Bu elektron pochta bilan hisob allaqachon mavjud.",
+    "weakPassword": "Parol juda oddiy. Kuchliroq parol tanlang.",
+    "samePassword": "Yangi parol eskisidan farq qilishi kerak.",
+    "rateLimit": "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring.",
+    "network": "Serverga ulanib bo'lmadi. Internet aloqasini tekshiring.",
+    "sessionMissing": "Sessiya topilmadi. Tiklash havolasini qaytadan oching.",
+    "config": "Supabase sozlanmagan: .env faylidagi kalitlarni tekshiring.",
+    "generic": "Nimadir xato ketdi. Qayta urinib ko'ring.",
+    "profileMissingTitle": "Profil topilmadi",
+    "profileMissingText": "Hisobingiz uchun profil yaratilmagan. Ma'lumotlar bazasi sozlanganini tekshiring yoki qo'llab-quvvatlash xizmatiga murojaat qiling."
+  },
+  "dashboard": {
+    "panel": "Boshqaruv paneli",
+    "welcome": "Xush kelibsiz, {{name}}",
+    "statsNote": "Statistika keyingi bosqichda ulanadi.",
+    "buyer": {
+      "subtitle": "Saqlangan uylar va so'rovlaringiz shu yerda.",
+      "nav": {
+        "overview": "Umumiy ko'rinish",
+        "favorites": "Saralanganlar",
+        "inquiries": "So'rovlarim",
+        "settings": "Sozlamalar"
+      },
+      "stats": {
+        "favorites": "Saralangan uylar",
+        "inquiries": "Yuborilgan so'rovlar",
+        "viewed": "Ko'rilgan e'lonlar"
+      }
+    },
+    "seller": {
+      "subtitle": "E'lonlaringiz va mijozlar so'rovlarini boshqaring.",
+      "nav": {
+        "overview": "Umumiy ko'rinish",
+        "listings": "Mening e'lonlarim",
+        "add": "Yangi e'lon",
+        "leads": "Mijoz so'rovlari",
+        "settings": "Sozlamalar"
+      },
+      "stats": {
+        "active": "Faol e'lonlar",
+        "pending": "Moderatsiyada",
+        "leads": "Yangi so'rovlar"
+      }
+    },
+    "admin": {
+      "subtitle": "Platforma, e'lonlar va foydalanuvchilarni nazorat qiling.",
+      "nav": {
+        "overview": "Umumiy ko'rinish",
+        "moderation": "Moderatsiya",
+        "properties": "Barcha e'lonlar",
+        "users": "Foydalanuvchilar",
+        "leads": "So'rovlar"
+      },
+      "stats": {
+        "pending": "Moderatsiya kutmoqda",
+        "users": "Foydalanuvchilar",
+        "leads": "So'rovlar"
+      }
+    }
+  },
+  "admin": {
+    "users": {
+      "title": "Foydalanuvchilar",
+      "subtitle": "Barcha hisoblarni ko'ring va xodimlarni boshqaring.",
+      "addStaff": "Xodim qo'shish",
+      "search": "Ism, email yoki telefon bo'yicha qidirish",
+      "filters": {
+        "all": "Hammasi",
+        "buyer": "Xaridorlar",
+        "seller": "Sotuvchilar",
+        "admin": "Administratorlar"
+      },
+      "columns": {
+        "user": "Ism",
+        "email": "Email",
+        "phone": "Telefon",
+        "role": "Rol",
+        "status": "Holat",
+        "created": "Qo'shilgan sana",
+        "actions": "Amallar"
+      },
+      "status": {
+        "active": "Faol",
+        "inactive": "Faolsizlantirilgan"
+      },
+      "actions": {
+        "deactivate": "Faolsizlantirish",
+        "activate": "Faollashtirish",
+        "delete": "O'chirish"
+      },
+      "empty": "Foydalanuvchilar topilmadi.",
+      "retry": "Qayta urinish",
+      "total": "Ko'rsatilmoqda: {{count}}",
+      "confirm": {
+        "deactivateTitle": "Hisobni faolsizlantirasizmi?",
+        "deactivateText": "{{name}} tizimga kira olmaydi va uning e'lonlari katalogdan yashiriladi. Keyinroq qayta faollashtirish mumkin.",
+        "activateTitle": "Hisobni faollashtirasizmi?",
+        "activateText": "{{name}} yana tizimga kira oladi. Yashirilgan e'lonlar yashirinligicha qoladi.",
+        "deleteTitle": "Hisobni butunlay o'chirasizmi?",
+        "deleteText": "{{name}} hisobi va uning barcha e'lonlari butunlay o'chiriladi. Bu amalni ortga qaytarib bo'lmaydi.",
+        "cancel": "Bekor qilish"
+      },
+      "done": {
+        "deactivate": "Hisob faolsizlantirildi.",
+        "activate": "Hisob faollashtirildi.",
+        "delete": "Hisob o'chirildi."
+      },
+      "modal": {
+        "title": "Yangi xodim",
+        "subtitle": "Sotuvchi hisobi yaratiladi, email avtomatik tasdiqlanadi.",
+        "fullName": "To'liq ism",
+        "email": "Email",
+        "phone": "Telefon",
+        "phonePlaceholder": "+998 90 123 45 67",
+        "password": "Vaqtinchalik parol",
+        "generate": "Yaratish",
+        "passwordHint": "Xodim birinchi kirgandan keyin parolni o'zgartirishi tavsiya etiladi.",
+        "submit": "Xodimni yaratish",
+        "cancel": "Bekor qilish",
+        "close": "Yopish",
+        "successTitle": "Xodim yaratildi",
+        "successText": "Ma'lumotlarni xodimga xavfsiz yo'l bilan yuboring. Parol boshqa ko'rsatilmaydi.",
+        "loginUrl": "Kirish sahifasi",
+        "copy": "Nusxalash",
+        "copied": "Nusxalandi",
+        "copyAll": "Hammasini nusxalash",
+        "createAnother": "Yana qo'shish",
+        "done": "Tayyor"
+      },
+      "errors": {
+        "emailExists": "Bu email bilan hisob allaqachon mavjud.",
+        "forbidden": "Bu amal faqat administratorlar uchun.",
+        "unauthorized": "Sessiya tugagan. Qaytadan tizimga kiring.",
+        "invalidInput": "Ma'lumotlar noto'g'ri. Maydonlarni tekshiring.",
+        "weakPassword": "Parol juda oddiy. Kuchliroq parol tanlang.",
+        "notSeller": "Bu amal faqat sotuvchi hisoblari uchun.",
+        "notFound": "Foydalanuvchi topilmadi.",
+        "cannotSelf": "Bu amalni o'z hisobingizga qo'llay olmaysiz.",
+        "functionUnavailable": "\"create-staff\" funksiyasiga ulanib bo'lmadi. U Supabase'ga deploy qilinganini tekshiring.",
+        "generic": "Nimadir xato ketdi. Qayta urinib ko'ring."
+      }
+    }
+  },
+  "search": {
+    "listing": "E'lon turi",
+    "any": "Hammasi",
+    "location": "Joylashuv",
+    "anyLocation": "Barcha joylar",
+    "allOfCity": "{{city}} — butun shahar",
+    "type": "Mulk turi",
+    "anyType": "Har qanday tur",
+    "minPrice": "Min narx",
+    "maxPrice": "Max narx",
+    "bedrooms": "Xonalar",
+    "submit": "Qidirish"
+  },
+  "property": {
+    "perMonth": "{{price}}/oy",
+    "listing": {
+      "sale": "Sotuv",
+      "rent": "Ijara"
+    },
+    "types": {
+      "apartment": "Kvartira",
+      "house": "Hovli uy",
+      "villa": "Villa"
+    },
+    "typesPlural": {
+      "apartment": "Kvartiralar",
+      "house": "Hovli uylar",
+      "villa": "Villalar"
+    },
+    "condition": {
+      "new": "Yangi",
+      "renovated": "Ta'mirlangan",
+      "needs_repair": "Ta'mir talab"
+    },
+    "rooms_one": "{{count}} xona",
+    "rooms_other": "{{count}} xona",
+    "area": "{{value}} m²",
+    "viewDetails": "Batafsil",
+    "favorite": "Saralanganlarga qo'shish",
+    "tour3d": "3D tur"
+  },
+  "amenities": {
+    "parking": "Avtoturargoh",
+    "elevator": "Lift",
+    "balcony": "Balkon",
+    "air_conditioning": "Konditsioner",
+    "furniture": "Mebel",
+    "security": "Qo'riqlash",
+    "cctv": "Videokuzatuv",
+    "pool": "Basseyn",
+    "garden": "Bog'",
+    "gym": "Fitnes zal",
+    "heating": "Isitish tizimi",
+    "fireplace": "Kamin",
+    "internet": "Internet",
+    "playground": "Bolalar maydonchasi",
+    "terrace": "Terrasa",
+    "concierge": "Konsyerj",
+    "storage": "Omborxona",
+    "smart_home": "Aqlli uy"
+  },
+  "catalog": {
+    "eyebrow": "Katalog",
+    "title": "Ko'chmas mulk katalogi",
+    "subtitle": "Sotuv va ijara uchun saralangan kvartiralar, hovli uylar va villalar.",
+    "results_one": "{{count}} ta e'lon topildi",
+    "results_other": "{{count}} ta e'lon topildi",
+    "shown": "{{shown}} / {{total}} ko'rsatilmoqda",
+    "loadMore": "Yana ko'rsatish",
+    "loadError": "E'lonlarni yuklab bo'lmadi.",
+    "retry": "Qayta urinish",
+    "empty": {
+      "title": "Hech narsa topilmadi",
+      "text": "Filtrlarni o'zgartirib yoki tozalab ko'ring."
+    },
+    "sort": {
+      "label": "Saralash",
+      "newest": "Eng yangilari",
+      "price_asc": "Narx: arzondan qimmatga",
+      "price_desc": "Narx: qimmatdan arzonga"
+    },
+    "filters": {
+      "title": "Filtrlar",
+      "open": "Filtrlar",
+      "close": "Filtrlarni yopish",
+      "reset": "Tozalash",
+      "location": "Joylashuv",
+      "city": "Shahar",
+      "anyCity": "Barcha shaharlar",
+      "district": "Tuman",
+      "anyDistrict": "Barcha tumanlar",
+      "listing": "E'lon turi",
+      "all": "Hammasi",
+      "type": "Mulk turi",
+      "price": "Narx (USD)",
+      "min": "Min",
+      "max": "Max",
+      "bedrooms": "Xonalar",
+      "area": "Maydon (m²)",
+      "condition": "Holati",
+      "any": "Har qanday",
+      "show_one": "{{count}} ta natijani ko'rsatish",
+      "show_other": "{{count}} ta natijani ko'rsatish"
+    }
+  },
+  "detail": {
+    "breadcrumbs": "Navigatsiya",
+    "back": "Katalogga qaytish",
+    "loadError": "E'lonni yuklab bo'lmadi. Qayta urinib ko'ring.",
+    "description": "Tavsif",
+    "details": "Asosiy ma'lumotlar",
+    "amenities": "Qulayliklar",
+    "seller": "Sotuvchi",
+    "sellerFallback": "DREAMHOME sotuvchisi",
+    "sellerVerified": "Tasdiqlangan sotuvchi",
+    "similar": "O'xshash e'lonlar",
+    "listed": "E'lon qilingan sana: {{date}}",
+    "floorOf": "{{floor}} / {{total}}",
+    "floorsTotal_one": "{{count}} qavatli",
+    "floorsTotal_other": "{{count}} qavatli",
+    "fields": {
+      "title": "Nomi",
+      "price": "Narxi",
+      "address": "Manzil",
+      "bedrooms": "Xonalar",
+      "area": "Maydoni",
+      "floor": "Qavat",
+      "condition": "Holati",
+      "type": "Mulk turi",
+      "listing": "E'lon turi"
+    },
+    "actions": {
+      "contact": "Sotuvchi bilan bog'lanish",
+      "favorite": "Saralash",
+      "compare": "Taqqoslash",
+      "tour": "3D virtual tur"
+    },
+    "gallery": {
+      "open": "Galereyani ochish",
+      "close": "Yopish",
+      "prev": "Oldingi rasm",
+      "next": "Keyingi rasm",
+      "photos_one": "{{count}} ta rasm",
+      "photos_other": "{{count}} ta rasm"
+    }
+  }
+}

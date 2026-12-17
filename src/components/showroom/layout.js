@@ -83,8 +83,8 @@ export const SLOT_CONFIG = {
 
 /** Rug (or a low stage for decor) under each vignette, zone-local. */
 const RUGS = {
-  living: { x: 0, z: 2.3, w: 4.4, d: 3.3 },
-  bedroom: { x: 0, z: 1.7, w: 3.4, d: 3.2 },
+  living: { x: 0, z: 2.5, w: 5.6, d: 4.0 },
+  bedroom: { x: 0, z: 2.0, w: 3.6, d: 3.8 },
   kitchen: { x: -0.8, z: 3.2, w: 3.0, d: 3.0 },
   office: { x: 0.2, z: 2.6, w: 4.2, d: 2.8 },
   decor: { x: 0, z: 1.55, w: 8.2, d: 2.6, stage: true },

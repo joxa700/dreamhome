@@ -1,7 +1,7 @@
 /*
  * DREAMHOME Interior — demo furniture assets.
  *
- * Downloads the Poly Haven (CC0) models of the 20 demo products as 1k glTF,
+ * Downloads the Poly Haven (CC0) models of 17 of the 20 demo products as 1k glTF,
  * optimises them into one GLB each and writes them with a WebP thumbnail to
  * public/furniture/:
  *
@@ -33,15 +33,13 @@ export const ASSETS = {
   'living-coffee-table-concrete': 'modern_coffee_table_01',
   'living-leather-pouf': 'Ottoman_01',
   // bedroom
-  'bedroom-bed-carved': 'GothicBed_01',
-  'bedroom-nightstand-classic': 'ClassicNightstand_01',
-  'bedroom-chest-of-drawers': 'GothicCommode_01',
-  'bedroom-mirror-arched': 'ornate_mirror_01',
+  // the bed, the nightstand and the mirror are our own models: scripts/furniture-built.mjs
+  'bedroom-chest-of-drawers': 'drawer_cabinet',
   // kitchen / dining
   'kitchen-dining-table-round': 'round_wooden_table_01',
   'kitchen-dining-chair-leather': 'dining_chair_02',
   'kitchen-bar-stool': 'bar_chair_round_01',
-  'kitchen-sideboard': 'vintage_cabinet_01',
+  'kitchen-sideboard': 'modern_wooden_cabinet',
   // office
   'office-desk-steel': 'metal_office_desk',
   'office-lounge-chair-swivel': 'mid_century_lounge_chair',
@@ -50,7 +48,7 @@ export const ASSETS = {
   // decor
   'decor-plant-alocasia': 'potted_plant_02',
   'decor-vase-jug': 'ceramic_vase_04',
-  'decor-chandelier': 'Chandelier_02',
+  'decor-pendant-globe': 'modern_ceiling_lamp_01',
   'decor-picture-frame': 'standing_picture_frame_02',
 };
 

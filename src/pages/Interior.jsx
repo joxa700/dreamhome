@@ -8,7 +8,8 @@ import { ControlsHint, FocusCard, Joystick, Minimap, SearchPanel, ZoneBadge } fr
 import ProductModal from '../components/showroom/ProductModal';
 import { initialQuality, saveQuality, savedQuality } from '../components/tour/quality';
 import { BoltIcon, ChevronLeftIcon, CubeIcon, DiamondIcon, MapIcon, SearchIcon } from '../components/ui/Icons';
-import { fetchShowroomProducts } from '../lib/furniture';
+import { fetchShowroomProducts, localized } from '../lib/furniture';
+import { formatUzs } from '../utils/format';
 import { EASE_LUX } from '../components/Page';
 
 /*
@@ -59,7 +60,8 @@ function Message({ title, text, children }) {
 const isTouch = () => window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
 export default function Interior() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lng = i18n.resolvedLanguage;
   const rig = useMemo(createRig, []);
   const touch = useMemo(isTouch, []);
   const webgl = useMemo(hasWebGL, []);
@@ -228,8 +230,17 @@ export default function Interior() {
       tillTitle: t('interior.showroom.till.title'),
       tillSoon: t('interior.showroom.soon'),
       empty: t('interior.showroom.empty'),
+      tagline: t('interior.showroom.dressing.tagline'),
+      newCollection: t('interior.showroom.dressing.newCollection'),
+      reception: t('interior.showroom.dressing.reception'),
+      // the price stand next to each product
+      stands: Object.fromEntries(
+        items
+          .filter((i) => i.product)
+          .map(({ product: p }) => [p.id, { name: localized(p, 'name', lng), price: formatUzs(p.price_uzs, t) }])
+      ),
     }),
-    [t]
+    [t, lng, items]
   );
 
   const home = (

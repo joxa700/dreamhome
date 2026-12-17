@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { BoxGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, MeshStandardMaterial, Object3D, SRGBColorSpace } from 'three';
+import { BoxGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, MeshStandardMaterial, Object3D, Quaternion, SRGBColorSpace, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { getMaterials, pbr, worldUV } from '../tour/materials';
 import {
@@ -186,7 +186,10 @@ const RAILS = [4.2, 10, 15.8];
 const CANS = [];
 for (const z of RAILS) for (let x = 1.5; x < W; x += 2.25) CANS.push([x, z]);
 
-function TrackLights() {
+const DOWN = new Vector3(0, -1, 0);
+
+/** Track cans; each one turns to the nearest product (or the island) within reach. `aims`: [[x, y, z]]. */
+function TrackLights({ aims = [] }) {
   const mats = hallMaterials();
   const cans = useRef();
   const lenses = useRef();
@@ -200,17 +203,30 @@ function TrackLights() {
   );
   useLayoutEffect(() => {
     const o = new Object3D();
+    const dir = new Vector3();
+    const q = new Quaternion();
     CANS.forEach(([x, z], i) => {
       o.position.set(x, H - 0.06, z);
-      // aim alternately a little towards the zones on either side of the rail
-      o.rotation.set((i % 2 ? 1 : -1) * 0.35, 0, 0);
+      let best = null;
+      let bestD = 4.5;
+      for (const a of aims) {
+        const d = Math.hypot(a[0] - x, a[2] - z);
+        if (d < bestD) [best, bestD] = [a, d];
+      }
+      if (best) {
+        dir.set(best[0] - x, best[1] - (H - 0.06), best[2] - z).normalize();
+        o.quaternion.copy(q.setFromUnitVectors(DOWN, dir));
+      } else {
+        // nothing near: aim alternately a little towards the zones on either side of the rail
+        o.rotation.set((i % 2 ? 1 : -1) * 0.35, 0, 0);
+      }
       o.updateMatrix();
       cans.current.setMatrixAt(i, o.matrix);
       lenses.current.setMatrixAt(i, o.matrix);
     });
     cans.current.instanceMatrix.needsUpdate = true;
     lenses.current.instanceMatrix.needsUpdate = true;
-  }, []);
+  }, [aims]);
   useEffect(() => () => Object.values(geo).forEach((g) => g.dispose()), [geo]);
   return (
     <>
@@ -233,8 +249,8 @@ function ZoneSpot({ zone }) {
     <spotLight
       position={[zone.rug.x, H - 0.25, zone.rug.z + zone.f * 2.2]}
       target={target}
-      color="#ffe2bd"
-      intensity={22}
+      color="#ffd8ad"
+      intensity={25}
       distance={12}
       decay={2}
       angle={0.75}
@@ -360,7 +376,7 @@ function Till({ title, soon }) {
 
 /* ------------------------------------------------------------------ hall */
 
-export default function Hall({ zoneTitles, brand, tillTitle, tillSoon }) {
+export default function Hall({ zoneTitles, brand, tillTitle, tillSoon, aims }) {
   const mats = hallMaterials();
   const shell = useMemo(shellGeometry, []);
   const zones = useMemo(zoneGeometry, []);
@@ -392,7 +408,7 @@ export default function Hall({ zoneTitles, brand, tillTitle, tillSoon }) {
       ))}
       {zones.stage && <mesh geometry={zones.stage} material={mats.stage} receiveShadow castShadow />}
 
-      <TrackLights />
+      <TrackLights aims={aims} />
       {ZONE_IDS.map((id) => (
         <ZoneSpot key={id} zone={ZONES[id]} />
       ))}

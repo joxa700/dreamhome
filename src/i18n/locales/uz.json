@@ -1335,6 +1335,11 @@
       "error": {
         "title": "Shourumni yuklab bo'lmadi",
         "text": "Internet aloqasini tekshirib, sahifani qayta yuklang"
+      },
+      "dressing": {
+        "tagline": "Mebel va interyer saloni",
+        "newCollection": "Yangi kolleksiya",
+        "reception": "Ma'lumot"
       }
     }
   }

@@ -1335,6 +1335,11 @@
       "error": {
         "title": "The showroom could not be loaded",
         "text": "Check your connection and reload the page"
+      },
+      "dressing": {
+        "tagline": "Furniture and interior showroom",
+        "newCollection": "New collection",
+        "reception": "Information"
       }
     }
   }

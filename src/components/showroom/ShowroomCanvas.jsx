@@ -6,7 +6,9 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import Hall from './Hall';
 import Products, { disposeModels } from './Products';
 import Player from './Player';
+import Dressing, { DressingModels, disposeDressing } from './Dressing';
 import { HALL, SPAWN, STATIC_COLLIDERS, ZONE_IDS, ZONES } from './layout';
+import { DRESSING_COLLIDERS, STAND_SIZE, aimPoints, featurePlacement, standPlace } from './dressingPlan';
 import { loadTextureSize } from '../tour/materials';
 import { HDR_URL, prepareHdr, skyUrl } from '../tour/sky';
 import { QUALITY } from '../tour/quality';
@@ -24,8 +26,8 @@ import { QUALITY } from '../tour/quality';
 
 const Effects = lazy(() => import('../tour/Effects'));
 
-// Only the texture sets the hall uses.
-const SETS = ['plaster', 'carpet', 'lightOak', 'walnut'];
+// Only the texture sets the hall and its dressing use.
+const SETS = ['plaster', 'carpet', 'lightOak', 'walnut', 'linen'];
 let preview = null;
 const previewTextures = () => (preview ??= loadTextureSize(128, 4, SETS));
 
@@ -205,7 +207,7 @@ function CanvasHandle({ onCanvas }) {
 
 /**
  * items: buildItems(products) — every slot with its product and placement. labels: { zones, brand, tillTitle,
- * tillSoon, empty }. onProgress(0…100, { loaded, total }) and onReady (the
+ * tillSoon, empty, tagline, newCollection, reception, stands: { [productId]: { name, price } } }. onProgress(0…100, { loaded, total }) and onReady (the
  * hall and the nearest zone are on screen) drive the page's loading UI.
  */
 export default function ShowroomCanvas({
@@ -238,15 +240,46 @@ export default function ShowroomCanvas({
   const shadowDirty = useRef(60);
 
   // Leaving the showroom frees the GLBs (geometry, textures) and their cache.
-  useEffect(() => () => disposeModels(), []);
+  useEffect(
+    () => () => {
+      disposeModels();
+      disposeDressing();
+    },
+    []
+  );
+
+  // The centre island shows the first living-room product once more, facing the door.
+  const feature = useMemo(() => {
+    const first = items.find((i) => i.zone === 'living' && i.product);
+    return first ? { key: `feature:${first.product.id}`, zone: 'living', slot: 0, product: first.product, place: featurePlacement(first.product) } : null;
+  }, [items]);
+  const shown = useMemo(() => (feature ? [...items, feature] : items), [items, feature]);
+
+  // a price stand by every product (the featured one included)
+  const stands = useMemo(
+    () =>
+      shown
+        .filter((i) => i.product && labels.stands?.[i.product.id])
+        .map((i) => ({ id: i.product.id, ...labels.stands[i.product.id], place: i.place, key: `${i.zone}:${i.slot}` })),
+    [shown, labels.stands]
+  );
 
   const colliders = useMemo(
-    () => [...STATIC_COLLIDERS, ...items.map((i) => i.place.collider).filter(Boolean)],
-    [items]
+    () => [
+      ...STATIC_COLLIDERS,
+      ...DRESSING_COLLIDERS,
+      ...items.map((i) => i.place.collider).filter(Boolean),
+      ...stands.map((s) => {
+        const p = standPlace(s.place, s.key);
+        return { x: p.x, z: p.z, rot: p.yaw, w: STAND_SIZE, d: STAND_SIZE };
+      }),
+    ],
+    [items, stands]
   );
+  const aims = useMemo(() => aimPoints(items), [items]);
   const targets = useMemo(
     () =>
-      items
+      shown
         .filter((i) => i.product)
         .map(({ product, place: p }) => {
           const y0 = p.hang ? p.y : p.base;
@@ -255,7 +288,7 @@ export default function ShowroomCanvas({
           const d = Math.max(p.d, p.plinth?.size ?? 0);
           return { id: product.id, x: p.x, z: p.z, rot: p.rot, w, d, h: y1 - y0, cy: (y0 + y1) / 2 };
         }),
-    [items]
+    [shown]
   );
 
   const zoneProducts = useMemo(() => {
@@ -293,6 +326,13 @@ export default function ShowroomCanvas({
   }, [firstZoneDone]);
 
   const handleHallReady = useCallback(() => setHallReady(true), []);
+  const onDressingLoaded = useCallback(() => {
+    shadowDirty.current = Math.max(shadowDirty.current, 3);
+  }, []);
+  const dressLabels = useMemo(
+    () => ({ brand: labels.brand, tagline: labels.tagline, newCollection: labels.newCollection, reception: labels.reception, zones: labels.zones }),
+    [labels.brand, labels.tagline, labels.newCollection, labels.reception, labels.zones]
+  );
 
   return (
     <Canvas
@@ -327,12 +367,18 @@ export default function ShowroomCanvas({
 
       <Suspense fallback={null}>
         <PreviewTextures />
-        <Hall zoneTitles={labels.zones} brand={labels.brand} tillTitle={labels.tillTitle} tillSoon={labels.tillSoon} />
+        <Hall zoneTitles={labels.zones} brand={labels.brand} tillTitle={labels.tillTitle} tillSoon={labels.tillSoon} aims={aims} />
+        <Dressing labels={dressLabels} stands={stands} />
         <HallReady onReady={handleHallReady} />
       </Suspense>
+      {firstZoneDone && (
+        <Suspense fallback={null}>
+          <DressingModels onLoaded={onDressingLoaded} />
+        </Suspense>
+      )}
       {hallReady && (
         <Products
-          items={items}
+          items={shown}
           activeZones={activeZones}
           focusedId={focusedId}
           variants={variants}

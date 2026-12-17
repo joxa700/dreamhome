@@ -49,7 +49,9 @@ src/
     showroom/             DREAMHOME Interior 3D shourumi: layout.js (zal rejasi, zonalar, SLOT_CONFIG, placement, to'qnashuvlar —
                           three'siz), rig.js (o'yinchi holati, page ↔ sahna), Hud (minixarita, fokus kartasi, qidiruv, joystik —
                           three'siz), ProductModal (three'siz) + ProductViewer (360°, lazy), ShowroomCanvas, Hall, Products,
-                          Player (WASD/pointer lock/touch, OBB to'qnashuv, nur bilan fokus), model.js (GLB nusxa, real o'lcham, rang)
+                          Player (WASD/pointer lock/touch, OBB to'qnashuv, nur bilan fokus), model.js (GLB nusxa, real o'lcham, rang),
+                          dressingPlan.js (bezaklar rejasi, kolliderlar, orolcha, narx stendi joyi — three'siz),
+                          Dressing (bezaklar: tour Built.js bilan qurilgan, rasm/yozuv atlaslari, instanced GLB o'simliklar)
     tour/                 floorplan.js (xonalar, devorlar, hammom qoplamasi, mebel joylashuvi — toza ma'lumot),
                           Apartment (qobiq, `shell.grow`), Furniture (Poly Haven GLB + Built), Built.js (o'zimiz modellagan
                           mebel: yumaloq qirrali, material bo'yicha birlashtirilgan), materials.js (PBR to'plamlar, progressiv
@@ -64,6 +66,7 @@ src/
                           admin/AdminFurniture, admin/FurnitureForm, admin/AdminOrders — DREAMHOME Interior
 public/furniture/         demo jihozlar: models/*.glb (meshopt + WebP), thumbs/*.webp, CREDITS.md (Poly Haven, CC0)
 scripts/furniture-assets.mjs  demo GLB'larni Poly Haven'dan yuklab optimallashtiradi (deps package.json'da yo'q, fayl boshida yozilgan)
+scripts/furniture-built.mjs   o'zimiz modellagan 3 ta demo jihoz (karavot, tumba, oyna) → GLB (deps xuddi shunday)
 public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (ambientCG PBR, 128/512/1024 WebP),
                           env/ (HDRI + deraza ortidagi panorama), CREDITS.md — har bir asset manbasi (hammasi CC0)
   utils/                  format.js, validation.js (i18n kalit qaytaradi), propertyFilters.js
@@ -250,7 +253,26 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Sifat turdagi kabi (Yuqori/O'rta, FPS < 30 → avtomatik O'rta), telefonda dpr ≤ 1.25, WebGL yo'q bo'lsa xabar
 - O'lchov (Intel HD 530, 1440×900): O'rta ~43 fps, Yuqori ~24 fps (avtomatik O'rta'ga tushadi); 390px emulyatsiyada ~75 fps
 
+**Day 9 — shourum bezaklari (`Interior showroom dressing`)**
+- Har zona to'liq xona: mehmonxona (katta gilam, torsher, kitobli stolcha, savat va pledlar, pardalar, 2 ta abstrakt kanvas, o'simliklar),
+  yotoqxona (reykali devor paneli, ramkadagi rasm, osma tungi chiroqlar, ikkinchi tumba, skameyka), oshxona (pastki shkaflar + eman
+  stoleshnitsa, rakovina, idish/banka/kitobli devor tokchalari, meva idishi, stol ustida 3 ta osma chiroq), ish xonasi (kitob javoni,
+  stol chirog'i, devor soati, probkali doska), dekor (7 ramkali galereya devori, dumaloq oyna, kubli tokcha va vazalar)
+- Zal: kirishda "DREAMHOME Interior" logo devori (orqadan yorug'lik), qabulxona stoyka + "Ma'lumot" kartasi, markazda orolcha (birinchi
+  faol living jihozi, alohida spot; fokus/E ishlaydi), "Yangi kolleksiya" taxtasi, zonalarga strelkali 2 ta totem, yo'lakda skameykalar
+  va katta o'simliklar; har jihoz yonida narx stendi (nom + narx, joriy tilda, bitta atlas); trek chiroqlar eng yaqin jihozga buriladi, iliqroq nur
+- Bezaklar mahsulot emas, bosilmaydi; slot/admin mantig'i o'zgarmagan. Kattalari kolliderli. Qurilgan qismlar material bo'yicha
+  birlashtirilgan, rasmlar bitta atlasda, yozuvlar bitta atlasda, o'simlik/vazalar instanced; GLB'lar (tur modellari, ~1.5 MB) birinchi zona
+  tayyor bo'lgach yuklanadi
+- Antik/gotik demo jihozlar zamonaviyga almashtirildi (seed 007, CREDITS.md): karavot, tumba, oyna (o'zimiz, `furniture-built.mjs`),
+  komod (drawer_cabinet), bufet (modern_wooden_cabinet), qandil → shar osma chiroq. Id, zona, joy va narxlar o'sha; demo modellar 7.7 → 6.7 MB
+- O'lchov (GTX 950M, vsync'siz): 1440px O'rta 139–222 fps, Yuqori 75–111 fps; 390px O'rta 269–434 fps
+
 ## Ochiq ishlar
+
+- **Seed 007 ni qayta ishga tushirish kerak** (Day 9): eski `bedroom-bed-carved`, `bedroom-nightstand-classic`, `decor-chandelier` fayllari
+  o'chirilgan — seed yangilanmaguncha bu 3 jihoz shourumda kulrang quti bo'lib ko'rinadi
+- Bezaklar faqat GTX 950M va headless Chromium'da o'lchandi (Intel HD 530 da qayta tekshirilmagan)
 
 - Sotuvchi va admin oqimlari haqiqiy akkauntlar bilan to'liq sinalmagan (migratsiya 004 ishga tushirilgandan keyin)
 - Interior 3-bosqich: savat, "aqlli kassa", `send-lead` da `furniture_order` qabul qilish
@@ -259,5 +281,5 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - 3D tur assetlarini qayta tayyorlash skripti repoda yo'q (gltf-transform simplify/meshopt/WebP, sharp bilan tekstura to'plamlari) — tartib `public/tour/CREDITS.md` da
 - Telegram oqimi migratsiya 005 va secretlar qo'yilgandan keyin haqiqiy bot bilan sinalishi kerak
 - Asosiy JS paket ~950 KB / 287 KB gzip (Vite ogohlantiradi); umumiy three chunk'i ~1.05 MB / 282 KB gzip + Effects ~380 KB / 185 KB gzip, faqat tur yoki shourum ochilganda.
-  Shourum: sahifa 30 KB / 10 KB gzip, sahna 22 KB / 8.6 KB, 360° ko'ruvchi 23 KB / 7.3 KB; assetlar — 4 ta tekstura to'plami (128px 27 KB, keyin 512px 0.3 MB yoki 1024px 1.4 MB), HDRI 1.6 MB, panorama 0.1/0.5 MB, demo modellar 7.4 MB (zona-zona).
+  Shourum: sahifa 30 KB / 10 KB gzip, sahna (bezaklar bilan) 50 KB / 18 KB, 360° ko'ruvchi 23 KB / 7.3 KB; assetlar — 4 ta tekstura to'plami (128px 27 KB, keyin 512px 0.3 MB yoki 1024px 1.4 MB), HDRI 1.6 MB, panorama 0.1/0.5 MB, demo modellar 6.7 MB (zona-zona), bezak GLB'lari ~1.5 MB.
   Tur assetlari jami 8.5 MB: birinchi ekrangacha ~3.2 MB (JS + modellar + 128px teksturalar), keyin Yuqori ~5 MB / O'rta ~2.5 MB

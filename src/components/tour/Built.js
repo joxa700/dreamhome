@@ -38,7 +38,7 @@ const tmpQ = new Quaternion();
 const tmpE = new Euler();
 const tmpS = new Vector3(1, 1, 1);
 
-class Builder {
+export class Builder {
   constructor(mats) {
     this.mats = mats;
     this.groups = new Map(); // material key → geometries
@@ -83,7 +83,7 @@ class Builder {
 }
 
 /** A local frame on the floor: (x, z) position + yaw in degrees. */
-function frame(b, [cx, cz], yawDeg = 0, baseY = 0) {
+export function frame(b, [cx, cz], yawDeg = 0, baseY = 0) {
   const t = yawDeg * DEG;
   const cos = Math.cos(t);
   const sin = Math.sin(t);
@@ -156,7 +156,7 @@ function credenza(b, at, yaw) {
 }
 
 /** Books: vertical rows or a lying stack. */
-function books(b, f, [lx, y0, lz], n, { lying = false, seed = 1, depth = 0.2, along = 1 } = {}) {
+export function books(b, f, [lx, y0, lz], n, { lying = false, seed = 1, depth = 0.2, along = 1 } = {}) {
   const colors = spineColors(seed, n);
   if (lying) {
     let y = y0;
@@ -176,7 +176,7 @@ function books(b, f, [lx, y0, lz], n, { lying = false, seed = 1, depth = 0.2, al
   }
 }
 
-function floorLamp(b, at) {
+export function floorLamp(b, at) {
   const f = frame(b, at, 0);
   f.cyl('blackMetal', 0.15, 0.16, 0.025, [0, 0, 0], { seg: 32 });
   f.cyl('blackMetal', 0.011, 0.011, 1.38, [0, 0.025, 0], { seg: 10 });
@@ -184,7 +184,7 @@ function floorLamp(b, at) {
   f.sphere('bulb', 0.045, [0, 1.42, 0]);
 }
 
-function tableLamp(b, at, y0) {
+export function tableLamp(b, at, y0) {
   const f = frame(b, at, 0, y0);
   f.lathe('ceramicMatte', [[0, 0], [0.07, 0], [0.085, 0.06], [0.08, 0.15], [0.03, 0.22], [0.012, 0.25], [0, 0.25]], [0, 0, 0], 32);
   f.cyl('shade', 0.1, 0.13, 0.18, [0, 0.21, 0], { seg: 36, open: true });
@@ -410,7 +410,7 @@ const CURTAIN_WINDOWS = [
   ['z', 0, 7.0, 9.0, 'in+'],
 ];
 
-function curtainPanel(width, height, folds) {
+export function curtainPanel(width, height, folds) {
   const geo = new PlaneGeometry(width, height, folds * 6, 1);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i += 1) {

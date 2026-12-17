@@ -59,7 +59,6 @@ function countByBucket(items) {
 
 export function SellerOverview() {
   const { t, i18n } = useTranslation();
-  const { profile, user } = useAuth();
   const { items, loading, error, reload } = useMyProperties();
   const counts = useMemo(() => countByBucket(items), [items]);
 
@@ -67,7 +66,7 @@ export function SellerOverview() {
     <Page className="space-y-10">
       <PageHeader
         eyebrow={t('roles.seller')}
-        title={t('dashboard.welcome', { name: profile?.full_name || user?.email })}
+        title={t('dashboard.seller.nav.overview')}
         subtitle={t('dashboard.seller.subtitle')}
         action={
           <Link to="/seller/properties/new" className="btn btn-gold">
@@ -192,7 +191,7 @@ function ListingRow({ p, busy, onToggleHidden, onDelete }) {
 
           {p.status === 'rejected' && p.rejection_reason && (
             <div className="mt-4 rounded-xl border border-[#e7c3bd] bg-[#fbf1ef] px-4 py-3 text-sm text-[#8f3a30]">
-              <p className="text-xs font-medium tracking-[0.12em] uppercase">{t('seller.rejectionReason')}</p>
+              <p className="text-xs font-medium">{t('seller.rejectionReason')}</p>
               <p className="mt-1 leading-relaxed whitespace-pre-line">{p.rejection_reason}</p>
               <p className="mt-2 text-xs text-[#8f3a30]/80">{t('seller.rejectionHint')}</p>
             </div>

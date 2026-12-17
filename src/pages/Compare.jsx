@@ -259,7 +259,7 @@ export default function Compare() {
               <tr key={row.key} className="contents">
                 <th
                   scope="row"
-                  className="sticky left-0 z-10 border-b border-beige bg-white p-3 text-left text-[0.7rem] font-medium tracking-[0.1em] text-muted uppercase sm:p-5 sm:text-xs"
+                  className="sticky left-0 z-10 border-b border-beige bg-white p-3 text-left text-xs font-medium text-muted sm:p-5 sm:text-xs"
                 >
                   {t(`compare.rows.${row.key}`)}
                 </th>
@@ -273,7 +273,7 @@ export default function Compare() {
                       <div className="flex flex-col-reverse items-start gap-2 xl:flex-row xl:justify-between">
                         <div className="min-w-0">{row.render(p)}</div>
                         {best && (
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[0.6rem] font-medium tracking-[0.14em] text-white uppercase">
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-xs font-medium text-white">
                             <CheckIcon className="h-3 w-3" />
                             {t('compare.best')}
                           </span>

@@ -63,8 +63,8 @@ function Segmented({ label, options, value, onChange, compact = false }) {
           role="radio"
           aria-checked={value === key}
           onClick={() => onChange(key)}
-          className={`flex min-h-10 items-center justify-center gap-2 rounded-full px-3.5 text-xs font-medium transition-all duration-300 sm:px-4 ${
-            value === key ? 'bg-ink text-white shadow-md shadow-ink/20' : 'text-ink-soft hover:text-ink'
+          className={`flex min-h-10 items-center justify-center gap-2 rounded-full px-3.5 text-xs font-medium transition-colors duration-200 sm:px-4 ${
+            value === key ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'
           } ${compact ? '' : 'flex-1 sm:flex-none'}`}
         >
           {Icon && <Icon className="h-4 w-4" />}
@@ -294,10 +294,10 @@ export default function PropertyTour() {
                   type="button"
                   aria-current={active ? 'true' : undefined}
                   onClick={() => enterRoom(r.id)}
-                  className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs transition-all duration-300 ${
+                  className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs transition-colors duration-200 ${
                     active
-                      ? 'border-gold bg-gold text-white'
-                      : 'border-beige bg-white text-ink-soft hover:-translate-y-px hover:border-beige-dark hover:text-ink'
+                      ? 'border-ink bg-ink text-white'
+                      : 'border-beige bg-white text-ink-soft hover:border-beige-dark hover:text-ink'
                   }`}
                 >
                   {roomLabel(r.id)}

@@ -201,14 +201,14 @@ export default function PropertyDetail() {
         <header className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="flex flex-wrap gap-2">
-              <span className="rounded-full bg-ink px-3 py-1 text-[0.65rem] font-medium tracking-[0.18em] text-white uppercase">
+              <span className="rounded-full bg-ink px-3 py-1 text-xs font-medium text-white">
                 {t(`property.listing.${p.listing_type}`)}
               </span>
-              <span className="rounded-full border border-beige-dark px-3 py-1 text-[0.65rem] font-medium tracking-[0.18em] text-ink-soft uppercase">
+              <span className="rounded-full border border-beige-dark px-3 py-1 text-xs font-medium text-ink-soft">
                 {t(`property.types.${p.property_type}`)}
               </span>
               {p.has_3d_tour && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-gold px-3 py-1 text-[0.65rem] font-medium tracking-[0.18em] text-white uppercase">
+                <span className="inline-flex items-center gap-1 rounded-full bg-gold px-3 py-1 text-xs font-medium text-white">
                   <CubeIcon className="h-3 w-3" />
                   {t('property.tour3d')}
                 </span>
@@ -291,13 +291,13 @@ export default function PropertyDetail() {
           <aside className="space-y-6">
             <div className="card-lux sticky top-28 space-y-6 p-6">
               <div>
-                <p className="text-xs tracking-[0.18em] text-muted uppercase">{t('detail.fields.price')}</p>
+                <p className="text-xs text-muted">{t('detail.fields.price')}</p>
                 <p className="mt-1 font-serif text-3xl">{price}</p>
               </div>
               <div className="hidden lg:block">{actions}</div>
 
               <div className="border-t border-beige pt-6">
-                <p className="text-xs tracking-[0.18em] text-muted uppercase">{t('detail.seller')}</p>
+                <p className="text-xs text-muted">{t('detail.seller')}</p>
                 <div className="mt-4 flex items-center gap-4">
                   <Avatar profile={seller} user={null} size="h-14 w-14" />
                   <div className="min-w-0">

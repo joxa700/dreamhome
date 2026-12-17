@@ -98,7 +98,7 @@ export default function DashboardLayout({ role }) {
             <Avatar profile={profile} user={user} size="h-11 w-11" />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{profile?.full_name || user?.email}</p>
-              <p className="text-[0.65rem] tracking-[0.2em] text-gold-dark uppercase">{t(`roles.${role}`)}</p>
+              <p className="text-xs text-gold-dark">{t(`roles.${role}`)}</p>
             </div>
           </div>
           <p className="eyebrow px-2 pb-3 text-muted">{t('dashboard.panel')}</p>
@@ -109,8 +109,8 @@ export default function DashboardLayout({ role }) {
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-300 ${
-                    isActive ? 'bg-ink text-white' : 'text-ink-soft hover:translate-x-0.5 hover:bg-ivory hover:text-ink'
+                  `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-200 ${
+                    isActive ? 'bg-ink text-white' : 'text-ink-soft hover:bg-ivory hover:text-ink'
                   }`
                 }
               >

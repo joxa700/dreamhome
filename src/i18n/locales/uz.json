@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "DREAMHOME",
-    "tagline": "Orzuingizdagi uy — bir qadam narida"
+    "tagline": "Toshkent · Samarqand · Buxoro"
   },
   "languages": {
     "uz": "O'zbekcha",
@@ -32,14 +32,14 @@
     "loading": "Yuklanmoqda…",
     "comingSoon": "Tez kunda",
     "backHome": "Bosh sahifaga qaytish",
-    "comingSoonToast": "Bu funksiya tez orada ishga tushadi ✨",
+    "comingSoonToast": "Bu bo'lim hali tayyor emas",
     "imageUnavailable": "Rasm mavjud emas",
     "listings_one": "{{count}} ta e'lon",
     "listings_other": "{{count}} ta e'lon",
     "cancel": "Bekor qilish"
   },
   "footer": {
-    "tagline": "Nafis uy-joylar uchun premium bozor. Sotib oling, soting yoki ijaraga oling — ishonch bilan.",
+    "tagline": "Toshkent, Samarqand va Buxorodagi kvartiralar, hovli uylar va villalar. Har bir e'lonni saytga chiqarishdan oldin o'zimiz ko'rib chiqamiz.",
     "explore": "Ko'rib chiqish",
     "company": "Kompaniya",
     "contactTitle": "Bog'lanish",
@@ -48,79 +48,79 @@
     "sell": "Mulk sotish",
     "address": "Toshkent, O'zbekiston",
     "hours": "Du–Sha, 9:00–19:00",
-    "rights": "Barcha huquqlar himoyalangan."
+    "rights": "Barcha huquqlar himoyalangan"
   },
   "home": {
-    "heroEyebrow": "DREAMHOME · Hashamatli ko'chmas mulk",
-    "heroTitle": "Uy deb ataydigan mukammal joyingizni toping",
-    "heroSubtitle": "Toshkent, Samarqand va Buxorodagi saralangan kvartiralar, hovli uylar va villalar — tekshirilgan sotuvchilar va shaffof narxlar bilan.",
+    "heroEyebrow": "Sotuv va ijara",
+    "heroTitle": "Toshkent, Samarqand va Buxorodagi uylar",
+    "heroSubtitle": "Kvartiralar, hovli uylar va villalar. Har bir e'lonni moderator ko'rib chiqadi, ayrim kvartiralarni esa 3D turda xonama-xona aylanib ko'rish mumkin.",
     "featured": {
-      "eyebrow": "Yangi takliflar",
-      "title": "Tanlangan e'lonlar",
-      "viewAll": "Barchasini ko'rish",
-      "empty": "Hozircha e'lonlar yo'q."
+      "eyebrow": "Katalogdan",
+      "title": "Yangi e'lonlar",
+      "viewAll": "Barcha e'lonlar",
+      "empty": "Hozircha e'lonlar yo'q"
     },
     "categories": {
-      "eyebrow": "Toifalar",
-      "title": "Turiga ko'ra tanlang"
+      "eyebrow": "Mulk turi",
+      "title": "Kvartira, hovli yoki villa"
     },
     "locations": {
-      "eyebrow": "Mashhur hududlar",
-      "title": "Qayerda yashashni xohlaysiz?"
+      "eyebrow": "Hududlar",
+      "title": "Shahar va tuman bo'yicha"
     },
     "why": {
-      "eyebrow": "Nega DREAMHOME",
-      "title": "Nafislik tafsilotlarda",
+      "eyebrow": "Qanday ishlaymiz",
+      "title": "E'lon katalogga chiqquncha",
       "items": {
         "curated": {
-          "title": "Saralangan e'lonlar",
-          "text": "Har bir e'lon moderatsiyadan o'tadi — faqat sifatli va dolzarb takliflar."
+          "title": "Moderatsiya",
+          "text": "Har bir yangi yoki tahrirlangan e'lonni moderator ko'rib chiqadi. Rad etilsa, sotuvchiga sababini yozib qaytaramiz."
         },
         "verified": {
-          "title": "Ishonchli sotuvchilar",
-          "text": "Barcha sotuvchilar DREAMHOME jamoasi tomonidan tasdiqlangan."
+          "title": "Sotuvchilar",
+          "text": "Sotuvchi hisobini faqat administrator ochadi. Oddiy ro'yxatdan o'tib e'lon berib bo'lmaydi."
         },
         "tour": {
-          "title": "3D virtual turlar",
-          "text": "Uyni joyingizdan turmay, har bir burchagigacha ko'zdan kechiring."
+          "title": "3D tur",
+          "text": "Kvartirani xonama-xona aylanib chiqing. Uni kunduzgi va kechki yorug'likda ko'rish mumkin."
         },
         "prices": {
-          "title": "Shaffof narxlar",
-          "text": "Yashirin to'lovlarsiz, aniq narxlar va to'liq ma'lumot."
+          "title": "Narx va taqqoslash",
+          "text": "Narxlar dollarda. 3 tagacha uyni yonma-yon qo'yib, 1 m² narxini solishtiring."
         }
       }
     },
     "cta": {
-      "title": "Orzuingizdagi uy sizni kutmoqda",
-      "text": "Yuzlab saralangan e'lonlar orasidan o'zingizga mosini toping.",
+      "title": "Barcha e'lonlar bitta katalogda",
+      "text": "Shahar, tuman, narx, xonalar soni va uy holati bo'yicha saralang",
       "button": "Katalogni ochish"
     }
   },
   "placeholder": {
     "title": "Bu sahifa tayyorlanmoqda",
-    "text": "Ushbu bo'lim loyihaning keyingi bosqichlarida qo'shiladi."
+    "text": "Bu bo'lim ustida ishlayapmiz. Hozircha katalog yoki aloqa sahifasidan foydalaning."
   },
   "pages": {
     "about": {
       "eyebrow": "Kompaniya",
       "title": "Biz haqimizda",
-      "subtitle": "DREAMHOME — nafislik, ishonch va shaffoflikka asoslangan ko'chmas mulk platformasi."
+      "subtitle": "DREAMHOME — Toshkent, Samarqand va Buxorodagi uy-joylarni sotish va ijaraga berish uchun katalog"
     },
     "contact": {
       "eyebrow": "Aloqa",
       "title": "Biz bilan bog'laning",
-      "subtitle": "Savolingizni yozing yoki mulkingizni sotishni bizga ishonib topshiring — menejerimiz siz bilan telefon orqali bog'lanadi."
+      "subtitle": "Savolingizni yozing yoki mulkingizni sotishni bizga ishonib topshiring — menejerimiz siz bilan telefon orqali bog'lanadi"
     },
     "notFound": {
       "eyebrow": "404",
       "title": "Sahifa topilmadi",
-      "subtitle": "Siz qidirayotgan sahifa mavjud emas yoki boshqa manzilga ko'chirilgan."
+      "subtitle": "Siz qidirayotgan sahifa mavjud emas yoki boshqa manzilga ko'chirilgan"
     }
   },
   "auth": {
     "panel": {
-      "title": "Har bir uy — o'z hikoyasi",
-      "text": "Hisobingizga kiring va orzuingizdagi uyga bir qadam yaqinlashing."
+      "title": "Yoqqan uylarni saqlab qo'ying",
+      "text": "Saralanganlar hisobingizda turadi — boshqa telefon yoki kompyuterdan kirsangiz ham yo'qolmaydi"
     },
     "fields": {
       "fullName": "To'liq ism",
@@ -137,8 +137,8 @@
     "showPassword": "Parolni ko'rsatish",
     "hidePassword": "Parolni yashirish",
     "login": {
-      "title": "Xush kelibsiz",
-      "subtitle": "Davom etish uchun hisobingizga kiring.",
+      "title": "Hisobga kirish",
+      "subtitle": "Elektron pochta va parolingizni kiriting",
       "remember": "Meni eslab qol",
       "forgot": "Parolni unutdingizmi?",
       "submit": "Kirish",
@@ -149,7 +149,7 @@
     },
     "register": {
       "title": "Hisob yaratish",
-      "subtitle": "Bir necha soniyada DREAMHOME a'zosiga aylaning.",
+      "subtitle": "Xaridor hisobi — yoqqan uylarni saqlash va kabinetdan kuzatib borish uchun",
       "submit": "Ro'yxatdan o'tish",
       "haveAccount": "Hisobingiz bormi?",
       "loginLink": "Kirish",
@@ -158,15 +158,15 @@
     },
     "forgot": {
       "title": "Parolni tiklash",
-      "subtitle": "Elektron pochtangizni kiriting — sizga tiklash havolasini yuboramiz.",
+      "subtitle": "Elektron pochtangizni kiriting — sizga tiklash havolasini yuboramiz",
       "submit": "Havolani yuborish",
       "sentTitle": "Havola yuborildi",
-      "sentText": "Agar {{email}} ro'yxatdan o'tgan bo'lsa, unga parolni tiklash havolasi yuborildi.",
+      "sentText": "Agar {{email}} ro'yxatdan o'tgan bo'lsa, unga parolni tiklash havolasi yuborildi",
       "back": "Kirish sahifasiga qaytish"
     },
     "reset": {
       "title": "Yangi parol",
-      "subtitle": "Hisobingiz uchun yangi parol o'rnating.",
+      "subtitle": "Hisobingiz uchun yangi parol o'rnating",
       "submit": "Parolni saqlash",
       "invalidTitle": "Havola yaroqsiz",
       "invalidText": "Tiklash havolasi eskirgan yoki noto'g'ri. Yangi havola so'rang.",
@@ -184,24 +184,24 @@
     "phoneUz": "Raqamni to'liq kiriting: +998 va 9 ta raqam"
   },
   "errors": {
-    "invalidCredentials": "Elektron pochta yoki parol noto'g'ri.",
+    "invalidCredentials": "Elektron pochta yoki parol noto'g'ri",
     "emailNotConfirmed": "Elektron pochtangiz hali tasdiqlanmagan. Pochtangizdagi havolani bosing.",
-    "userExists": "Bu elektron pochta bilan hisob allaqachon mavjud.",
+    "userExists": "Bu elektron pochta bilan hisob allaqachon mavjud",
     "weakPassword": "Parol juda oddiy. Kuchliroq parol tanlang.",
-    "samePassword": "Yangi parol eskisidan farq qilishi kerak.",
+    "samePassword": "Yangi parol eskisidan farq qilishi kerak",
     "rateLimit": "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring.",
     "network": "Serverga ulanib bo'lmadi. Internet aloqasini tekshiring.",
     "sessionMissing": "Sessiya topilmadi. Tiklash havolasini qaytadan oching.",
-    "config": "Supabase sozlanmagan: .env faylidagi kalitlarni tekshiring.",
+    "config": "Supabase sozlanmagan: .env faylidagi kalitlarni tekshiring",
     "generic": "Nimadir xato ketdi. Qayta urinib ko'ring.",
     "profileMissingTitle": "Profil topilmadi",
     "profileMissingText": "Hisobingiz uchun profil yaratilmagan. Ma'lumotlar bazasi sozlanganini tekshiring yoki qo'llab-quvvatlash xizmatiga murojaat qiling."
   },
   "dashboard": {
     "panel": "Boshqaruv paneli",
-    "welcome": "Xush kelibsiz, {{name}}",
+    "welcome": "{{name}}",
     "buyer": {
-      "subtitle": "Saralangan, taqqoslanayotgan va yaqinda ko'rilgan uylaringiz.",
+      "subtitle": "Saralangan, taqqoslanayotgan va yaqinda ko'rilgan uylaringiz",
       "nav": {
         "overview": "Umumiy ko'rinish",
         "favorites": "Saralanganlar",
@@ -217,7 +217,7 @@
       "latestFavorites": "So'nggi saralanganlar"
     },
     "seller": {
-      "subtitle": "E'lonlaringiz holatini kuzating va yangilarini qo'shing.",
+      "subtitle": "E'lonlaringiz holatini kuzating va yangilarini qo'shing",
       "nav": {
         "overview": "Umumiy ko'rinish",
         "listings": "Mening e'lonlarim",
@@ -233,7 +233,7 @@
       }
     },
     "admin": {
-      "subtitle": "Platforma, e'lonlar va foydalanuvchilarni nazorat qiling.",
+      "subtitle": "Platforma, e'lonlar va foydalanuvchilarni nazorat qiling",
       "nav": {
         "overview": "Umumiy ko'rinish",
         "moderation": "Moderatsiya",
@@ -248,14 +248,14 @@
         "leads": "So'rovlar"
       }
     },
-    "loadError": "Ma'lumotlarni yuklab bo'lmadi.",
+    "loadError": "Ma'lumotlarni yuklab bo'lmadi",
     "pendingBadge": "Tekshiruv kutayotgan e'lonlar: {{count}}",
     "newLeadsBadge": "Yangi zayavkalar: {{count}}"
   },
   "admin": {
     "users": {
       "title": "Foydalanuvchilar",
-      "subtitle": "Barcha hisoblarni ko'ring va xodimlarni boshqaring.",
+      "subtitle": "Barcha hisoblarni ko'ring va xodimlarni boshqaring",
       "addStaff": "Xodim qo'shish",
       "search": "Ism, email yoki telefon bo'yicha qidirish",
       "filters": {
@@ -282,7 +282,7 @@
         "activate": "Faollashtirish",
         "delete": "O'chirish"
       },
-      "empty": "Foydalanuvchilar topilmadi.",
+      "empty": "Foydalanuvchilar topilmadi",
       "retry": "Qayta urinish",
       "total": "Ko'rsatilmoqda: {{count}}",
       "confirm": {
@@ -295,20 +295,20 @@
         "cancel": "Bekor qilish"
       },
       "done": {
-        "deactivate": "Hisob faolsizlantirildi.",
-        "activate": "Hisob faollashtirildi.",
-        "delete": "Hisob o'chirildi."
+        "deactivate": "Hisob faolsizlantirildi",
+        "activate": "Hisob faollashtirildi",
+        "delete": "Hisob o'chirildi"
       },
       "modal": {
         "title": "Yangi xodim",
-        "subtitle": "Sotuvchi hisobi yaratiladi, email avtomatik tasdiqlanadi.",
+        "subtitle": "Sotuvchi hisobi yaratiladi, email avtomatik tasdiqlanadi",
         "fullName": "To'liq ism",
         "email": "Email",
         "phone": "Telefon",
         "phonePlaceholder": "+998 90 123 45 67",
         "password": "Vaqtinchalik parol",
         "generate": "Yaratish",
-        "passwordHint": "Xodim birinchi kirgandan keyin parolni o'zgartirishi tavsiya etiladi.",
+        "passwordHint": "Xodim birinchi kirgandan keyin parolni o'zgartirishi tavsiya etiladi",
         "submit": "Xodimni yaratish",
         "cancel": "Bekor qilish",
         "close": "Yopish",
@@ -322,14 +322,14 @@
         "done": "Tayyor"
       },
       "errors": {
-        "emailExists": "Bu email bilan hisob allaqachon mavjud.",
-        "forbidden": "Bu amal faqat administratorlar uchun.",
+        "emailExists": "Bu email bilan hisob allaqachon mavjud",
+        "forbidden": "Bu amal faqat administratorlar uchun",
         "unauthorized": "Sessiya tugagan. Qaytadan tizimga kiring.",
         "invalidInput": "Ma'lumotlar noto'g'ri. Maydonlarni tekshiring.",
         "weakPassword": "Parol juda oddiy. Kuchliroq parol tanlang.",
-        "notSeller": "Bu amal faqat sotuvchi hisoblari uchun.",
-        "notFound": "Foydalanuvchi topilmadi.",
-        "cannotSelf": "Bu amalni o'z hisobingizga qo'llay olmaysiz.",
+        "notSeller": "Bu amal faqat sotuvchi hisoblari uchun",
+        "notFound": "Foydalanuvchi topilmadi",
+        "cannotSelf": "Bu amalni o'z hisobingizga qo'llay olmaysiz",
         "functionUnavailable": "\"create-staff\" funksiyasiga ulanib bo'lmadi. U Supabase'ga deploy qilinganini tekshiring.",
         "generic": "Nimadir xato ketdi. Qayta urinib ko'ring."
       }
@@ -345,12 +345,12 @@
       "byType": "Turlar bo'yicha e'lonlar",
       "totalShort": "jami",
       "showTable": "Jadval ko'rinishida",
-      "noData": "Hozircha e'lonlar yo'q — grafiklar birinchi e'londan so'ng paydo bo'ladi.",
+      "noData": "Hozircha e'lonlar yo'q — grafiklar birinchi e'londan so'ng paydo bo'ladi",
       "review": "Tekshirish ({{count}})"
     },
     "properties": {
       "title": "E'lonlar",
-      "subtitle": "Yangi va tahrirlangan e'lonlarni tekshiring, tasdiqlang yoki rad eting.",
+      "subtitle": "Yangi va tahrirlangan e'lonlarni tekshiring, tasdiqlang yoki rad eting",
       "search": "Sarlavha, shahar yoki sotuvchi bo'yicha",
       "emptySearch": "Qidiruv bo'yicha hech narsa topilmadi",
       "created": "Yaratilgan",
@@ -376,7 +376,7 @@
       },
       "reject": {
         "title": "E'lonni rad etish",
-        "text": "«{{title}}» sotuvchiga sabab bilan qaytariladi.",
+        "text": "«{{title}}» sotuvchiga sabab bilan qaytariladi",
         "label": "Sabab (sotuvchiga ko'rinadi)",
         "placeholder": "Nimani tuzatish kerakligini aniq yozing",
         "tooShort": "Sabab kamida {{count}} ta belgidan iborat bo'lsin",
@@ -395,7 +395,7 @@
       },
       "confirmDelete": {
         "title": "E'lonni o'chirasizmi?",
-        "text": "«{{title}}», uning rasmlari va saralanganlardagi yozuvlar butunlay o'chiriladi."
+        "text": "«{{title}}», uning rasmlari va saralanganlardagi yozuvlar butunlay o'chiriladi"
       }
     }
   },
@@ -463,16 +463,16 @@
   "catalog": {
     "eyebrow": "Katalog",
     "title": "Ko'chmas mulk katalogi",
-    "subtitle": "Sotuv va ijara uchun saralangan kvartiralar, hovli uylar va villalar.",
+    "subtitle": "Kvartiralar, hovli uylar va villalar — sotuv va ijara. Barcha e'lonlar moderatsiyadan o'tgan",
     "results_one": "{{count}} ta e'lon topildi",
     "results_other": "{{count}} ta e'lon topildi",
     "shown": "{{shown}} / {{total}} ko'rsatilmoqda",
     "loadMore": "Yana ko'rsatish",
-    "loadError": "E'lonlarni yuklab bo'lmadi.",
+    "loadError": "E'lonlarni yuklab bo'lmadi",
     "retry": "Qayta urinish",
     "empty": {
       "title": "Hech narsa topilmadi",
-      "text": "Filtrlarni o'zgartirib yoki tozalab ko'ring."
+      "text": "Filtrlarni o'zgartirib yoki tozalab ko'ring"
     },
     "sort": {
       "label": "Saralash",
@@ -549,7 +549,7 @@
   },
   "favorites": {
     "remove": "Saralanganlardan olib tashlash",
-    "subtitle": "Yurakcha bosilgan uylar shu yerda saqlanadi.",
+    "subtitle": "Yurakcha bosilgan uylar shu yerda saqlanadi",
     "toast": {
       "added": "Saralanganlarga qo'shildi",
       "removed": "Saralanganlardan olib tashlandi",
@@ -558,14 +558,14 @@
     },
     "empty": {
       "title": "Hozircha saralangan uy yo'q",
-      "text": "Katalogda yoqqan uyning yurakchasini bosing — u shu yerda paydo bo'ladi.",
+      "text": "Katalogda yoqqan uyning yurakchasini bosing — u shu yerda paydo bo'ladi",
       "cta": "Katalogni ochish"
     }
   },
   "compare": {
     "eyebrow": "Taqqoslash",
     "title": "Taqqoslash",
-    "subtitle": "{{max}} tagacha uyni yonma-yon qo'yib, narx, maydon va qulayliklarni solishtiring.",
+    "subtitle": "{{max}} tagacha uyni yonma-yon qo'yib, narx, maydon va qulayliklarni solishtiring",
     "navLabel": "Taqqoslash: {{count}}",
     "add": "Taqqoslashga qo'shish",
     "remove": "Taqqoslashdan olib tashlash",
@@ -576,7 +576,7 @@
     "columnLabel": "Ko'rsatkich",
     "perM2Value": "{{price}} / m²",
     "loadError": "Taqqoslash ro'yxatini yuklab bo'lmadi. Sahifani yangilang.",
-    "mixedListing": "Ro'yxatda ham sotuv, ham ijara e'lonlari bor — narxlar solishtirilmaydi va belgilanmaydi.",
+    "mixedListing": "Ro'yxatda ham sotuv, ham ijara e'lonlari bor — narxlar solishtirilmaydi va belgilanmaydi",
     "legend": "Har bir qatorda eng yaxshi qiymat belgilangan: eng past narx va 1 m² narxi, eng katta maydon, eng ko'p xona va qulaylik, eng yaxshi holat, birinchi ham, oxirgi ham bo'lmagan qavat. Mulk turi baholanmaydi.",
     "rows": {
       "price": "Narx",
@@ -608,17 +608,17 @@
     }
   },
   "recent": {
-    "subtitle": "Oxirgi ochilgan {{max}} ta e'lon shu qurilmada saqlanadi.",
+    "subtitle": "Oxirgi ochilgan {{max}} ta e'lon shu qurilmada saqlanadi",
     "clear": "Tarixni tozalash",
     "cleared": "Ko'rilganlar tarixi tozalandi",
     "empty": {
       "title": "Hali hech narsa ko'rilmagan",
-      "text": "Katalogdan e'lonni oching — u shu yerda paydo bo'ladi."
+      "text": "Katalogdan e'lonni oching — u shu yerda paydo bo'ladi"
     }
   },
   "profile": {
     "title": "Mening profilim",
-    "subtitle": "Ism, telefon va rasmingiz sotuvchilar va administratorga ko'rinadi.",
+    "subtitle": "Ism, telefon va rasmingiz sotuvchilar va administratorga ko'rinadi",
     "phone": "Telefon",
     "save": "O'zgarishlarni saqlash",
     "saved": "Profil saqlandi",
@@ -643,16 +643,16 @@
   },
   "seller": {
     "latest": "So'nggi e'lonlar",
-    "listSubtitle": "Har bir o'zgarishdan so'ng e'lon administrator tekshiruviga qaytadi.",
+    "listSubtitle": "Har bir o'zgarishdan so'ng e'lon administrator tekshiruviga qaytadi",
     "filterLabel": "E'lonlar holati",
     "emptyTab": "Bu bo'limda e'lon yo'q",
     "updated": "Yangilangan: {{date}}",
     "rejectionReason": "Rad etish sababi",
-    "rejectionHint": "E'lonni tuzating va saqlang — u qayta tekshiruvga yuboriladi.",
-    "pendingHint": "Administrator tekshirgach, e'lon katalogda ko'rinadi.",
+    "rejectionHint": "E'lonni tuzating va saqlang — u qayta tekshiruvga yuboriladi",
+    "pendingHint": "Administrator tekshirgach, e'lon katalogda ko'rinadi",
     "empty": {
       "title": "Hali e'lon yo'q",
-      "text": "Birinchi e'loningizni qo'shing — administrator tasdiqlagach u katalogda chiqadi."
+      "text": "Birinchi e'loningizni qo'shing — administrator tasdiqlagach u katalogda chiqadi"
     },
     "actions": {
       "edit": "Tahrirlash",
@@ -674,7 +674,7 @@
   },
   "listingForm": {
     "newTitle": "Yangi e'lon",
-    "newSubtitle": "5 qadam: ma'lumot, narx va manzil, tafsilotlar, rasmlar, tekshirish.",
+    "newSubtitle": "5 qadam: ma'lumot, narx va manzil, tafsilotlar, rasmlar, tekshirish",
     "editEyebrow": "Tahrirlash",
     "editTitle": "E'lonni tahrirlash",
     "notFound": "E'lon topilmadi",
@@ -695,11 +695,11 @@
       "review": "Tekshirish"
     },
     "stepHints": {
-      "basic": "Sarlavha va tavsif xaridor birinchi ko'radigan narsa.",
+      "basic": "Sarlavha va tavsif xaridor birinchi ko'radigan narsa",
       "location": "Narx AQSh dollarida. Uy raqamini yozish shart emas.",
-      "details": "Xonalar, maydon, qavat va holat — taqqoslashda shu ma'lumotlar ishlatiladi.",
+      "details": "Xonalar, maydon, qavat va holat — taqqoslashda shu ma'lumotlar ishlatiladi",
       "photos": "Birinchi rasm muqova bo'ladi. Tartibni sudrab yoki tugmalar bilan o'zgartiring.",
-      "review": "Hammasini tekshiring va administratorga yuboring."
+      "review": "Hammasini tekshiring va administratorga yuboring"
     },
     "fields": {
       "title": "Sarlavha",
@@ -722,7 +722,7 @@
     },
     "placeholders": {
       "title": "Masalan: Yunusoboddagi 3 xonali yorug' kvartira",
-      "description": "Uy, hovli, atrof-muhit, transport va hujjatlar haqida yozing.",
+      "description": "Uy, hovli, atrof-muhit, transport va hujjatlar haqida yozing",
       "address": "Masalan: Amir Temur ko'chasi, metro yonida"
     },
     "errors": {
@@ -760,7 +760,7 @@
     },
     "review": {
       "edit": "O'zgartirish",
-      "moderation": "Yuborilgach e'lon «Tekshiruvda» holatiga o'tadi va administrator tasdiqlagach katalogda chiqadi.",
+      "moderation": "Yuborilgach e'lon «Tekshiruvda» holatiga o'tadi va administrator tasdiqlagach katalogda chiqadi",
       "reapproval": "Diqqat: bu e'lon hozir katalogda. Saqlangandan so'ng u qayta tekshiruvga yuboriladi va tasdiqlanguncha yashiriladi."
     },
     "toast": {
@@ -789,19 +789,19 @@
       "defaultMessage": "Shu uy bilan qiziqyapman",
       "submit": "Yuborish",
       "honeypot": "Veb-sayt",
-      "consent": "Yuborish orqali siz bilan telefon orqali bog'lanishimizga rozilik bildirasiz."
+      "consent": "Yuborish orqali siz bilan telefon orqali bog'lanishimizga rozilik bildirasiz"
     },
     "modal": {
       "title": "Sotuvchi bilan bog'lanish",
-      "subtitle": "Raqamingizni qoldiring — sotuvchi qo'ng'iroq qilib, ko'rish vaqtini kelishib oladi.",
+      "subtitle": "Raqamingizni qoldiring — sotuvchi qo'ng'iroq qilib, ko'rish vaqtini kelishib oladi",
       "submit": "So'rov yuborish"
     },
     "success": {
       "title": "So'rovingiz yuborildi",
       "text": {
-        "property_inquiry": "Sotuvchi tez orada siz qoldirgan raqamga qo'ng'iroq qiladi.",
-        "contact": "Menejerimiz ish vaqtida siz bilan bog'lanadi.",
-        "sell_request": "Menejerimiz qo'ng'iroq qilib, mulkingiz tafsilotlarini aniqlaydi."
+        "property_inquiry": "Sotuvchi tez orada siz qoldirgan raqamga qo'ng'iroq qiladi",
+        "contact": "Menejerimiz ish vaqtida siz bilan bog'lanadi",
+        "sell_request": "Menejerimiz qo'ng'iroq qilib, mulkingiz tafsilotlarini aniqlaydi"
       },
       "again": "Yana yozish",
       "close": "Yopish"
@@ -813,8 +813,8 @@
     },
     "errors": {
       "rateLimited": "Bu raqamdan juda ko'p so'rov yuborildi. 10 daqiqadan so'ng qayta urinib ko'ring.",
-      "propertyUnavailable": "Bu e'lon endi mavjud emas yoki yashirilgan.",
-      "invalidInput": "Ma'lumotlarni tekshirib, qayta yuboring.",
+      "propertyUnavailable": "Bu e'lon endi mavjud emas yoki yashirilgan",
+      "invalidInput": "Ma'lumotlarni tekshirib, qayta yuboring",
       "network": "Server bilan aloqa yo'q. Internetni tekshirib, qayta urinib ko'ring.",
       "generic": "So'rovni yuborib bo'lmadi. Birozdan so'ng qayta urinib ko'ring.",
       "nameLong": "Ism 80 ta belgidan oshmasin",
@@ -823,8 +823,8 @@
     "dashboard": {
       "title": "Zayavkalar",
       "subtitle": {
-        "seller": "E'lonlaringiz bo'yicha mijozlar qoldirgan so'rovlar.",
-        "admin": "Saytdagi barcha so'rovlar: uylar bo'yicha, umumiy murojaatlar va sotish arizalari."
+        "seller": "E'lonlaringiz bo'yicha mijozlar qoldirgan so'rovlar",
+        "admin": "Saytdagi barcha so'rovlar: uylar bo'yicha, umumiy murojaatlar va sotish arizalari"
       },
       "statusLabel": "Holat",
       "typeLabel": "So'rov turi",
@@ -840,8 +840,8 @@
       "empty": {
         "title": "Hozircha zayavkalar yo'q",
         "text": {
-          "seller": "Mijoz e'loningiz sahifasida \"Sotuvchi bilan bog'lanish\" tugmasini bosganda so'rov shu yerda paydo bo'ladi.",
-          "admin": "Saytdan yuborilgan har bir so'rov shu yerda va Telegram'da paydo bo'ladi."
+          "seller": "Mijoz e'loningiz sahifasida \"Sotuvchi bilan bog'lanish\" tugmasini bosganda so'rov shu yerda paydo bo'ladi",
+          "admin": "Saytdan yuborilgan har bir so'rov shu yerda va Telegram'da paydo bo'ladi"
         }
       }
     }
@@ -876,30 +876,30 @@
         "eyebrow": "Keyin nima bo'ladi",
         "s1": {
           "title": "So'rov menejerga tushadi",
-          "text": "Xabaringiz darhol jamoamizga yetkaziladi."
+          "text": "Xabaringiz darhol jamoamizga yetkaziladi"
         },
         "s2": {
           "title": "Qo'ng'iroq qilamiz",
-          "text": "Ish vaqtida siz qoldirgan raqamga bog'lanamiz."
+          "text": "Ish vaqtida siz qoldirgan raqamga bog'lanamiz"
         },
         "s3": {
           "title": "Mos variantlar",
-          "text": "Talabingizga mos uylarni katalogdan tanlab beramiz."
+          "text": "Talabingizga mos uylarni katalogdan tanlab beramiz"
         }
       },
       "sell_request": {
         "eyebrow": "Sotish qanday boshlanadi",
         "s1": {
           "title": "Ariza",
-          "text": "Mulkingiz haqida qisqacha yozing — shu yetarli."
+          "text": "Mulkingiz haqida qisqacha yozing — shu yetarli"
         },
         "s2": {
           "title": "Menejer bilan suhbat",
-          "text": "Narx, hujjatlar va suratga olishni kelishib olamiz."
+          "text": "Narx, hujjatlar va suratga olishni kelishib olamiz"
         },
         "s3": {
           "title": "Katalogda e'lon",
-          "text": "E'lon moderatsiyadan o'tgach, xaridorlarga ko'rinadi."
+          "text": "E'lon moderatsiyadan o'tgach, xaridorlarga ko'rinadi"
         }
       }
     },
@@ -950,7 +950,7 @@
     },
     "error": {
       "title": "3D turni yuklab bo'lmadi",
-      "text": "Internet aloqasini tekshirib, sahifani qayta yuklang.",
+      "text": "Internet aloqasini tekshirib, sahifani qayta yuklang",
       "retry": "Qayta yuklash"
     }
   }

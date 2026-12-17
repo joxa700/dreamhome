@@ -94,7 +94,7 @@ function PreviewModal({ p, open, onClose, busy, ...actions }) {
 
         {p.status === 'rejected' && p.rejection_reason && (
           <div className="rounded-xl border border-[#e7c3bd] bg-[#fbf1ef] px-4 py-3 text-sm text-[#8f3a30]">
-            <p className="text-xs font-medium tracking-[0.12em] uppercase">{t('seller.rejectionReason')}</p>
+            <p className="text-xs font-medium">{t('seller.rejectionReason')}</p>
             <p className="mt-1 whitespace-pre-line">{p.rejection_reason}</p>
           </div>
         )}
@@ -136,7 +136,7 @@ function PreviewModal({ p, open, onClose, busy, ...actions }) {
               ))}
             </dl>
             <div className="rounded-2xl border border-beige p-4">
-              <p className="text-xs tracking-[0.18em] text-muted uppercase">{t('detail.seller')}</p>
+              <p className="text-xs text-muted">{t('detail.seller')}</p>
               <div className="mt-3 flex items-center gap-3">
                 <Avatar profile={p.seller} user={null} size="h-11 w-11" />
                 <div className="min-w-0 text-sm">

@@ -201,7 +201,7 @@ function ReviewBlock({ title, onEdit, rows }) {
   return (
     <section className="rounded-2xl border border-beige">
       <div className="flex items-center justify-between gap-3 border-b border-beige px-5 py-3">
-        <h3 className="font-sans text-sm font-medium tracking-[0.1em] text-muted uppercase">{title}</h3>
+        <h3 className="font-sans text-sm font-medium text-muted">{title}</h3>
         <button type="button" onClick={onEdit} className="link-underline text-sm text-ink-soft hover:text-ink">
           {t('listingForm.review.edit')}
         </button>
@@ -389,7 +389,7 @@ export default function PropertyForm() {
 
       {isEdit && original.status === 'rejected' && original.rejection_reason && (
         <div className="rounded-2xl border border-[#e7c3bd] bg-[#fbf1ef] px-5 py-4 text-sm text-[#8f3a30]">
-          <p className="text-xs font-medium tracking-[0.12em] uppercase">{t('seller.rejectionReason')}</p>
+          <p className="text-xs font-medium">{t('seller.rejectionReason')}</p>
           <p className="mt-1 leading-relaxed whitespace-pre-line">{original.rejection_reason}</p>
         </div>
       )}
@@ -589,7 +589,7 @@ export default function PropertyForm() {
               <div className="space-y-5">
                 <section className="rounded-2xl border border-beige">
                   <div className="flex items-center justify-between gap-3 border-b border-beige px-5 py-3">
-                    <h3 className="font-sans text-sm font-medium tracking-[0.1em] text-muted uppercase">
+                    <h3 className="font-sans text-sm font-medium text-muted">
                       {t('listingForm.steps.photos')} · {photos.length}
                     </h3>
                     <button type="button" onClick={() => goTo(3)} className="link-underline text-sm text-ink-soft hover:text-ink">

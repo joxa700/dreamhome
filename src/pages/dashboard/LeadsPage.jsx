@@ -26,7 +26,7 @@ function LeadStatusBadge({ status }) {
   const { t } = useTranslation();
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.68rem] font-medium tracking-[0.08em] whitespace-nowrap uppercase ${STATUS_STYLES[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${STATUS_STYLES[status]}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOTS[status]}`} />
       {t(`leads.status.${status}`)}
@@ -78,7 +78,7 @@ function LeadCard({ lead, busy, onStatus, showType }) {
           <div className="flex flex-wrap items-center gap-2">
             <LeadStatusBadge status={lead.status} />
             {showType && (
-              <span className="rounded-full border border-beige px-2.5 py-1 text-[0.68rem] font-medium tracking-[0.08em] text-ink-soft uppercase">
+              <span className="rounded-full border border-beige px-2.5 py-1 text-xs font-medium text-ink-soft">
                 {t(`leads.types.${lead.type}`)}
               </span>
             )}

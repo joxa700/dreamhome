@@ -59,7 +59,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-500 ${
+      className={`sticky top-0 z-50 transition-colors duration-300 ${
         scrolled || mobileOpen
           ? 'border-b border-beige/80 bg-ivory/85 backdrop-blur-xl'
           : 'border-b border-transparent bg-ivory'
@@ -154,7 +154,7 @@ export default function Navbar() {
                   <div className="min-w-0">
                     <p className="truncate font-medium">{profile?.full_name || user?.email}</p>
                     {profile?.role && (
-                      <p className="text-xs tracking-[0.2em] text-gold-dark uppercase">
+                      <p className="text-xs text-gold-dark">
                         {t(`roles.${profile.role}`)}
                       </p>
                     )}
@@ -220,7 +220,7 @@ export default function Navbar() {
 
               <div className="mt-auto space-y-4 pt-10">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs tracking-[0.2em] text-muted uppercase">{t('nav.language')}</span>
+                  <span className="text-xs text-muted">{t('nav.language')}</span>
                   <LanguageSwitcher />
                 </div>
                 {isSeller && (

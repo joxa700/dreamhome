@@ -78,7 +78,7 @@ export default function UserMenu() {
               <p className="truncate font-medium">{profile?.full_name || user?.email}</p>
               <p className="truncate text-xs text-muted">{user?.email}</p>
               {profile?.role && (
-                <span className="mt-2 inline-block rounded-full bg-ivory px-2.5 py-0.5 text-[0.65rem] tracking-[0.2em] text-gold-dark uppercase">
+                <span className="mt-2 inline-block rounded-full bg-ivory px-2.5 py-0.5 text-xs text-gold-dark">
                   {t(`roles.${profile.role}`)}
                 </span>
               )}

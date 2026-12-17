@@ -23,7 +23,7 @@ function RoleBadge({ role }) {
   const { t } = useTranslation();
   return (
     <span
-      className={`inline-block rounded-full px-2.5 py-1 text-[0.65rem] font-medium tracking-[0.15em] uppercase ${ROLE_BADGE[role] ?? ROLE_BADGE.buyer}`}
+      className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${ROLE_BADGE[role] ?? ROLE_BADGE.buyer}`}
     >
       {t(`roles.${role}`)}
     </span>
@@ -218,7 +218,7 @@ export default function AdminUsers() {
           <div className="card-lux hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-beige text-xs tracking-wide text-muted uppercase">
+                <tr className="border-b border-beige text-xs text-muted">
                   <th className="px-5 py-4 font-medium">{t('admin.users.columns.user')}</th>
                   <th className="px-5 py-4 font-medium">{t('admin.users.columns.email')}</th>
                   <th className="px-5 py-4 font-medium">{t('admin.users.columns.phone')}</th>

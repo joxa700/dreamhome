@@ -5,7 +5,6 @@ import { Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, Responsiv
 import Page from '../../../components/Page';
 import { LoadError, PageHeader, StatCard } from '../../../components/dashboard/DashboardUI';
 import { ArrowRightIcon, CheckIcon, CubeIcon, ShieldIcon, UsersIcon } from '../../../components/ui/Icons';
-import { useAuth } from '../../../context/AuthContext';
 import { fetchAdminStats } from '../../../lib/listings';
 
 /*
@@ -153,7 +152,6 @@ function TypeChart({ data }) {
 
 export default function AdminOverview() {
   const { t } = useTranslation();
-  const { profile, user } = useAuth();
   const [stats, setStats] = useState(null);
   const [error, setError] = useState(false);
 
@@ -174,7 +172,7 @@ export default function AdminOverview() {
     <Page className="space-y-10">
       <PageHeader
         eyebrow={t('roles.admin')}
-        title={t('dashboard.welcome', { name: profile?.full_name || user?.email })}
+        title={t('dashboard.admin.nav.overview')}
         subtitle={t('dashboard.admin.subtitle')}
         action={
           stats?.pending > 0 && (
@@ -216,7 +214,7 @@ export default function AdminOverview() {
             />
           </div>
 
-          <div className="grid gap-6 xl:grid-cols-2">
+          <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
             {loading ? (
               <>
                 <div className="card-lux h-80 animate-pulse" />

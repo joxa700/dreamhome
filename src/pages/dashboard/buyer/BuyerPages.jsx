@@ -43,7 +43,6 @@ function useFavoriteListings(limit) {
 
 export function BuyerOverview() {
   const { t } = useTranslation();
-  const { profile, user } = useAuth();
   const favorites = useFavorites();
   const compared = compareList.use();
   const recent = recentList.use();
@@ -53,7 +52,7 @@ export function BuyerOverview() {
     <Page className="space-y-10">
       <PageHeader
         eyebrow={t('roles.buyer')}
-        title={t('dashboard.welcome', { name: profile?.full_name || user?.email })}
+        title={t('dashboard.buyer.nav.overview')}
         subtitle={t('dashboard.buyer.subtitle')}
       />
 

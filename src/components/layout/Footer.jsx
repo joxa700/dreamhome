@@ -62,7 +62,7 @@ export default function Footer() {
           <p>
             © {year} {t('app.name')}. {t('footer.rights')}
           </p>
-          <p className="tracking-[0.2em] uppercase">{t('app.tagline')}</p>
+          <p>{t('app.tagline')}</p>
         </div>
       </div>
     </footer>

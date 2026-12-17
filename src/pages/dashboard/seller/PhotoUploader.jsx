@@ -189,7 +189,7 @@ export default function PhotoUploader({ photos, onChange, error }) {
                   )}
 
                   {i === 0 ? (
-                    <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[0.6rem] font-medium tracking-[0.14em] text-white uppercase">
+                    <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-xs font-medium text-white">
                       <SparkIcon className="h-3 w-3" />
                       {t('listingForm.photos.cover')}
                     </span>

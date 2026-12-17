@@ -15,26 +15,17 @@ export function PageHeader({ eyebrow, title, subtitle, action }) {
   );
 }
 
-/** A number tile. With `to` the whole tile is a link and lifts on hover. */
-export function StatCard({ label, value, icon: Icon, to, accent = false, loading = false }) {
+/** A number tile: label and figure, nothing else. `icon` is accepted for old callers but not drawn. */
+export function StatCard({ label, value, icon, to, accent = false, loading = false }) {
   const body = (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-ink-soft">{label}</p>
-        {Icon && (
-          <span
-            className={`flex h-9 w-9 items-center justify-center rounded-full ${
-              accent ? 'bg-gold text-white' : 'bg-ivory text-gold-dark'
-            }`}
-          >
-            <Icon className="h-[1.05rem] w-[1.05rem]" />
-          </span>
-        )}
-      </div>
+      <p className="text-sm text-ink-soft">{label}</p>
       {loading ? (
         <span className="mt-4 block h-10 w-16 animate-pulse rounded bg-beige/70" aria-hidden />
       ) : (
-        <p className="mt-4 font-serif text-4xl leading-none text-ink tabular-nums">{value}</p>
+        <p className={`mt-4 font-serif text-4xl leading-none tabular-nums ${accent ? 'text-gold-dark' : 'text-ink'}`}>
+          {value}
+        </p>
       )}
     </>
   );
@@ -65,7 +56,7 @@ export function StatusBadge({ status, className = '' }) {
   const { t } = useTranslation();
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.68rem] font-medium tracking-[0.08em] whitespace-nowrap uppercase ${STATUS_STYLES[status]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${STATUS_STYLES[status]} ${className}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOTS[status]}`} />
       {t(`listing.status.${status}`)}

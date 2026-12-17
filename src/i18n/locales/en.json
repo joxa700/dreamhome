@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "DREAMHOME",
-    "tagline": "The home of your dreams — one step away"
+    "tagline": "Tashkent · Samarkand · Bukhara"
   },
   "languages": {
     "uz": "O'zbekcha",
@@ -32,14 +32,14 @@
     "loading": "Loading…",
     "comingSoon": "Coming soon",
     "backHome": "Back to home",
-    "comingSoonToast": "This feature is coming soon ✨",
+    "comingSoonToast": "This section isn't ready yet",
     "imageUnavailable": "Image unavailable",
     "listings_one": "{{count}} listing",
     "listings_other": "{{count}} listings",
     "cancel": "Cancel"
   },
   "footer": {
-    "tagline": "A premium marketplace for exceptional homes. Buy, sell or rent — with confidence.",
+    "tagline": "Apartments, houses and villas in Tashkent, Samarkand and Bukhara. We check every listing before it goes live.",
     "explore": "Explore",
     "company": "Company",
     "contactTitle": "Get in touch",
@@ -48,79 +48,79 @@
     "sell": "Sell",
     "address": "Tashkent, Uzbekistan",
     "hours": "Mon–Sat, 9:00–19:00",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved"
   },
   "home": {
-    "heroEyebrow": "DREAMHOME · Luxury real estate",
-    "heroTitle": "Find Your Perfect Place to Call Home",
-    "heroSubtitle": "Curated apartments, houses and villas in Tashkent, Samarkand and Bukhara — verified sellers and transparent prices.",
+    "heroEyebrow": "For sale and for rent",
+    "heroTitle": "Homes in Tashkent, Samarkand and Bukhara",
+    "heroSubtitle": "Apartments, houses and villas. A moderator checks every listing, and some apartments you can walk through room by room in a 3D tour.",
     "featured": {
-      "eyebrow": "New on the market",
-      "title": "Featured properties",
-      "viewAll": "View all",
-      "empty": "No listings yet."
+      "eyebrow": "From the catalog",
+      "title": "New listings",
+      "viewAll": "All listings",
+      "empty": "No listings yet"
     },
     "categories": {
-      "eyebrow": "Categories",
-      "title": "Explore by type"
+      "eyebrow": "Property type",
+      "title": "Apartment, house or villa"
     },
     "locations": {
-      "eyebrow": "Popular locations",
-      "title": "Where would you like to live?"
+      "eyebrow": "Areas",
+      "title": "By city and district"
     },
     "why": {
-      "eyebrow": "Why DREAMHOME",
-      "title": "Elegance in the details",
+      "eyebrow": "How it works",
+      "title": "Before a listing goes live",
       "items": {
         "curated": {
-          "title": "Curated listings",
-          "text": "Every listing is moderated — only quality, up-to-date offers."
+          "title": "Moderation",
+          "text": "A moderator reviews every new or edited listing. If we turn one down, the seller is told why."
         },
         "verified": {
-          "title": "Trusted sellers",
-          "text": "Every seller is verified by the DREAMHOME team."
+          "title": "Sellers",
+          "text": "Only an administrator can open a seller account. Regular sign-up cannot post listings."
         },
         "tour": {
-          "title": "3D virtual tours",
-          "text": "Explore every corner of a home without leaving yours."
+          "title": "3D tour",
+          "text": "Walk through the apartment room by room. You can see it in daylight and in the evening."
         },
         "prices": {
-          "title": "Transparent prices",
-          "text": "No hidden fees — clear prices and complete information."
+          "title": "Prices side by side",
+          "text": "Prices are in US dollars. Put up to three homes side by side and compare the price per m²."
         }
       }
     },
     "cta": {
-      "title": "The home of your dreams is waiting",
-      "text": "Find the one that fits you among our curated listings.",
+      "title": "Every listing in one catalog",
+      "text": "Filter by city, district, price, number of rooms and condition",
       "button": "Open the catalog"
     }
   },
   "placeholder": {
     "title": "This page is being prepared",
-    "text": "This section will be added in the next stages of the project."
+    "text": "We are still working on this section. For now, use the catalog or the contact page."
   },
   "pages": {
     "about": {
       "eyebrow": "Company",
       "title": "About us",
-      "subtitle": "DREAMHOME is a real-estate platform built on elegance, trust and transparency."
+      "subtitle": "DREAMHOME is a catalog of homes for sale and for rent in Tashkent, Samarkand and Bukhara"
     },
     "contact": {
       "eyebrow": "Contact",
       "title": "Get in touch",
-      "subtitle": "Ask a question or let us sell your property — a manager will call you back."
+      "subtitle": "Ask a question or let us sell your property — a manager will call you back"
     },
     "notFound": {
       "eyebrow": "404",
       "title": "Page not found",
-      "subtitle": "The page you are looking for does not exist or has been moved."
+      "subtitle": "The page you are looking for does not exist or has been moved"
     }
   },
   "auth": {
     "panel": {
-      "title": "Every home has its own story",
-      "text": "Sign in and take one step closer to the home of your dreams."
+      "title": "Keep the homes you like",
+      "text": "Favorites are stored in your account, so they are there on any phone or computer"
     },
     "fields": {
       "fullName": "Full name",
@@ -137,8 +137,8 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "login": {
-      "title": "Welcome back",
-      "subtitle": "Log in to your account to continue.",
+      "title": "Sign in",
+      "subtitle": "Enter your email and password",
       "remember": "Remember me",
       "forgot": "Forgot password?",
       "submit": "Log in",
@@ -149,7 +149,7 @@
     },
     "register": {
       "title": "Create an account",
-      "subtitle": "Join DREAMHOME in a few seconds.",
+      "subtitle": "A buyer account lets you save homes and keep track of them",
       "submit": "Register",
       "haveAccount": "Already have an account?",
       "loginLink": "Log in",
@@ -158,15 +158,15 @@
     },
     "forgot": {
       "title": "Reset password",
-      "subtitle": "Enter your email and we will send you a reset link.",
+      "subtitle": "Enter your email and we will send you a reset link",
       "submit": "Send link",
       "sentTitle": "Link sent",
-      "sentText": "If {{email}} is registered, a password reset link has been sent to it.",
+      "sentText": "If {{email}} is registered, a password reset link has been sent to it",
       "back": "Back to log in"
     },
     "reset": {
       "title": "New password",
-      "subtitle": "Set a new password for your account.",
+      "subtitle": "Set a new password for your account",
       "submit": "Save password",
       "invalidTitle": "Invalid link",
       "invalidText": "The reset link has expired or is invalid. Please request a new one.",
@@ -184,24 +184,24 @@
     "phoneUz": "Enter the full number: +998 and 9 digits"
   },
   "errors": {
-    "invalidCredentials": "Incorrect email or password.",
+    "invalidCredentials": "Incorrect email or password",
     "emailNotConfirmed": "Your email is not confirmed yet. Click the link in your inbox.",
-    "userExists": "An account with this email already exists.",
+    "userExists": "An account with this email already exists",
     "weakPassword": "This password is too weak. Choose a stronger one.",
-    "samePassword": "The new password must differ from the old one.",
+    "samePassword": "The new password must differ from the old one",
     "rateLimit": "Too many attempts. Please try again shortly.",
     "network": "Could not reach the server. Check your internet connection.",
     "sessionMissing": "No session found. Open the reset link again.",
-    "config": "Supabase is not configured: check the keys in your .env file.",
+    "config": "Supabase is not configured: check the keys in your .env file",
     "generic": "Something went wrong. Please try again.",
     "profileMissingTitle": "Profile not found",
     "profileMissingText": "No profile exists for your account. Check the database setup or contact support."
   },
   "dashboard": {
     "panel": "Control panel",
-    "welcome": "Welcome, {{name}}",
+    "welcome": "{{name}}",
     "buyer": {
-      "subtitle": "Your favorite, compared and recently viewed homes.",
+      "subtitle": "Your favorite, compared and recently viewed homes",
       "nav": {
         "overview": "Overview",
         "favorites": "Favorites",
@@ -217,7 +217,7 @@
       "latestFavorites": "Latest favorites"
     },
     "seller": {
-      "subtitle": "Track the status of your listings and add new ones.",
+      "subtitle": "Track the status of your listings and add new ones",
       "nav": {
         "overview": "Overview",
         "listings": "My listings",
@@ -233,7 +233,7 @@
       }
     },
     "admin": {
-      "subtitle": "Oversee the platform, listings and users.",
+      "subtitle": "Oversee the platform, listings and users",
       "nav": {
         "overview": "Overview",
         "moderation": "Moderation",
@@ -248,14 +248,14 @@
         "leads": "Leads"
       }
     },
-    "loadError": "Couldn't load the data.",
+    "loadError": "Couldn't load the data",
     "pendingBadge": "Listings waiting for review: {{count}}",
     "newLeadsBadge": "New leads: {{count}}"
   },
   "admin": {
     "users": {
       "title": "Users",
-      "subtitle": "See every account and manage staff.",
+      "subtitle": "See every account and manage staff",
       "addStaff": "Add staff",
       "search": "Search by name, email or phone",
       "filters": {
@@ -282,7 +282,7 @@
         "activate": "Activate",
         "delete": "Delete"
       },
-      "empty": "No users found.",
+      "empty": "No users found",
       "retry": "Try again",
       "total": "Showing: {{count}}",
       "confirm": {
@@ -295,20 +295,20 @@
         "cancel": "Cancel"
       },
       "done": {
-        "deactivate": "Account deactivated.",
-        "activate": "Account activated.",
-        "delete": "Account deleted."
+        "deactivate": "Account deactivated",
+        "activate": "Account activated",
+        "delete": "Account deleted"
       },
       "modal": {
         "title": "New staff member",
-        "subtitle": "A seller account will be created with the email already confirmed.",
+        "subtitle": "A seller account will be created with the email already confirmed",
         "fullName": "Full name",
         "email": "Email",
         "phone": "Phone",
         "phonePlaceholder": "+998 90 123 45 67",
         "password": "Temporary password",
         "generate": "Generate",
-        "passwordHint": "Ask the staff member to change the password after the first login.",
+        "passwordHint": "Ask the staff member to change the password after the first login",
         "submit": "Create staff member",
         "cancel": "Cancel",
         "close": "Close",
@@ -322,14 +322,14 @@
         "done": "Done"
       },
       "errors": {
-        "emailExists": "An account with this email already exists.",
-        "forbidden": "Only administrators can do this.",
+        "emailExists": "An account with this email already exists",
+        "forbidden": "Only administrators can do this",
         "unauthorized": "Your session has expired. Please log in again.",
         "invalidInput": "Some data is invalid. Check the fields.",
         "weakPassword": "This password is too weak. Choose a stronger one.",
-        "notSeller": "This action is only for seller accounts.",
-        "notFound": "User not found.",
-        "cannotSelf": "You cannot apply this action to your own account.",
+        "notSeller": "This action is only for seller accounts",
+        "notFound": "User not found",
+        "cannotSelf": "You cannot apply this action to your own account",
         "functionUnavailable": "Could not reach the \"create-staff\" function. Check that it is deployed to Supabase.",
         "generic": "Something went wrong. Please try again."
       }
@@ -350,7 +350,7 @@
     },
     "properties": {
       "title": "Listings",
-      "subtitle": "Review new and edited listings: approve or reject them.",
+      "subtitle": "Review new and edited listings: approve or reject them",
       "search": "Search by title, city or seller",
       "emptySearch": "Nothing matches your search",
       "created": "Created",
@@ -376,7 +376,7 @@
       },
       "reject": {
         "title": "Reject listing",
-        "text": "“{{title}}” goes back to the seller with your reason.",
+        "text": "“{{title}}” goes back to the seller with your reason",
         "label": "Reason (the seller sees it)",
         "placeholder": "Say exactly what needs fixing",
         "tooShort": "The reason must be at least {{count}} characters",
@@ -395,7 +395,7 @@
       },
       "confirmDelete": {
         "title": "Delete this listing?",
-        "text": "“{{title}}”, its photos and favorites entries will be deleted for good."
+        "text": "“{{title}}”, its photos and favorites entries will be deleted for good"
       }
     }
   },
@@ -463,16 +463,16 @@
   "catalog": {
     "eyebrow": "Catalog",
     "title": "Property catalog",
-    "subtitle": "Curated apartments, houses and villas for sale and rent.",
+    "subtitle": "Apartments, houses and villas for sale and for rent. Every listing has been moderated",
     "results_one": "{{count}} property found",
     "results_other": "{{count}} properties found",
     "shown": "Showing {{shown}} of {{total}}",
     "loadMore": "Load more",
-    "loadError": "Could not load listings.",
+    "loadError": "Could not load listings",
     "retry": "Try again",
     "empty": {
       "title": "Nothing found",
-      "text": "Try changing or resetting the filters."
+      "text": "Try changing or resetting the filters"
     },
     "sort": {
       "label": "Sort",
@@ -549,7 +549,7 @@
   },
   "favorites": {
     "remove": "Remove from favorites",
-    "subtitle": "Homes you heart are kept here.",
+    "subtitle": "Homes you heart are kept here",
     "toast": {
       "added": "Added to favorites",
       "removed": "Removed from favorites",
@@ -558,14 +558,14 @@
     },
     "empty": {
       "title": "No favorites yet",
-      "text": "Tap the heart on any home in the catalog and it will appear here.",
+      "text": "Tap the heart on any home in the catalog and it will appear here",
       "cta": "Open the catalog"
     }
   },
   "compare": {
     "eyebrow": "Compare",
     "title": "Compare",
-    "subtitle": "Put up to {{max}} homes side by side and compare price, area and amenities.",
+    "subtitle": "Put up to {{max}} homes side by side and compare price, area and amenities",
     "navLabel": "Compare: {{count}}",
     "add": "Add to compare",
     "remove": "Remove from compare",
@@ -576,7 +576,7 @@
     "columnLabel": "Feature",
     "perM2Value": "{{price}} / m²",
     "loadError": "Couldn't load the compare list. Please refresh the page.",
-    "mixedListing": "The list mixes sale and rent listings, so prices are not compared or marked.",
+    "mixedListing": "The list mixes sale and rent listings, so prices are not compared or marked",
     "legend": "Each row marks the best value: lowest price and price per m², largest area, most rooms and amenities, best condition, a floor that is neither the first nor the top. Property type is not scored.",
     "rows": {
       "price": "Price",
@@ -608,17 +608,17 @@
     }
   },
   "recent": {
-    "subtitle": "The last {{max}} listings you opened are kept on this device.",
+    "subtitle": "The last {{max}} listings you opened are kept on this device",
     "clear": "Clear history",
     "cleared": "Viewing history cleared",
     "empty": {
       "title": "Nothing viewed yet",
-      "text": "Open a listing from the catalog and it will appear here."
+      "text": "Open a listing from the catalog and it will appear here"
     }
   },
   "profile": {
     "title": "My profile",
-    "subtitle": "Your name, phone and photo are visible to sellers and the administrator.",
+    "subtitle": "Your name, phone and photo are visible to sellers and the administrator",
     "phone": "Phone",
     "save": "Save changes",
     "saved": "Profile saved",
@@ -643,13 +643,13 @@
   },
   "seller": {
     "latest": "Latest listings",
-    "listSubtitle": "After every change a listing goes back to the administrator for review.",
+    "listSubtitle": "After every change a listing goes back to the administrator for review",
     "filterLabel": "Listing status",
     "emptyTab": "No listings here",
     "updated": "Updated {{date}}",
     "rejectionReason": "Reason for rejection",
-    "rejectionHint": "Fix the listing and save it to send it for review again.",
-    "pendingHint": "The listing appears in the catalog once the administrator approves it.",
+    "rejectionHint": "Fix the listing and save it to send it for review again",
+    "pendingHint": "The listing appears in the catalog once the administrator approves it",
     "empty": {
       "title": "No listings yet",
       "text": "Add your first listing. It appears in the catalog once the administrator approves it."
@@ -674,7 +674,7 @@
   },
   "listingForm": {
     "newTitle": "New listing",
-    "newSubtitle": "5 steps: basics, price and location, details, photos, review.",
+    "newSubtitle": "5 steps: basics, price and location, details, photos, review",
     "editEyebrow": "Editing",
     "editTitle": "Edit listing",
     "notFound": "Listing not found",
@@ -695,11 +695,11 @@
       "review": "Review & submit"
     },
     "stepHints": {
-      "basic": "The title and description are the first things a buyer reads.",
+      "basic": "The title and description are the first things a buyer reads",
       "location": "Price in US dollars. No house number needed.",
-      "details": "Rooms, area, floor and condition are what the compare page uses.",
+      "details": "Rooms, area, floor and condition are what the compare page uses",
       "photos": "The first photo is the cover. Drag or use the buttons to reorder.",
-      "review": "Check everything and send it to the administrator."
+      "review": "Check everything and send it to the administrator"
     },
     "fields": {
       "title": "Title",
@@ -722,7 +722,7 @@
     },
     "placeholders": {
       "title": "E.g. Bright 3-room apartment in Yunusabad",
-      "description": "Describe the home, the yard, the neighbourhood, transport and documents.",
+      "description": "Describe the home, the yard, the neighbourhood, transport and documents",
       "address": "E.g. Amir Temur street, next to the metro"
     },
     "errors": {
@@ -760,7 +760,7 @@
     },
     "review": {
       "edit": "Change",
-      "moderation": "Once sent, the listing is “In review” and appears in the catalog after approval.",
+      "moderation": "Once sent, the listing is “In review” and appears in the catalog after approval",
       "reapproval": "Note: this listing is live. After saving it goes back to review and stays hidden until approved."
     },
     "toast": {
@@ -789,19 +789,19 @@
       "defaultMessage": "I'm interested in this home",
       "submit": "Send",
       "honeypot": "Website",
-      "consent": "By sending this form you agree that we may call you."
+      "consent": "By sending this form you agree that we may call you"
     },
     "modal": {
       "title": "Contact the seller",
-      "subtitle": "Leave your number — the seller will call to arrange a viewing.",
+      "subtitle": "Leave your number — the seller will call to arrange a viewing",
       "submit": "Send inquiry"
     },
     "success": {
       "title": "Your request is sent",
       "text": {
-        "property_inquiry": "The seller will call the number you left shortly.",
-        "contact": "Our manager will contact you during working hours.",
-        "sell_request": "A manager will call to go through the details of your property."
+        "property_inquiry": "The seller will call the number you left shortly",
+        "contact": "Our manager will contact you during working hours",
+        "sell_request": "A manager will call to go through the details of your property"
       },
       "again": "Write again",
       "close": "Close"
@@ -813,8 +813,8 @@
     },
     "errors": {
       "rateLimited": "Too many requests from this number. Try again in 10 minutes.",
-      "propertyUnavailable": "This listing is no longer available.",
-      "invalidInput": "Please check your details and send again.",
+      "propertyUnavailable": "This listing is no longer available",
+      "invalidInput": "Please check your details and send again",
       "network": "Cannot reach the server. Check your connection and try again.",
       "generic": "Could not send the request. Please try again shortly.",
       "nameLong": "Name must be 80 characters or fewer",
@@ -823,8 +823,8 @@
     "dashboard": {
       "title": "Leads",
       "subtitle": {
-        "seller": "Requests from clients about your listings.",
-        "admin": "Every lead on the site: property inquiries, messages and sell requests."
+        "seller": "Requests from clients about your listings",
+        "admin": "Every lead on the site: property inquiries, messages and sell requests"
       },
       "statusLabel": "Status",
       "typeLabel": "Lead type",
@@ -840,8 +840,8 @@
       "empty": {
         "title": "No leads yet",
         "text": {
-          "seller": "When a client taps \"Contact the seller\" on your listing, the request shows up here.",
-          "admin": "Every request sent from the site shows up here and in Telegram."
+          "seller": "When a client taps \"Contact the seller\" on your listing, the request shows up here",
+          "admin": "Every request sent from the site shows up here and in Telegram"
         }
       }
     }
@@ -876,30 +876,30 @@
         "eyebrow": "What happens next",
         "s1": {
           "title": "A manager gets it",
-          "text": "Your message reaches our team right away."
+          "text": "Your message reaches our team right away"
         },
         "s2": {
           "title": "We call you",
-          "text": "We call the number you left during working hours."
+          "text": "We call the number you left during working hours"
         },
         "s3": {
           "title": "Homes that fit",
-          "text": "We pick matching homes from the catalog."
+          "text": "We pick matching homes from the catalog"
         }
       },
       "sell_request": {
         "eyebrow": "How selling starts",
         "s1": {
           "title": "Request",
-          "text": "A few lines about the property are enough."
+          "text": "A few lines about the property are enough"
         },
         "s2": {
           "title": "Call with a manager",
-          "text": "We agree on price, documents and the photo shoot."
+          "text": "We agree on price, documents and the photo shoot"
         },
         "s3": {
           "title": "Listed in the catalog",
-          "text": "Buyers see the listing once it passes moderation."
+          "text": "Buyers see the listing once it passes moderation"
         }
       }
     },
@@ -950,7 +950,7 @@
     },
     "error": {
       "title": "Couldn't load the 3D tour",
-      "text": "Check your internet connection and reload the page.",
+      "text": "Check your internet connection and reload the page",
       "retry": "Reload"
     }
   }

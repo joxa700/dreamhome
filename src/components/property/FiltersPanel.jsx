@@ -38,10 +38,14 @@ function DebouncedNumber({ value, onCommit, placeholder, label }) {
 
 function Section({ title, children }) {
   return (
-    <fieldset className="border-b border-beige py-5 first:pt-0 last:border-0">
-      <legend className="mb-3 block w-full text-xs font-medium tracking-[0.18em] text-muted uppercase">{title}</legend>
-      {children}
-    </fieldset>
+    // Border and padding sit on a wrapper: a <legend> is drawn on the fieldset's
+    // top border, which would push the label away from its own controls.
+    <div className="border-b border-beige py-5 first:pt-0 last:border-0">
+      <fieldset>
+        <legend className="mb-3 text-xs font-medium text-muted">{title}</legend>
+        {children}
+      </fieldset>
+    </div>
   );
 }
 

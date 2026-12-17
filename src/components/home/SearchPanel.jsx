@@ -9,7 +9,7 @@ const SEP = '|';
 function Field({ label, htmlFor, children, className = '' }) {
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-[0.68rem] font-medium tracking-[0.18em] text-muted uppercase">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-medium text-muted">
         {label}
       </label>
       {children}
@@ -40,7 +40,7 @@ export default function SearchPanel({ locations }) {
   return (
     <form
       onSubmit={submit}
-      className="rounded-3xl border border-white/60 bg-white/95 p-4 shadow-[0_40px_90px_-40px_rgba(31,31,31,0.55)] backdrop-blur-xl sm:p-6"
+      className="rounded-3xl border border-beige bg-white p-4 shadow-[0_24px_60px_-36px_rgba(31,31,31,0.4)] sm:p-6"
     >
       {/* Sale / rent */}
       <div role="radiogroup" aria-label={t('search.listing')} className="mb-4 inline-flex rounded-full bg-ivory p-1">

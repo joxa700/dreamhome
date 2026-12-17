@@ -117,7 +117,7 @@ function Lightbox({ images, index, onIndex, onClose, title }) {
               }}
               aria-label={`${i + 1}`}
               aria-current={i === index}
-              className={`h-14 w-20 shrink-0 overflow-hidden rounded-md transition-all duration-300 ${
+              className={`h-14 w-20 shrink-0 overflow-hidden rounded-md transition-[opacity,box-shadow] duration-300 ${
                 i === index ? 'opacity-100 ring-2 ring-gold' : 'opacity-50 hover:opacity-90'
               }`}
             >
@@ -182,7 +182,7 @@ export default function Gallery({ images, title }) {
               onClick={() => setActive(i)}
               aria-label={`${i + 1}`}
               aria-current={i === active}
-              className={`overflow-hidden rounded-xl transition-all duration-300 ${
+              className={`overflow-hidden rounded-xl transition-[opacity,box-shadow] duration-300 ${
                 i === active ? 'ring-2 ring-ink ring-offset-2 ring-offset-ivory' : 'opacity-70 hover:opacity-100'
               }`}
             >

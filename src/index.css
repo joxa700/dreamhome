@@ -72,11 +72,11 @@
     }
   }
 
+  /* Small gold label above a heading. Sentence case: it names the section, it doesn't shout. */
   .eyebrow {
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     font-weight: 500;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     color: var(--color-gold-dark);
   }
 
@@ -94,8 +94,7 @@
       background-color 0.35s var(--ease-lux),
       color 0.35s var(--ease-lux),
       border-color 0.35s var(--ease-lux),
-      transform 0.35s var(--ease-lux),
-      box-shadow 0.35s var(--ease-lux);
+      transform 0.35s var(--ease-lux);
     border: 1px solid transparent;
     white-space: nowrap;
   }
@@ -116,7 +115,6 @@
   }
   .btn-primary:not(:disabled):hover {
     background-color: #000;
-    box-shadow: 0 10px 30px -12px rgb(31 31 31 / 0.45);
   }
 
   .btn-outline {
@@ -135,7 +133,6 @@
   }
   .btn-gold:not(:disabled):hover {
     background-color: var(--color-gold-dark);
-    box-shadow: 0 10px 30px -12px rgb(184 151 90 / 0.6);
   }
 
   .btn-ghost {
@@ -186,7 +183,6 @@
   }
   .btn-danger:not(:disabled):hover {
     background-color: #8a3a30;
-    box-shadow: 0 10px 30px -12px rgb(162 71 60 / 0.55);
   }
 
   /* Lifts 2px on hover — for linked cards and stat tiles. */
@@ -198,7 +194,7 @@
   }
   .card-hover:hover {
     transform: translateY(-2px);
-    box-shadow: 0 24px 50px -30px rgb(31 31 31 / 0.3);
+    box-shadow: 0 12px 28px -20px rgb(31 31 31 / 0.25);
     border-color: var(--color-beige-dark);
   }
 
@@ -323,6 +319,10 @@
     border: 1px solid rgb(232 223 208 / 0.9);
     box-shadow: 0 18px 40px -24px rgb(31 31 31 / 0.4);
     backdrop-filter: blur(10px);
+  }
+
+  .tour-label__area {
+    font-variant-numeric: tabular-nums;
   }
 
   .tour-indeterminate {

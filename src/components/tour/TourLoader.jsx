@@ -23,7 +23,7 @@ export function TourLoader({ visible = true, progress = null, title, stage = 'en
           aria-live="polite"
         >
           <span className="flex h-16 w-16 items-center justify-center rounded-full border border-beige-dark text-gold-dark">
-            <CubeIcon className="h-7 w-7 animate-[spin_6s_linear_infinite]" />
+            <CubeIcon className="h-7 w-7" />
           </span>
           <p className="eyebrow mt-8">{t('tour.eyebrow')}</p>
           <h1 className="mt-3 max-w-xl text-2xl leading-tight sm:text-4xl">{title || t('tour.loading')}</h1>

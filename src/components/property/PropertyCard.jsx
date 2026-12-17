@@ -68,15 +68,15 @@ export default function PropertyCard({ property, priority = false }) {
             alt={property.title}
             loading={priority ? 'eager' : 'lazy'}
             className="aspect-[4/3]"
-            imgClassName="transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+            imgClassName="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
           />
         </Link>
         <div className="pointer-events-none absolute top-4 left-4 flex flex-wrap gap-2">
-          <span className="rounded-full bg-white/90 px-3 py-1 text-[0.65rem] font-medium tracking-[0.18em] text-ink uppercase backdrop-blur">
+          <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-ink backdrop-blur">
             {t(`property.listing.${property.listing_type}`)}
           </span>
           {property.has_3d_tour && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-ink/85 px-3 py-1 text-[0.65rem] font-medium tracking-[0.18em] text-white uppercase backdrop-blur">
+            <span className="inline-flex items-center gap-1 rounded-full bg-ink/85 px-3 py-1 text-xs font-medium text-white backdrop-blur">
               <CubeIcon className="h-3 w-3" />
               {t('property.tour3d')}
             </span>
@@ -112,7 +112,7 @@ export default function PropertyCard({ property, priority = false }) {
           <span className="line-clamp-1">{placeLabel(property)}</span>
         </p>
 
-        <div className="mt-5 flex items-center gap-5 border-t border-beige pt-4 text-sm text-ink-soft">
+        <div className="mt-5 flex items-center gap-4 border-t border-beige pt-4 text-sm whitespace-nowrap text-ink-soft">
           {property.bedrooms != null && (
             <span className="flex items-center gap-1.5">
               <BedIcon className="h-4 w-4 text-muted" />
@@ -127,7 +127,7 @@ export default function PropertyCard({ property, priority = false }) {
           )}
           <Link
             to={href}
-            className="ml-auto inline-flex items-center gap-1 text-xs font-medium tracking-wide text-ink uppercase transition-colors hover:text-gold-dark"
+            className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-ink transition-colors hover:text-gold-dark"
           >
             {t('property.viewDetails')}
             <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />

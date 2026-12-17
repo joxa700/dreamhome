@@ -40,7 +40,7 @@ export default function Contact() {
 
       <div className="container-lux grid gap-10 py-14 sm:py-20 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
         {/* Form */}
-        <div className="card-lux p-5 sm:p-9">
+        <div className="card-lux p-5 sm:p-9 lg:self-start">
           <div role="radiogroup" aria-label={t('contactPage.chooseLabel')} className="grid gap-3 sm:grid-cols-2">
             {OPTIONS.map((opt) => {
               const active = opt.type === type;
@@ -52,10 +52,10 @@ export default function Contact() {
                   role="radio"
                   aria-checked={active}
                   onClick={() => choose(opt)}
-                  className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition-all duration-300 ${
+                  className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition-colors duration-200 ${
                     active
                       ? 'border-ink bg-ink text-white'
-                      : 'border-beige bg-white text-ink hover:-translate-y-0.5 hover:border-beige-dark'
+                      : 'border-beige bg-white text-ink hover:border-beige-dark'
                   }`}
                 >
                   <span

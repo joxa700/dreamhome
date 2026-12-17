@@ -36,9 +36,9 @@ function SectionHeader({ eyebrow, title, action }) {
 }
 
 const rise = (delay) => ({
-  initial: { opacity: 0, y: 26 },
+  initial: { opacity: 0, y: 12 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.9, ease: EASE_LUX, delay },
+  transition: { duration: 0.6, ease: EASE_LUX, delay },
 });
 
 export default function Home() {
@@ -68,12 +68,7 @@ export default function Home() {
       {/* ------------------------------------------------ Hero */}
       <section className="relative">
         <div className="relative min-h-[40rem] overflow-hidden sm:min-h-[44rem] lg:min-h-[46rem]">
-          <motion.div
-            className="absolute inset-0"
-            initial={{ scale: 1.08 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 2.2, ease: EASE_LUX }}
-          >
+          <div className="absolute inset-0">
             <ImageWithFallback
               src={sized(SITE_IMAGES.hero, 2400)}
               alt=""
@@ -82,27 +77,27 @@ export default function Home() {
               showLabel={false}
               className="h-full w-full"
             />
-          </motion.div>
+          </div>
           <div className="absolute inset-0 bg-gradient-to-b from-ink/55 via-ink/35 to-ink/70" />
 
           <div className="container-lux relative flex min-h-[40rem] flex-col justify-center pt-16 pb-56 sm:min-h-[44rem] sm:pb-48 lg:min-h-[46rem] lg:pb-40">
-            <motion.p {...rise(0.1)} className="eyebrow text-gold">
+            <motion.p {...rise(0)} className="eyebrow text-gold">
               {t('home.heroEyebrow')}
             </motion.p>
             <motion.h1
-              {...rise(0.2)}
+              {...rise(0.06)}
               className="mt-5 max-w-4xl text-[2.6rem] leading-[1.05] text-white sm:text-6xl lg:text-7xl"
             >
               {t('home.heroTitle')}
             </motion.h1>
-            <motion.p {...rise(0.35)} className="mt-6 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
+            <motion.p {...rise(0.12)} className="mt-6 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
               {t('home.heroSubtitle')}
             </motion.p>
           </div>
         </div>
 
         <motion.div
-          {...rise(0.5)}
+          {...rise(0.18)}
           className="container-lux relative z-10 -mt-48 sm:-mt-40 lg:-mt-32"
         >
           <SearchPanel locations={locations} />
@@ -150,7 +145,7 @@ export default function Home() {
                     src={sized(SITE_IMAGES[type], 900)}
                     alt={t(`property.types.${type}`)}
                     className="aspect-[4/5] sm:aspect-[3/4]"
-                    imgClassName="transition-transform duration-[1.4s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+                    imgClassName="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-white sm:p-8">
@@ -160,7 +155,7 @@ export default function Home() {
                         {typeCounts ? t('common.listings', { count: typeCounts[type] ?? 0 }) : '…'}
                       </p>
                     </div>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 transition-all duration-500 group-hover:border-gold group-hover:bg-gold">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 transition-colors duration-300 group-hover:border-white group-hover:bg-white group-hover:text-ink">
                       <ArrowRightIcon className="h-4 w-4" />
                     </span>
                   </div>
@@ -214,31 +209,28 @@ export default function Home() {
       {/* ------------------------------------------------ Why DREAMHOME */}
       <section className="border-t border-beige bg-white">
         <div className="container-lux py-20 sm:py-28">
-          <Reveal className="mx-auto max-w-2xl text-center">
+          <Reveal className="max-w-2xl">
             <p className="eyebrow">{t('home.why.eyebrow')}</p>
-            <h2 className="mt-4 text-3xl sm:text-5xl">{t('home.why.title')}</h2>
+            <h2 className="mt-3 text-3xl sm:text-5xl">{t('home.why.title')}</h2>
           </Reveal>
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:mt-16 sm:grid-cols-2 lg:grid-cols-4">
             {BENEFITS.map(({ key, icon: Icon }, i) => (
-              <Reveal key={key} delay={i * 0.1}>
-                <div className="group h-full rounded-2xl border border-beige bg-ivory p-7 transition-all duration-500 hover:-translate-y-1 hover:border-beige-dark hover:shadow-xl hover:shadow-ink/5">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-gold-dark transition-colors duration-500 group-hover:bg-ink group-hover:text-white">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-6 text-xl">{t(`home.why.items.${key}.title`)}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-soft">{t(`home.why.items.${key}.text`)}</p>
+              <Reveal as="li" key={key} delay={i * 0.06} className="border-t border-beige-dark pt-6">
+                <div className="flex items-center justify-between text-muted">
+                  <span className="font-serif text-lg text-gold-dark tabular-nums">0{i + 1}</span>
+                  <Icon className="h-5 w-5" />
                 </div>
+                <h3 className="mt-5 text-xl">{t(`home.why.items.${key}.title`)}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-ink-soft">{t(`home.why.items.${key}.text`)}</p>
               </Reveal>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
       {/* ------------------------------------------------ CTA */}
       <section className="container-lux py-20 sm:py-28">
         <Reveal className="relative overflow-hidden rounded-3xl bg-ink px-8 py-16 text-center text-white sm:px-16 sm:py-20">
-          <div aria-hidden className="absolute -right-24 -bottom-24 h-72 w-72 rounded-full border border-gold/30" />
-          <div aria-hidden className="absolute -top-16 -left-16 h-48 w-48 rounded-full border border-white/10" />
           <p className="eyebrow text-gold">{t('app.name')}</p>
           <h2 className="mt-4 text-3xl sm:text-5xl">{t('home.cta.title')}</h2>
           <p className="mx-auto mt-5 max-w-xl leading-relaxed text-white/70">{t('home.cta.text')}</p>

@@ -17,16 +17,17 @@ export default function Page({ children, className = '' }) {
 }
 
 /** Fade-in for sections as they scroll into view. */
-export function Reveal({ children, delay = 0, className = '' }) {
+export function Reveal({ children, delay = 0, className = '', as = 'div' }) {
+  const Tag = motion[as] ?? motion.div;
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
+    <Tag
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.7, ease: EASE_LUX, delay }}
+      transition={{ duration: 0.5, ease: EASE_LUX, delay }}
       className={className}
     >
       {children}
-    </motion.div>
+    </Tag>
   );
 }

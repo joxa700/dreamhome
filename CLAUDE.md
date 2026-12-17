@@ -1,0 +1,166 @@
+# DREAMHOME
+
+Toshkent, Samarqand va Buxorodagi kvartira, hovli uy va villalar uchun premium ko'chmas mulk platformasi.
+Sotuv va ijara e'lonlari admin moderatsiyasidan o'tgachgina katalogda chiqadi. UI tillari: o'zbek (asosiy), rus, ingliz.
+Foydalanuvchi bilan muloqot tili — o'zbekcha.
+
+## Stack
+
+- React 19 + Vite 8, React Router 7 (`BrowserRouter`), JavaScript (TypeScript yo'q)
+- Tailwind CSS 4 (`@tailwindcss/vite`, sozlamalar `src/index.css` dagi `@theme` ichida — `tailwind.config` fayli yo'q)
+- framer-motion (sahifa/modal animatsiyalari, `MotionConfig reducedMotion="user"`)
+- i18next + react-i18next + browser-languagedetector
+- Supabase: Postgres + RLS, Auth (PKCE), Storage, Edge Function (`create-staff`, Deno)
+- recharts (admin grafiklari), browser-image-compression (rasmlarni brauzerda WebP ga siqish) — ikkalasi ham faqat kerak bo'lganda yuklanadi
+
+Buyruqlar: `npm run dev`, `npm run build`, `npm run preview`. Test va linter sozlanmagan — har o'zgarishdan keyin `npm run build` ishlatiladi.
+
+`.env` (gitda yo'q, namunasi `.env.example`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY` (publishable/anon kalit).
+Service role kaliti hech qachon frontendga yoki gitga tushmasligi kerak — u faqat Edge Function muhitida.
+
+## Papkalar
+
+```
+src/
+  App.jsx                 marshrutlar; dashboard sahifalari React.lazy bilan
+  main.jsx                provayderlar: Router > Auth > MotionConfig > Toast > Favorites
+  index.css               dizayn tokenlari va .btn / .card-lux / .input-lux kabi klasslar
+  context/                AuthContext (session, profile, role), FavoritesContext
+  hooks/useCompare.js     taqqoslash ro'yxati + toastlar
+  lib/
+    supabase.js           klient; "Meni eslab qol" (localStorage / sessionStorage)
+    properties.js         ommaviy so'rovlar (faqat approved && !is_hidden)
+    listings.js           sotuvchi/admin: CRUD, rasm yuklash, moderatsiya, statistika, profil/avatar
+    localList.js          localStorage ro'yxatlari: compare (max 3), recent (oxirgi 10)
+    staffApi.js           create-staff Edge Function klienti
+    images.js             Unsplash o'lcham yordamchisi, marketing rasmlari
+  components/
+    layout/               Navbar, Footer, UserMenu (Avatar), LanguageSwitcher, Logo
+    property/             PropertyCard (FavoriteButton), Gallery, FiltersPanel, CompareBar, amenities.js
+    dashboard/DashboardUI.jsx   PageHeader, StatCard, StatusBadge, EmptyState, ConfirmModal, FilterTabs
+    ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, ImageWithFallback
+  layouts/                MainLayout (Navbar + Footer + CompareBar), DashboardLayout (sidebar)
+  pages/                  Home, Properties, PropertyDetail, Compare, auth/*, dashboard/{buyer,seller,admin}/*
+  utils/                  format.js, validation.js (i18n kalit qaytaradi), propertyFilters.js
+  i18n/                   index.js, locales/{uz,ru,en}.json
+supabase/
+  schema.sql              to'liq sxema (idempotent)
+  migrations/             002, 004 (pastga qarang)
+  seed/003_demo_properties.sql   21 ta demo e'lon
+  functions/create-staff/ admin uchun xodimlarni boshqarish
+```
+
+## Marshrutlar
+
+- Ommaviy: `/`, `/properties`, `/properties/:id`, `/compare`, `/about`, `/contact` (placeholder)
+- Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/forgot-password`. Kirgandan keyin `location.state.from` ga, bo'lmasa rol sahifasiga qaytaradi.
+- `/buyer` — overview, `favorites`, `recent`, `profile`
+- `/seller` — overview, `properties`, `properties/new`, `properties/:id/edit`, `leads` (placeholder), `profile`
+- `/admin` — overview, `properties?tab=pending|approved|rejected|all`, `users`, `leads` (placeholder), `profile`
+- `ProtectedRoute roles={[...]}` login'ga `state.from` bilan yuboradi.
+
+## Rollar mantiqi
+
+- `profiles.role`: `buyer | seller | admin`.
+- **Ommaviy ro'yxatdan o'tish faqat `buyer` yaratadi.** `handle_new_user` triggeri metadata'dagi rolni e'tiborsiz qoldiradi (migratsiya 002).
+- **Sotuvchini (xodimni) faqat admin ochadi** — Admin → Foydalanuvchilar → "Xodim qo'shish" → `create-staff` Edge Function (`list | create | deactivate | activate | delete`). Funksiya JWT'ni o'zi tekshiradi (gateway'da `verify_jwt` o'chiq, `supabase/config.jsonc`), chaqiruvchi `admin` bo'lishi shart, service role bilan ishlaydi. Deactivate — auth ban + sotuvchining barcha e'lonlari `is_hidden = true`.
+- **Admin faqat SQL orqali tayinlanadi:** `update public.profiles set role = 'admin' where id = (select id from auth.users where email = '...');`
+- `protect_profile_role` triggeri: foydalanuvchi o'z rolini o'zgartira olmaydi.
+
+## Supabase jadvallari
+
+| Jadval | Asosiy ustunlar |
+|---|---|
+| `profiles` | id (= auth.users.id), full_name, phone, avatar_url, role, created_at |
+| `properties` | seller_id, title, description, price, listing_type (sale/rent), property_type (apartment/house/villa), city, district, address, bedrooms, area_m2, floor, total_floors, condition (new/renovated/needs_repair), amenities text[], status (pending/approved/rejected), rejection_reason, is_hidden, has_3d_tour, created_at, updated_at |
+| `property_images` | property_id, url, sort_order (0 = muqova) |
+| `favorites` | (user_id, property_id) PK |
+| `leads` | property_id, name, phone, message (UI hali yo'q) |
+| `public_profiles` (view) | sotuvchi/admin ismi va avatari — telefonsiz |
+
+Yordamchi funksiyalar: `is_admin()`, `user_role()` (SECURITY DEFINER, RLS rekursiyasiz).
+
+Storage bucketlari (public read):
+- `property-images` — yo'l `<user_id>/<property_id>/<uuid>.webp`, max 10 MB, ko'pi bilan 10 ta rasm
+- `avatars` — yo'l `<user_id>/<uuid>.webp`, max 2 MB
+
+## RLS qoidalari (qisqa)
+
+- **properties:** hamma `status = 'approved' and not is_hidden` ni o'qiydi; egasi o'zinikini hammasini o'qiydi/tahrirlaydi/o'chiradi (rol hali `seller` yoki `admin` bo'lsa); faqat seller/admin yaratadi (`seller_id = auth.uid()`); admin hammasini o'qiydi/tahrirlaydi/o'chiradi.
+- **Trigger `protect_property_fields`:** admin bo'lmagan foydalanuvchi `status`, `seller_id`, `created_at`, `rejection_reason` ni o'zgartira olmaydi. INSERT doim `pending`. `is_hidden`dan boshqa har qanday kontent o'zgarsa → `pending` + sabab tozalanadi. Faqat yashirish/ko'rsatish statusni saqlaydi.
+- **Trigger `resubmit_on_image_change`:** sotuvchi rasm qo'shsa/o'chirsa/tartibini o'zgartirsa ham e'lon `pending` ga qaytadi.
+- `rejected` holatida `rejection_reason` majburiy (constraint `rejected_needs_reason`).
+- **property_images:** ota e'lon ko'rinsa o'qiladi; yozish — e'lon egasi yoki admin.
+- **favorites:** faqat o'zinikini o'qish/qo'shish/o'chirish; faqat ko'rinadigan e'longa qo'shiladi.
+- **profiles:** o'zinikini o'qish/tahrirlash; admin hammasini.
+- **leads:** hamma faqat tasdiqlangan e'longa yozadi; sotuvchi o'z e'lonlarinikini, admin hammasini o'qiydi.
+- **Storage:** `property-images` ga faqat `<o'z id>/<o'z e'loni id>/` ichiga yuklash; o'chirish — egasi yoki admin. `avatars` — faqat o'z papkasi.
+
+Frontend RLS'ga tayanadi, lekin ommaviy so'rovlar baribir `approved` + `!is_hidden` ni aniq filtrlaydi (`lib/properties.js`), chunki sotuvchi/admin RLS bo'yicha ko'proq ko'radi.
+
+## Migratsiyalar
+
+SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. Tartib:
+
+1. `supabase/schema.sql` — to'liq sxema, RLS, `property-images` bucket
+2. `supabase/migrations/002_buyer_only_signup.sql` — ro'yxatdan o'tish faqat buyer
+3. `supabase/seed/003_demo_properties.sql` — demo e'lonlar (`v_email` dagi sotuvchi oldin yaratilgan bo'lishi kerak)
+4. `supabase/migrations/004_day3.sql` — `rejection_reason`, `updated_at`, qayta tasdiqlash triggerlari, RLS yangilanishi, `avatars` bucket
+
+Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (hozircha 004 schema.sql ga kiritilmagan).
+
+## Dizayn tizimi
+
+- Ranglar (`@theme`): ivory `#faf8f3` (fon), beige `#e8dfd0`, beige-dark `#d8ccb7`, ink `#1f1f1f`, ink-soft `#4a4844`, muted `#77726a`, gold `#b8975a`, gold-dark `#977a44`. Holat ranglari: yashil `#3f6b4a`/`#5c9a6b`, qizil `#a2473c`/`#b4483c`, pending fon `#f6efe0`.
+- Shriftlar: sarlavhalar Playfair Display (`font-serif`, weight 500), matn Inter.
+- Klasslar: `.container-lux`, `.eyebrow` (kichik katta harfli gold yorliq), `.btn` + `.btn-primary | -outline | -gold | -ghost | -danger`, `.card-lux` (oq, beige chegara, `rounded-[1.25rem]`), `.card-hover` (hoverda 2px ko'tariladi), `.input-lux`, `.link-underline`.
+- Tugmalar: pill shakl, hoverda 1px ko'tariladi, bosilganda `scale(0.98)`. Ease: `--ease-lux` / `EASE_LUX`.
+- Sahifa shabloni: `<Page>` (fade-and-rise), dashboardda `PageHeader` → kontent; kartalar `card-lux`; bo'sh holat `EmptyState`.
+- Har bir foydalanuvchi amali uchun toast (`useToast().show(t('...'))`).
+- Ikonkalar: `components/ui/Icons.jsx` (1.5px stroke SVG) — yangi ikonka shu yerga qo'shiladi.
+- Grafik ranglari (rang ko'rlikka validatordan o'tgan): bar `#a87d2c`; turlar apartment `#a87d2c`, house `#2a6a9a`, villa `#b4573c`.
+- Responsiv: telefon 390px gacha, gorizontal toshish bo'lmasin; dashboard sidebar `lg` dan, undan kichikda pill tablar.
+- Binafsha rang ishlatilmaydi.
+
+## i18n qoidalari
+
+- UI matni hech qachon kodga yozilmaydi — faqat `t('kalit')`. Har yangi kalit **uchala** faylga (`uz`, `ru`, `en`) birdan qo'shiladi.
+- Standart til `uz` (`fallbackLng`), tanlov `localStorage.dh_lang` da.
+- O'zbekcha lotin yozuvida, apostrof oddiy `'` (`o'`, `g'`, `ko'rish`) — `‘` yoki `ʻ` emas.
+- Sonli shakllar: `_one` / `_other` (ru da `_few`, `_many` ham). Ko'pligi kerak bo'lmasa, base kalit + `{{count}}` yetadi.
+- Validatorlar matn emas, i18n kalit qaytaradi (`utils/validation.js`, `tError`).
+- Kalit nomlari bo'lim bo'yicha: `nav`, `auth`, `catalog`, `detail`, `property`, `amenities`, `compare`, `favorites`, `recent`, `profile`, `listing.status`, `listingForm`, `seller`, `admin.users`, `admin.properties`, `admin.overview`, `dashboard.<role>`.
+- Narx: USD, `formatPrice` (ijara uchun `/oy`). Sana: `formatDate(value, i18n.resolvedLanguage)`.
+
+## Bajarilgan ishlar
+
+Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning uchun Day 1/Day 2 bo'linishi taxminiy.
+
+**Day 1 — poydevor**
+- Vite + React + Tailwind 4 loyihasi, dizayn tokenlari, MainLayout, Navbar (mobil menyu), Footer
+- i18n (uz/ru/en), til almashtirgich
+- Supabase `schema.sql`: jadvallar, RLS, triggerlar, `property-images` bucket
+- Auth: login (meni eslab qol), register, parolni tiklash, `ProtectedRoute` / `GuestRoute`, rol bo'yicha yo'naltirish
+- Bosh sahifa: hero, qidiruv paneli, toifalar, hududlar
+
+**Day 2 — katalog va xodimlar**
+- Katalog: URL'dagi filtrlar, saralash, "yana ko'rsatish"
+- E'lon sahifasi: galereya + lightbox, tafsilotlar, qulayliklar, o'xshash e'lonlar
+- Migratsiya 002 (faqat buyer), `create-staff` Edge Function, Admin → Foydalanuvchilar (xodim qo'shish, faolsizlantirish, o'chirish)
+- Seed 003: 21 ta demo e'lon
+
+**Day 3 — `fc22094`**
+- Migratsiya 004: `rejection_reason`, `updated_at`, tahrirdan keyin qayta tasdiqlash, RLS va storage qoidalari, `avatars`
+- Sevimlilar: kartochka va e'lon sahifasida optimistik yurakcha; mehmon login'ga yuboriladi va qaytgach yurak avtomatik saqlanadi
+- Taqqoslash: localStorage, max 3, pastki suzuvchi panel, `/compare` jadvali (eng yaxshi qiymat belgilanadi)
+- Yaqinda ko'rilganlar: localStorage, oxirgi 10 ta
+- Xaridor kabineti: statistika, sevimlilar, ko'rilganlar, profil (avatar yuklash)
+- Sotuvchi kabineti: holat bo'yicha statistika, e'lonlar ro'yxati (tahrirlash, yashirish, o'chirish + storage tozalash), 5 qadamli forma (drag & drop rasmlar, siqish, tartiblash, muqova)
+- Admin kabineti: statistika kartalari, shahar (bar) va tur (donut) grafiklari, moderatsiya (tablar, qidiruv, ko'rish oynasi, tasdiqlash / sabab bilan rad etish / o'chirish), sidebar'da kutilayotganlar soni
+
+## Ochiq ishlar
+
+- Sotuvchi va admin oqimlari haqiqiy akkauntlar bilan to'liq sinalmagan (migratsiya 004 ishga tushirilgandan keyin)
+- `leads` (mijoz so'rovlari) UI, "Sotuvchi bilan bog'lanish" va 3D tur tugmalari hali "tez kunda" toasti
+- `/about`, `/contact` — placeholder
+- Asosiy JS paket ~870 KB (Vite ogohlantiradi)

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import AuthLayout from './AuthLayout';
@@ -16,6 +16,7 @@ import {
 
 export default function Register() {
   const { t } = useTranslation();
+  const location = useLocation();
   const { signUp } = useAuth();
 
   const [form, setForm] = useState({ fullName: '', email: '', password: '', confirm: '' });
@@ -60,7 +61,7 @@ export default function Register() {
     return (
       <AuthLayout title={t('auth.register.checkEmailTitle')}>
         <Alert type="success">{t('auth.register.checkEmailText', { email: sentTo })}</Alert>
-        <Link to="/login" className="btn btn-primary mt-8 w-full">
+        <Link to="/login" state={location.state} className="btn btn-primary mt-8 w-full">
           {t('auth.register.loginLink')}
         </Link>
       </AuthLayout>
@@ -74,7 +75,7 @@ export default function Register() {
       footer={
         <>
           {t('auth.register.haveAccount')}{' '}
-          <Link to="/login" className="font-medium text-ink underline-offset-4 hover:underline">
+          <Link to="/login" state={location.state} className="font-medium text-ink underline-offset-4 hover:underline">
             {t('auth.register.loginLink')}
           </Link>
         </>

@@ -6,6 +6,7 @@ import './i18n';
 import './index.css';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './components/ui/Toast';
+import { FavoritesProvider } from './context/FavoritesContext';
 import App from './App';
 
 createRoot(document.getElementById('root')).render(
@@ -14,7 +15,9 @@ createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <MotionConfig reducedMotion="user">
           <ToastProvider>
-            <App />
+            <FavoritesProvider>
+              <App />
+            </FavoritesProvider>
           </ToastProvider>
         </MotionConfig>
       </AuthProvider>

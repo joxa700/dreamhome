@@ -1,9 +1,10 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '../ui/ImageWithFallback';
-import { AreaIcon, ArrowRightIcon, BedIcon, CubeIcon, HeartIcon, PinIcon } from '../ui/Icons';
+import { AreaIcon, ArrowRightIcon, BedIcon, CompareIcon, CubeIcon, HeartIcon, PinIcon } from '../ui/Icons';
+import { useFavorites } from '../../context/FavoritesContext';
+import { useCompare } from '../../hooks/useCompare';
 import { sized } from '../../lib/images';
 import { formatArea, formatPrice, placeLabel } from '../../utils/format';
 
@@ -24,9 +25,32 @@ export function PropertyCardSkeleton() {
   );
 }
 
+/** Heart toggle used on cards and the details page. */
+export function FavoriteButton({ liked, onClick, className = 'h-10 w-10 bg-white/90 backdrop-blur hover:bg-white' }) {
+  const { t } = useTranslation();
+  return (
+    <motion.button
+      type="button"
+      whileTap={{ scale: 0.85 }}
+      onClick={onClick}
+      aria-pressed={liked}
+      aria-label={liked ? t('favorites.remove') : t('property.favorite')}
+      title={liked ? t('favorites.remove') : t('property.favorite')}
+      className={`flex items-center justify-center rounded-full text-ink transition-colors duration-300 ${className}`}
+    >
+      <motion.span key={liked ? 'on' : 'off'} initial={{ scale: liked ? 0.6 : 1 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 15 }}>
+        <HeartIcon className={`h-[1.15rem] w-[1.15rem] transition-colors ${liked ? 'fill-[#b4483c] text-[#b4483c]' : ''}`} />
+      </motion.span>
+    </motion.button>
+  );
+}
+
 export default function PropertyCard({ property, priority = false }) {
   const { t } = useTranslation();
-  const [liked, setLiked] = useState(false); // visual only — favorites are wired on day 3
+  const favorites = useFavorites();
+  const compare = useCompare();
+  const liked = favorites.isFavorite(property.id);
+  const compared = compare.has(property.id);
   const href = `/properties/${property.id}`;
 
   return (
@@ -35,7 +59,7 @@ export default function PropertyCard({ property, priority = false }) {
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="group card-lux flex h-full flex-col overflow-hidden transition-shadow duration-500 hover:shadow-[0_24px_60px_-30px_rgba(31,31,31,0.35)]"
+      className="group card-lux flex h-full flex-col overflow-hidden transition-[box-shadow,translate] duration-500 hover:-translate-y-0.5 hover:shadow-[0_24px_60px_-30px_rgba(31,31,31,0.35)]"
     >
       <div className="relative">
         <Link to={href} tabIndex={-1} aria-hidden>
@@ -58,15 +82,22 @@ export default function PropertyCard({ property, priority = false }) {
             </span>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => setLiked((v) => !v)}
-          aria-pressed={liked}
-          aria-label={t('property.favorite')}
-          className="absolute top-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-ink backdrop-blur transition-all duration-300 hover:scale-110"
-        >
-          <HeartIcon className={`h-[1.15rem] w-[1.15rem] transition-colors ${liked ? 'fill-[#b4483c] text-[#b4483c]' : ''}`} />
-        </button>
+        <div className="absolute top-3 right-3 flex flex-col gap-2">
+          <FavoriteButton liked={liked} onClick={() => favorites.toggle(property.id)} />
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.88 }}
+            onClick={() => compare.toggle(property)}
+            aria-pressed={compared}
+            aria-label={compared ? t('compare.remove') : t('compare.add')}
+            title={compared ? t('compare.remove') : t('compare.add')}
+            className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur transition-colors duration-300 ${
+              compared ? 'bg-ink text-white' : 'bg-white/90 text-ink hover:bg-white'
+            }`}
+          >
+            <CompareIcon className="h-[1.05rem] w-[1.05rem]" />
+          </motion.button>
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">

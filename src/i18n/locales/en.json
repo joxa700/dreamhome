@@ -35,7 +35,8 @@
     "comingSoonToast": "This feature is coming soon ✨",
     "imageUnavailable": "Image unavailable",
     "listings_one": "{{count}} listing",
-    "listings_other": "{{count}} listings"
+    "listings_other": "{{count}} listings",
+    "cancel": "Cancel"
   },
   "footer": {
     "tagline": "A premium marketplace for exceptional homes. Buy, sell or rent — with confidence.",
@@ -198,29 +199,31 @@
   "dashboard": {
     "panel": "Control panel",
     "welcome": "Welcome, {{name}}",
-    "statsNote": "Statistics will be connected in the next stage.",
     "buyer": {
-      "subtitle": "Your saved homes and inquiries live here.",
+      "subtitle": "Your favorite, compared and recently viewed homes.",
       "nav": {
         "overview": "Overview",
         "favorites": "Favorites",
-        "inquiries": "My inquiries",
-        "settings": "Settings"
+        "recent": "Recently viewed",
+        "compare": "Compare",
+        "profile": "My profile"
       },
       "stats": {
-        "favorites": "Saved homes",
-        "inquiries": "Inquiries sent",
-        "viewed": "Viewed listings"
-      }
+        "favorites": "Favorite homes",
+        "viewed": "Recently viewed",
+        "compared": "In compare"
+      },
+      "latestFavorites": "Latest favorites"
     },
     "seller": {
-      "subtitle": "Manage your listings and client inquiries.",
+      "subtitle": "Track the status of your listings and add new ones.",
       "nav": {
         "overview": "Overview",
         "listings": "My listings",
         "add": "New listing",
         "leads": "Client leads",
-        "settings": "Settings"
+        "settings": "Settings",
+        "profile": "My profile"
       },
       "stats": {
         "active": "Active listings",
@@ -233,16 +236,19 @@
       "nav": {
         "overview": "Overview",
         "moderation": "Moderation",
-        "properties": "All listings",
+        "properties": "Listings",
         "users": "Users",
-        "leads": "Leads"
+        "leads": "Leads",
+        "profile": "My profile"
       },
       "stats": {
         "pending": "Awaiting moderation",
         "users": "Users",
         "leads": "Leads"
       }
-    }
+    },
+    "loadError": "Couldn't load the data.",
+    "pendingBadge": "Listings waiting for review: {{count}}"
   },
   "admin": {
     "users": {
@@ -324,6 +330,70 @@
         "cannotSelf": "You cannot apply this action to your own account.",
         "functionUnavailable": "Could not reach the \"create-staff\" function. Check that it is deployed to Supabase.",
         "generic": "Something went wrong. Please try again."
+      }
+    },
+    "overview": {
+      "stats": {
+        "users": "Users",
+        "properties": "Total listings",
+        "pending": "Waiting for review",
+        "active": "Active listings"
+      },
+      "byCity": "Listings by city",
+      "byType": "Listings by type",
+      "totalShort": "total",
+      "showTable": "Show as a table",
+      "noData": "No listings yet. Charts appear after the first one.",
+      "review": "Review ({{count}})"
+    },
+    "properties": {
+      "title": "Listings",
+      "subtitle": "Review new and edited listings: approve or reject them.",
+      "search": "Search by title, city or seller",
+      "emptySearch": "Nothing matches your search",
+      "created": "Created",
+      "updated": "Updated",
+      "openPublic": "Open on site",
+      "tabs": {
+        "pending": "In review",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "all": "All"
+      },
+      "empty": {
+        "pending": "No listings waiting for review",
+        "approved": "No approved listings",
+        "rejected": "No rejected listings",
+        "all": "No listings yet"
+      },
+      "actions": {
+        "preview": "Preview",
+        "approve": "Approve",
+        "reject": "Reject",
+        "delete": "Delete"
+      },
+      "reject": {
+        "title": "Reject listing",
+        "text": "“{{title}}” goes back to the seller with your reason.",
+        "label": "Reason (the seller sees it)",
+        "placeholder": "Say exactly what needs fixing",
+        "tooShort": "The reason must be at least {{count}} characters",
+        "presets": {
+          "photos": "Photos are low quality or not of this property",
+          "price": "The price is wrong",
+          "info": "Information is incomplete",
+          "duplicate": "This listing is a duplicate"
+        }
+      },
+      "toast": {
+        "approved": "Listing approved and live in the catalog",
+        "rejected": "Listing rejected, the seller will see the reason",
+        "deleted": "Listing and photos deleted",
+        "error": "Couldn't complete the action. Please try again."
+      },
+      "confirmDelete": {
+        "title": "Delete this listing?",
+        "text": "“{{title}}”, its photos and favorites entries will be deleted for good."
       }
     }
   },
@@ -462,7 +532,9 @@
       "contact": "Contact seller",
       "favorite": "Favorite",
       "compare": "Compare",
-      "tour": "3D virtual tour"
+      "tour": "3D virtual tour",
+      "favorited": "Saved",
+      "compared": "Comparing"
     },
     "gallery": {
       "open": "Open gallery",
@@ -471,6 +543,229 @@
       "next": "Next photo",
       "photos_one": "{{count}} photo",
       "photos_other": "{{count}} photos"
+    }
+  },
+  "favorites": {
+    "remove": "Remove from favorites",
+    "subtitle": "Homes you heart are kept here.",
+    "toast": {
+      "added": "Added to favorites",
+      "removed": "Removed from favorites",
+      "error": "Couldn't save. Please try again.",
+      "login": "Log in to save favorites"
+    },
+    "empty": {
+      "title": "No favorites yet",
+      "text": "Tap the heart on any home in the catalog and it will appear here.",
+      "cta": "Open the catalog"
+    }
+  },
+  "compare": {
+    "eyebrow": "Compare",
+    "title": "Compare",
+    "subtitle": "Put up to {{max}} homes side by side and compare price, area and amenities.",
+    "navLabel": "Compare: {{count}}",
+    "add": "Add to compare",
+    "remove": "Remove from compare",
+    "removeNamed": "Remove {{title}} from compare",
+    "clear": "Clear all",
+    "addMore": "Add another home",
+    "best": "Best",
+    "columnLabel": "Feature",
+    "perM2Value": "{{price}} / m²",
+    "loadError": "Couldn't load the compare list. Please refresh the page.",
+    "mixedListing": "The list mixes sale and rent listings, so prices are not compared or marked.",
+    "legend": "Each row marks the best value: lowest price and price per m², largest area, most rooms and amenities, best condition, a floor that is neither the first nor the top. Property type is not scored.",
+    "rows": {
+      "price": "Price",
+      "pricePerM2": "Price per m²",
+      "area": "Area",
+      "rooms": "Rooms",
+      "floor": "Floor",
+      "condition": "Condition",
+      "type": "Type",
+      "amenities": "Amenities"
+    },
+    "bar": {
+      "label": "Compare list",
+      "hint": "{{count}} of {{max}} homes selected",
+      "short": "{{count}} / {{max}}",
+      "open": "Compare ({{count}})"
+    },
+    "empty": {
+      "title": "Your compare list is empty",
+      "text": "Use the compare button on a card or a listing page. You can add up to {{max}} homes.",
+      "cta": "Open the catalog"
+    },
+    "toast": {
+      "added": "Added to compare",
+      "removed": "Removed from compare",
+      "full": "You can compare up to {{max}} homes",
+      "cleared": "Compare list cleared",
+      "gone": "Removed listings that no longer exist: {{count}}"
+    }
+  },
+  "recent": {
+    "subtitle": "The last {{max}} listings you opened are kept on this device.",
+    "clear": "Clear history",
+    "cleared": "Viewing history cleared",
+    "empty": {
+      "title": "Nothing viewed yet",
+      "text": "Open a listing from the catalog and it will appear here."
+    }
+  },
+  "profile": {
+    "title": "My profile",
+    "subtitle": "Your name, phone and photo are visible to sellers and the administrator.",
+    "phone": "Phone",
+    "save": "Save changes",
+    "saved": "Profile saved",
+    "avatar": {
+      "upload": "Upload photo",
+      "remove": "Remove photo",
+      "hint": "JPG, PNG or WebP. Resized to 512 px."
+    },
+    "errors": {
+      "type": "Upload a JPG, PNG or WebP image",
+      "size": "The photo must be under {{mb}} MB",
+      "save": "Couldn't save your profile. Please try again."
+    }
+  },
+  "listing": {
+    "status": {
+      "pending": "In review",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "hidden": "Hidden"
+    }
+  },
+  "seller": {
+    "latest": "Latest listings",
+    "listSubtitle": "After every change a listing goes back to the administrator for review.",
+    "filterLabel": "Listing status",
+    "emptyTab": "No listings here",
+    "updated": "Updated {{date}}",
+    "rejectionReason": "Reason for rejection",
+    "rejectionHint": "Fix the listing and save it to send it for review again.",
+    "pendingHint": "The listing appears in the catalog once the administrator approves it.",
+    "empty": {
+      "title": "No listings yet",
+      "text": "Add your first listing. It appears in the catalog once the administrator approves it."
+    },
+    "actions": {
+      "edit": "Edit",
+      "hide": "Hide",
+      "show": "Show",
+      "view": "View on site",
+      "delete": "Delete"
+    },
+    "toast": {
+      "hidden": "Listing hidden from the catalog",
+      "shown": "Listing is visible again",
+      "deleted": "Listing and its photos deleted",
+      "error": "Couldn't complete the action. Please try again."
+    },
+    "confirmDelete": {
+      "title": "Delete this listing?",
+      "text": "“{{title}}” and all its photos will be deleted for good. This cannot be undone."
+    }
+  },
+  "listingForm": {
+    "newTitle": "New listing",
+    "newSubtitle": "5 steps: basics, price and location, details, photos, review.",
+    "editEyebrow": "Editing",
+    "editTitle": "Edit listing",
+    "notFound": "Listing not found",
+    "backToList": "Back to my listings",
+    "stepOf": "Step {{n}} of {{total}}",
+    "back": "Back",
+    "next": "Next step",
+    "submit": "Submit for review",
+    "submitEdit": "Save and resubmit",
+    "uploading": "Uploading photos: {{done}} / {{total}}",
+    "yes": "Yes",
+    "no": "No",
+    "steps": {
+      "basic": "Basic info",
+      "location": "Price & location",
+      "details": "Details & amenities",
+      "photos": "Photos",
+      "review": "Review & submit"
+    },
+    "stepHints": {
+      "basic": "The title and description are the first things a buyer reads.",
+      "location": "Price in US dollars. No house number needed.",
+      "details": "Rooms, area, floor and condition are what the compare page uses.",
+      "photos": "The first photo is the cover. Drag or use the buttons to reorder.",
+      "review": "Check everything and send it to the administrator."
+    },
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "listing": "Listing type",
+      "type": "Property type",
+      "price": "Price (USD)",
+      "priceRent": "Monthly rent (USD)",
+      "city": "City",
+      "district": "District",
+      "address": "Street / landmark",
+      "bedrooms": "Rooms",
+      "area": "Area",
+      "areaM2": "Area (m²)",
+      "floor": "Floor",
+      "totalFloors": "Floors in building",
+      "condition": "Condition",
+      "amenities": "Amenities",
+      "tour": "3D virtual tour available"
+    },
+    "placeholders": {
+      "title": "E.g. Bright 3-room apartment in Yunusabad",
+      "description": "Describe the home, the yard, the neighbourhood, transport and documents.",
+      "address": "E.g. Amir Temur street, next to the metro"
+    },
+    "errors": {
+      "titleShort": "Title must be at least 10 characters",
+      "titleLong": "Title must be at most 200 characters",
+      "descriptionLong": "Description must be at most 5000 characters",
+      "positive": "Enter a positive number",
+      "tooBig": "Value is too large",
+      "tooLong": "Text is too long",
+      "rooms": "Enter a whole number from 0 to 50",
+      "floors": "Enter a valid floor",
+      "floorAbove": "Floor cannot be above the number of floors",
+      "photosMin": "Add at least one photo",
+      "photosMax": "At most 10 photos",
+      "photosBusy": "Photos are still being compressed, wait a moment"
+    },
+    "photos": {
+      "drop": "Drop photos here",
+      "hint": "Up to {{max}} photos. Each is compressed in your browser (WebP, up to 1920 px).",
+      "choose": "Choose files",
+      "count": "{{count}} / {{max}} photos",
+      "reorderHint": "Drag to reorder. The first photo is the cover.",
+      "compressing": "Compressing…",
+      "cover": "Cover",
+      "makeCover": "Make cover",
+      "alt": "Photo {{n}}",
+      "remove": "Remove photo {{n}}",
+      "left": "Move photo {{n}} left",
+      "right": "Move photo {{n}} right",
+      "removed": "Photo removed",
+      "coverSet": "Cover photo set",
+      "limit": "You can add up to {{max}} photos",
+      "badFile": "Only image files up to {{mb}} MB are accepted",
+      "compressError": "Couldn't process “{{name}}”"
+    },
+    "review": {
+      "edit": "Change",
+      "moderation": "Once sent, the listing is “In review” and appears in the catalog after approval.",
+      "reapproval": "Note: this listing is live. After saving it goes back to review and stays hidden until approved."
+    },
+    "toast": {
+      "fix": "Please check the fields",
+      "submitted": "Sent to the administrator for review",
+      "error": "Couldn't save the listing. Try again — uploaded photos are kept.",
+      "saved": "Changes saved"
     }
   }
 }

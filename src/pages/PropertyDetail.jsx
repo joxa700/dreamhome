@@ -22,6 +22,9 @@ import {
 } from '../components/ui/Icons';
 import { fetchProperty, fetchSeller, fetchSimilar } from '../lib/properties';
 import { formatArea, formatDate, formatPrice, placeLabel } from '../utils/format';
+import { useFavorites } from '../context/FavoritesContext';
+import { useCompare } from '../hooks/useCompare';
+import { pushRecent } from '../lib/localList';
 
 function DetailSkeleton() {
   return (
@@ -54,6 +57,8 @@ export default function PropertyDetail() {
   const { id } = useParams();
   const { t, i18n } = useTranslation();
   const toast = useToast();
+  const favorites = useFavorites();
+  const compare = useCompare();
 
   const [property, setProperty] = useState(undefined); // undefined = loading, null = not found
   const [seller, setSeller] = useState(null);
@@ -72,6 +77,7 @@ export default function PropertyDetail() {
         if (!alive) return;
         setProperty(p);
         if (!p) return;
+        pushRecent(p);
         fetchSeller(p.seller_id)
           .then((s) => alive && setSeller(s))
           .catch(() => {});
@@ -110,6 +116,8 @@ export default function PropertyDetail() {
 
   const p = property;
   const soon = () => toast.show(t('common.comingSoonToast'));
+  const liked = favorites.isFavorite(p.id);
+  const compared = compare.has(p.id);
   const price = formatPrice(p.price, p.listing_type, t);
   const floorValue =
     p.floor != null && p.total_floors != null
@@ -137,13 +145,23 @@ export default function PropertyDetail() {
         {t('detail.actions.contact')}
       </button>
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={soon} className="btn btn-outline px-3">
-          <HeartIcon className="h-4 w-4" />
-          {t('detail.actions.favorite')}
+        <button
+          type="button"
+          onClick={() => favorites.toggle(p.id)}
+          aria-pressed={liked}
+          className={`btn px-3 ${liked ? 'border-[#b4483c] bg-[#fbf1ef] text-[#8f3a30]' : 'btn-outline'}`}
+        >
+          <HeartIcon className={`h-4 w-4 ${liked ? 'fill-current' : ''}`} />
+          {liked ? t('detail.actions.favorited') : t('detail.actions.favorite')}
         </button>
-        <button type="button" onClick={soon} className="btn btn-outline px-3">
+        <button
+          type="button"
+          onClick={() => compare.toggle(p)}
+          aria-pressed={compared}
+          className={`btn px-3 ${compared ? 'btn-primary' : 'btn-outline'}`}
+        >
           <CompareIcon className="h-4 w-4" />
-          {t('detail.actions.compare')}
+          {compared ? t('detail.actions.compared') : t('detail.actions.compare')}
         </button>
       </div>
       {p.has_3d_tour && (

@@ -6,7 +6,8 @@ import { useAuth, roleHome } from '../../context/AuthContext';
 import Logo from './Logo';
 import LanguageSwitcher from './LanguageSwitcher';
 import UserMenu, { Avatar } from './UserMenu';
-import { CloseIcon, MenuIcon, PlusIcon } from '../ui/Icons';
+import { CloseIcon, CompareIcon, MenuIcon, PlusIcon } from '../ui/Icons';
+import { compareList } from '../../lib/localList';
 import { EASE_LUX } from '../Page';
 
 export const NAV_LINKS = [
@@ -27,6 +28,10 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isSeller = profile?.role === 'seller';
+  const compareCount = compareList.use().length;
+  // Come back here after logging in (but never "back" to an auth page).
+  const onAuthPage = ['/login', '/register', '/forgot-password'].includes(location.pathname);
+  const loginState = onAuthPage ? location.state : { from: location.pathname + location.search };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -85,6 +90,19 @@ export default function Navbar() {
         {/* Desktop actions */}
         <div className="hidden items-center gap-3 lg:flex">
           <LanguageSwitcher />
+          <Link
+            to="/compare"
+            aria-label={t('compare.navLabel', { count: compareCount })}
+            title={t('compare.title')}
+            className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-beige hover:text-ink"
+          >
+            <CompareIcon className="h-[1.15rem] w-[1.15rem]" />
+            {compareCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 flex h-[1.1rem] min-w-[1.1rem] items-center justify-center rounded-full bg-gold px-1 text-[0.65rem] font-medium text-white">
+                {compareCount}
+              </span>
+            )}
+          </Link>
           {isSeller && (
             <Link to={ADD_PROPERTY_PATH} className="btn btn-gold px-5 py-2.5">
               <PlusIcon className="h-4 w-4" />
@@ -95,7 +113,7 @@ export default function Navbar() {
             <UserMenu />
           ) : (
             <>
-              <Link to="/login" className="btn btn-ghost px-5 py-2.5">
+              <Link to="/login" state={loginState} className="btn btn-ghost px-5 py-2.5">
                 {t('nav.login')}
               </Link>
               <Link to="/register" className="btn btn-primary px-5 py-2.5">
@@ -165,6 +183,25 @@ export default function Navbar() {
                     </NavLink>
                   </motion.li>
                 ))}
+                <motion.li
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.28, duration: 0.4, ease: EASE_LUX }}
+                >
+                  <NavLink
+                    to="/compare"
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 py-3 font-serif text-3xl transition-colors ${
+                        isActive ? 'text-ink' : 'text-ink-soft hover:text-ink'
+                      }`
+                    }
+                  >
+                    {t('compare.title')}
+                    {compareCount > 0 && (
+                      <span className="rounded-full bg-gold px-2.5 py-0.5 font-sans text-sm text-white">{compareCount}</span>
+                    )}
+                  </NavLink>
+                </motion.li>
                 {session && (
                   <motion.li
                     initial={{ opacity: 0, x: -16 }}
@@ -198,7 +235,7 @@ export default function Navbar() {
                   </button>
                 ) : (
                   <div className="grid grid-cols-2 gap-3">
-                    <Link to="/login" className="btn btn-outline">
+                    <Link to="/login" state={loginState} className="btn btn-outline">
                       {t('nav.login')}
                     </Link>
                     <Link to="/register" className="btn btn-primary">

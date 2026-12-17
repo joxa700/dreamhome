@@ -27,7 +27,8 @@ export function ToastProvider({ children }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-5 z-[120] flex flex-col items-center gap-2 px-4"
+        style={{ bottom: 'calc(1.25rem + var(--dh-bottom-bar, 0px))' }}
+        className="pointer-events-none fixed inset-x-0 z-[120] flex flex-col items-center gap-2 px-4 transition-[bottom] duration-300"
       >
         <AnimatePresence>
           {toasts.map((t) => (

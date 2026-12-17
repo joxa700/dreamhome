@@ -1,4 +1,5 @@
-import { Route, Routes } from 'react-router-dom';
+import { lazy } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout';
 import DashboardLayout from './layouts/DashboardLayout';
 import ProtectedRoute, { GuestRoute } from './components/ProtectedRoute';
@@ -6,20 +7,32 @@ import ProtectedRoute, { GuestRoute } from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Properties from './pages/Properties';
 import PropertyDetail from './pages/PropertyDetail';
+import Compare from './pages/Compare';
 import PlaceholderPage from './pages/PlaceholderPage';
 import NotFound from './pages/NotFound';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
-import { DashboardOverview, DashboardSection } from './pages/dashboard/DashboardPages';
-import AdminUsers from './pages/dashboard/admin/AdminUsers';
+// Dashboards load on demand: charts and image compression stay out of the public bundle.
+const named = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })));
+const DashboardSection = named(() => import('./pages/dashboard/DashboardPages'), 'DashboardSection');
+const ProfilePage = lazy(() => import('./pages/dashboard/ProfilePage'));
+const BuyerOverview = named(() => import('./pages/dashboard/buyer/BuyerPages'), 'BuyerOverview');
+const BuyerFavorites = named(() => import('./pages/dashboard/buyer/BuyerPages'), 'BuyerFavorites');
+const BuyerRecent = named(() => import('./pages/dashboard/buyer/BuyerPages'), 'BuyerRecent');
+const SellerOverview = named(() => import('./pages/dashboard/seller/SellerPages'), 'SellerOverview');
+const SellerProperties = named(() => import('./pages/dashboard/seller/SellerPages'), 'SellerProperties');
+const PropertyForm = lazy(() => import('./pages/dashboard/seller/PropertyForm'));
+const AdminOverview = lazy(() => import('./pages/dashboard/admin/AdminOverview'));
+const AdminProperties = lazy(() => import('./pages/dashboard/admin/AdminProperties'));
+const AdminUsers = lazy(() => import('./pages/dashboard/admin/AdminUsers'));
 
 /**
- * Builds /<role>, /<role>/<section> routes for a dashboard.
- * Each section: [path, i18nKey, element?] — without an element it is a placeholder.
+ * Builds /<role> routes for a dashboard.
+ * Each section: [path, element] — or [path, i18nKey] for a "coming soon" placeholder.
  */
-function dashboardRoutes(role, sections) {
+function dashboardRoutes(role, overview, sections) {
   return (
     <Route
       path={role}
@@ -29,9 +42,13 @@ function dashboardRoutes(role, sections) {
         </ProtectedRoute>
       }
     >
-      <Route index element={<DashboardOverview role={role} />} />
-      {sections.map(([path, section, element]) => (
-        <Route key={path} path={path} element={element ?? <DashboardSection role={role} section={section} />} />
+      <Route index element={overview} />
+      {sections.map(([path, element]) => (
+        <Route
+          key={path}
+          path={path}
+          element={typeof element === 'string' ? <DashboardSection role={role} section={element} /> : element}
+        />
       ))}
     </Route>
   );
@@ -45,6 +62,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="properties" element={<Properties />} />
         <Route path="properties/:id" element={<PropertyDetail />} />
+        <Route path="compare" element={<Compare />} />
         <Route path="about" element={<PlaceholderPage page="about" />} />
         <Route path="contact" element={<PlaceholderPage page="contact" />} />
 
@@ -57,22 +75,26 @@ export default function App() {
         <Route path="reset-password" element={<ResetPassword />} />
 
         {/* Dashboards (role-protected) */}
-        {dashboardRoutes('buyer', [
-          ['favorites', 'favorites'],
-          ['inquiries', 'inquiries'],
-          ['settings', 'settings'],
+        {dashboardRoutes('buyer', <BuyerOverview />, [
+          ['favorites', <BuyerFavorites />],
+          ['recent', <BuyerRecent />],
+          ['profile', <ProfilePage role="buyer" />],
+          ['settings', <Navigate to="/buyer/profile" replace />],
         ])}
-        {dashboardRoutes('seller', [
-          ['properties', 'listings'],
-          ['properties/new', 'add'],
+        {dashboardRoutes('seller', <SellerOverview />, [
+          ['properties', <SellerProperties />],
+          ['properties/new', <PropertyForm key="new" />],
+          ['properties/:id/edit', <PropertyForm key="edit" />],
           ['leads', 'leads'],
-          ['settings', 'settings'],
+          ['profile', <ProfilePage role="seller" />],
+          ['settings', <Navigate to="/seller/profile" replace />],
         ])}
-        {dashboardRoutes('admin', [
-          ['moderation', 'moderation'],
-          ['properties', 'properties'],
-          ['users', 'users', <AdminUsers />],
+        {dashboardRoutes('admin', <AdminOverview />, [
+          ['properties', <AdminProperties />],
+          ['moderation', <Navigate to="/admin/properties?tab=pending" replace />],
+          ['users', <AdminUsers />],
           ['leads', 'leads'],
+          ['profile', <ProfilePage role="admin" />],
         ])}
 
         <Route path="*" element={<NotFound />} />

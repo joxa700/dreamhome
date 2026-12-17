@@ -62,7 +62,7 @@ export default function Login() {
       footer={
         <>
           {t('auth.login.noAccount')}{' '}
-          <Link to="/register" className="font-medium text-ink underline-offset-4 hover:underline">
+          <Link to="/register" state={location.state} className="font-medium text-ink underline-offset-4 hover:underline">
             {t('auth.login.registerLink')}
           </Link>
         </>

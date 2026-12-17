@@ -105,6 +105,10 @@
   .btn:not(:disabled):hover {
     transform: translateY(-1px);
   }
+  .btn:not(:disabled):active {
+    transform: translateY(0) scale(0.98);
+    transition-duration: 0.1s;
+  }
 
   .btn-primary {
     background-color: var(--color-ink);
@@ -174,6 +178,28 @@
   }
   .input-lux[aria-invalid="true"]:focus {
     box-shadow: 0 0 0 4px rgb(180 72 60 / 0.12);
+  }
+
+  .btn-danger {
+    background-color: #a2473c;
+    color: #fff;
+  }
+  .btn-danger:not(:disabled):hover {
+    background-color: #8a3a30;
+    box-shadow: 0 10px 30px -12px rgb(162 71 60 / 0.55);
+  }
+
+  /* Lifts 2px on hover — for linked cards and stat tiles. */
+  .card-hover {
+    transition:
+      transform 0.4s var(--ease-lux),
+      box-shadow 0.4s var(--ease-lux),
+      border-color 0.4s var(--ease-lux);
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 24px 50px -30px rgb(31 31 31 / 0.3);
+    border-color: var(--color-beige-dark);
   }
 
   .link-underline {

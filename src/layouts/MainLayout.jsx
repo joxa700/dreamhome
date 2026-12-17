@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
+import CompareBar from '../components/property/CompareBar';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -20,6 +21,7 @@ export default function MainLayout() {
         <Outlet />
       </main>
       <Footer />
+      <CompareBar />
     </div>
   );
 }

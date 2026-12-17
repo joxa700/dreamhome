@@ -35,7 +35,8 @@
     "comingSoonToast": "Bu funksiya tez orada ishga tushadi ✨",
     "imageUnavailable": "Rasm mavjud emas",
     "listings_one": "{{count}} ta e'lon",
-    "listings_other": "{{count}} ta e'lon"
+    "listings_other": "{{count}} ta e'lon",
+    "cancel": "Bekor qilish"
   },
   "footer": {
     "tagline": "Nafis uy-joylar uchun premium bozor. Sotib oling, soting yoki ijaraga oling — ishonch bilan.",
@@ -198,29 +199,31 @@
   "dashboard": {
     "panel": "Boshqaruv paneli",
     "welcome": "Xush kelibsiz, {{name}}",
-    "statsNote": "Statistika keyingi bosqichda ulanadi.",
     "buyer": {
-      "subtitle": "Saqlangan uylar va so'rovlaringiz shu yerda.",
+      "subtitle": "Saralangan, taqqoslanayotgan va yaqinda ko'rilgan uylaringiz.",
       "nav": {
         "overview": "Umumiy ko'rinish",
         "favorites": "Saralanganlar",
-        "inquiries": "So'rovlarim",
-        "settings": "Sozlamalar"
+        "recent": "Yaqinda ko'rilganlar",
+        "compare": "Taqqoslash",
+        "profile": "Mening profilim"
       },
       "stats": {
         "favorites": "Saralangan uylar",
-        "inquiries": "Yuborilgan so'rovlar",
-        "viewed": "Ko'rilgan e'lonlar"
-      }
+        "viewed": "Yaqinda ko'rilgan",
+        "compared": "Taqqoslashda"
+      },
+      "latestFavorites": "So'nggi saralanganlar"
     },
     "seller": {
-      "subtitle": "E'lonlaringiz va mijozlar so'rovlarini boshqaring.",
+      "subtitle": "E'lonlaringiz holatini kuzating va yangilarini qo'shing.",
       "nav": {
         "overview": "Umumiy ko'rinish",
         "listings": "Mening e'lonlarim",
         "add": "Yangi e'lon",
         "leads": "Mijoz so'rovlari",
-        "settings": "Sozlamalar"
+        "settings": "Sozlamalar",
+        "profile": "Mening profilim"
       },
       "stats": {
         "active": "Faol e'lonlar",
@@ -233,16 +236,19 @@
       "nav": {
         "overview": "Umumiy ko'rinish",
         "moderation": "Moderatsiya",
-        "properties": "Barcha e'lonlar",
+        "properties": "E'lonlar",
         "users": "Foydalanuvchilar",
-        "leads": "So'rovlar"
+        "leads": "So'rovlar",
+        "profile": "Mening profilim"
       },
       "stats": {
         "pending": "Moderatsiya kutmoqda",
         "users": "Foydalanuvchilar",
         "leads": "So'rovlar"
       }
-    }
+    },
+    "loadError": "Ma'lumotlarni yuklab bo'lmadi.",
+    "pendingBadge": "Tekshiruv kutayotgan e'lonlar: {{count}}"
   },
   "admin": {
     "users": {
@@ -324,6 +330,70 @@
         "cannotSelf": "Bu amalni o'z hisobingizga qo'llay olmaysiz.",
         "functionUnavailable": "\"create-staff\" funksiyasiga ulanib bo'lmadi. U Supabase'ga deploy qilinganini tekshiring.",
         "generic": "Nimadir xato ketdi. Qayta urinib ko'ring."
+      }
+    },
+    "overview": {
+      "stats": {
+        "users": "Foydalanuvchilar",
+        "properties": "Jami e'lonlar",
+        "pending": "Tekshiruv kutmoqda",
+        "active": "Faol e'lonlar"
+      },
+      "byCity": "Shaharlar bo'yicha e'lonlar",
+      "byType": "Turlar bo'yicha e'lonlar",
+      "totalShort": "jami",
+      "showTable": "Jadval ko'rinishida",
+      "noData": "Hozircha e'lonlar yo'q — grafiklar birinchi e'londan so'ng paydo bo'ladi.",
+      "review": "Tekshirish ({{count}})"
+    },
+    "properties": {
+      "title": "E'lonlar",
+      "subtitle": "Yangi va tahrirlangan e'lonlarni tekshiring, tasdiqlang yoki rad eting.",
+      "search": "Sarlavha, shahar yoki sotuvchi bo'yicha",
+      "emptySearch": "Qidiruv bo'yicha hech narsa topilmadi",
+      "created": "Yaratilgan",
+      "updated": "Yangilangan",
+      "openPublic": "Saytda ochish",
+      "tabs": {
+        "pending": "Tekshiruvda",
+        "approved": "Tasdiqlangan",
+        "rejected": "Rad etilgan",
+        "all": "Hammasi"
+      },
+      "empty": {
+        "pending": "Tekshiruv kutayotgan e'lon yo'q",
+        "approved": "Tasdiqlangan e'lon yo'q",
+        "rejected": "Rad etilgan e'lon yo'q",
+        "all": "Hali e'lon yo'q"
+      },
+      "actions": {
+        "preview": "Ko'rish",
+        "approve": "Tasdiqlash",
+        "reject": "Rad etish",
+        "delete": "O'chirish"
+      },
+      "reject": {
+        "title": "E'lonni rad etish",
+        "text": "«{{title}}» sotuvchiga sabab bilan qaytariladi.",
+        "label": "Sabab (sotuvchiga ko'rinadi)",
+        "placeholder": "Nimani tuzatish kerakligini aniq yozing",
+        "tooShort": "Sabab kamida {{count}} ta belgidan iborat bo'lsin",
+        "presets": {
+          "photos": "Rasmlar sifatsiz yoki uyga tegishli emas",
+          "price": "Narx noto'g'ri ko'rsatilgan",
+          "info": "Ma'lumotlar to'liq emas",
+          "duplicate": "Bu e'lon takrorlangan"
+        }
+      },
+      "toast": {
+        "approved": "E'lon tasdiqlandi va katalogda chiqdi",
+        "rejected": "E'lon rad etildi, sabab sotuvchiga ko'rsatiladi",
+        "deleted": "E'lon va rasmlari o'chirildi",
+        "error": "Amalni bajarib bo'lmadi. Qayta urinib ko'ring."
+      },
+      "confirmDelete": {
+        "title": "E'lonni o'chirasizmi?",
+        "text": "«{{title}}», uning rasmlari va saralanganlardagi yozuvlar butunlay o'chiriladi."
       }
     }
   },
@@ -462,7 +532,9 @@
       "contact": "Sotuvchi bilan bog'lanish",
       "favorite": "Saralash",
       "compare": "Taqqoslash",
-      "tour": "3D virtual tur"
+      "tour": "3D virtual tur",
+      "favorited": "Saralangan",
+      "compared": "Taqqoslashda"
     },
     "gallery": {
       "open": "Galereyani ochish",
@@ -471,6 +543,229 @@
       "next": "Keyingi rasm",
       "photos_one": "{{count}} ta rasm",
       "photos_other": "{{count}} ta rasm"
+    }
+  },
+  "favorites": {
+    "remove": "Saralanganlardan olib tashlash",
+    "subtitle": "Yurakcha bosilgan uylar shu yerda saqlanadi.",
+    "toast": {
+      "added": "Saralanganlarga qo'shildi",
+      "removed": "Saralanganlardan olib tashlandi",
+      "error": "Saqlab bo'lmadi. Qayta urinib ko'ring.",
+      "login": "Saralash uchun tizimga kiring"
+    },
+    "empty": {
+      "title": "Hozircha saralangan uy yo'q",
+      "text": "Katalogda yoqqan uyning yurakchasini bosing — u shu yerda paydo bo'ladi.",
+      "cta": "Katalogni ochish"
+    }
+  },
+  "compare": {
+    "eyebrow": "Taqqoslash",
+    "title": "Taqqoslash",
+    "subtitle": "{{max}} tagacha uyni yonma-yon qo'yib, narx, maydon va qulayliklarni solishtiring.",
+    "navLabel": "Taqqoslash: {{count}}",
+    "add": "Taqqoslashga qo'shish",
+    "remove": "Taqqoslashdan olib tashlash",
+    "removeNamed": "{{title}} — taqqoslashdan olib tashlash",
+    "clear": "Hammasini tozalash",
+    "addMore": "Yana uy qo'shish",
+    "best": "Eng yaxshi",
+    "columnLabel": "Ko'rsatkich",
+    "perM2Value": "{{price}} / m²",
+    "loadError": "Taqqoslash ro'yxatini yuklab bo'lmadi. Sahifani yangilang.",
+    "mixedListing": "Ro'yxatda ham sotuv, ham ijara e'lonlari bor — narxlar solishtirilmaydi va belgilanmaydi.",
+    "legend": "Har bir qatorda eng yaxshi qiymat belgilangan: eng past narx va 1 m² narxi, eng katta maydon, eng ko'p xona va qulaylik, eng yaxshi holat, birinchi ham, oxirgi ham bo'lmagan qavat. Mulk turi baholanmaydi.",
+    "rows": {
+      "price": "Narx",
+      "pricePerM2": "1 m² narxi",
+      "area": "Maydon",
+      "rooms": "Xonalar",
+      "floor": "Qavat",
+      "condition": "Holati",
+      "type": "Turi",
+      "amenities": "Qulayliklar"
+    },
+    "bar": {
+      "label": "Taqqoslash ro'yxati",
+      "hint": "{{count}} / {{max}} ta uy tanlandi",
+      "short": "{{count}} / {{max}}",
+      "open": "Taqqoslash ({{count}})"
+    },
+    "empty": {
+      "title": "Taqqoslash ro'yxati bo'sh",
+      "text": "Uy kartochkasidagi yoki e'lon sahifasidagi taqqoslash tugmasini bosing. {{max}} tagacha uy qo'shish mumkin.",
+      "cta": "Katalogni ochish"
+    },
+    "toast": {
+      "added": "Taqqoslashga qo'shildi",
+      "removed": "Taqqoslashdan olib tashlandi",
+      "full": "Ko'pi bilan {{max}} ta uyni taqqoslash mumkin",
+      "cleared": "Taqqoslash ro'yxati tozalandi",
+      "gone": "Endi mavjud bo'lmagan e'lonlar olib tashlandi: {{count}}"
+    }
+  },
+  "recent": {
+    "subtitle": "Oxirgi ochilgan {{max}} ta e'lon shu qurilmada saqlanadi.",
+    "clear": "Tarixni tozalash",
+    "cleared": "Ko'rilganlar tarixi tozalandi",
+    "empty": {
+      "title": "Hali hech narsa ko'rilmagan",
+      "text": "Katalogdan e'lonni oching — u shu yerda paydo bo'ladi."
+    }
+  },
+  "profile": {
+    "title": "Mening profilim",
+    "subtitle": "Ism, telefon va rasmingiz sotuvchilar va administratorga ko'rinadi.",
+    "phone": "Telefon",
+    "save": "O'zgarishlarni saqlash",
+    "saved": "Profil saqlandi",
+    "avatar": {
+      "upload": "Rasm yuklash",
+      "remove": "Rasmni o'chirish",
+      "hint": "JPG, PNG yoki WebP. Rasm 512 px gacha kichraytiriladi."
+    },
+    "errors": {
+      "type": "Faqat JPG, PNG yoki WebP rasm yuklang",
+      "size": "Rasm {{mb}} MB dan katta bo'lmasin",
+      "save": "Profilni saqlab bo'lmadi. Qayta urinib ko'ring."
+    }
+  },
+  "listing": {
+    "status": {
+      "pending": "Tekshiruvda",
+      "approved": "Tasdiqlangan",
+      "rejected": "Rad etilgan",
+      "hidden": "Yashirilgan"
+    }
+  },
+  "seller": {
+    "latest": "So'nggi e'lonlar",
+    "listSubtitle": "Har bir o'zgarishdan so'ng e'lon administrator tekshiruviga qaytadi.",
+    "filterLabel": "E'lonlar holati",
+    "emptyTab": "Bu bo'limda e'lon yo'q",
+    "updated": "Yangilangan: {{date}}",
+    "rejectionReason": "Rad etish sababi",
+    "rejectionHint": "E'lonni tuzating va saqlang — u qayta tekshiruvga yuboriladi.",
+    "pendingHint": "Administrator tekshirgach, e'lon katalogda ko'rinadi.",
+    "empty": {
+      "title": "Hali e'lon yo'q",
+      "text": "Birinchi e'loningizni qo'shing — administrator tasdiqlagach u katalogda chiqadi."
+    },
+    "actions": {
+      "edit": "Tahrirlash",
+      "hide": "Yashirish",
+      "show": "Ko'rsatish",
+      "view": "Saytda ko'rish",
+      "delete": "O'chirish"
+    },
+    "toast": {
+      "hidden": "E'lon katalogdan yashirildi",
+      "shown": "E'lon yana ko'rinadi",
+      "deleted": "E'lon va uning rasmlari o'chirildi",
+      "error": "Amalni bajarib bo'lmadi. Qayta urinib ko'ring."
+    },
+    "confirmDelete": {
+      "title": "E'lonni o'chirasizmi?",
+      "text": "«{{title}}» va uning barcha rasmlari butunlay o'chiriladi. Bu amalni ortga qaytarib bo'lmaydi."
+    }
+  },
+  "listingForm": {
+    "newTitle": "Yangi e'lon",
+    "newSubtitle": "5 qadam: ma'lumot, narx va manzil, tafsilotlar, rasmlar, tekshirish.",
+    "editEyebrow": "Tahrirlash",
+    "editTitle": "E'lonni tahrirlash",
+    "notFound": "E'lon topilmadi",
+    "backToList": "E'lonlarimga qaytish",
+    "stepOf": "{{n}}-qadam / {{total}}",
+    "back": "Orqaga",
+    "next": "Keyingi qadam",
+    "submit": "Tekshiruvga yuborish",
+    "submitEdit": "Saqlash va qayta yuborish",
+    "uploading": "Rasmlar yuklanmoqda: {{done}} / {{total}}",
+    "yes": "Ha",
+    "no": "Yo'q",
+    "steps": {
+      "basic": "Asosiy ma'lumot",
+      "location": "Narx va manzil",
+      "details": "Tafsilotlar",
+      "photos": "Rasmlar",
+      "review": "Tekshirish"
+    },
+    "stepHints": {
+      "basic": "Sarlavha va tavsif xaridor birinchi ko'radigan narsa.",
+      "location": "Narx AQSh dollarida. Uy raqamini yozish shart emas.",
+      "details": "Xonalar, maydon, qavat va holat — taqqoslashda shu ma'lumotlar ishlatiladi.",
+      "photos": "Birinchi rasm muqova bo'ladi. Tartibni sudrab yoki tugmalar bilan o'zgartiring.",
+      "review": "Hammasini tekshiring va administratorga yuboring."
+    },
+    "fields": {
+      "title": "Sarlavha",
+      "description": "Tavsif",
+      "listing": "E'lon turi",
+      "type": "Mulk turi",
+      "price": "Narx (USD)",
+      "priceRent": "Oylik ijara (USD)",
+      "city": "Shahar",
+      "district": "Tuman",
+      "address": "Ko'cha / mo'ljal",
+      "bedrooms": "Xonalar soni",
+      "area": "Maydon",
+      "areaM2": "Maydon (m²)",
+      "floor": "Qavat",
+      "totalFloors": "Binoning qavatlari",
+      "condition": "Holati",
+      "amenities": "Qulayliklar",
+      "tour": "3D virtual tur mavjud"
+    },
+    "placeholders": {
+      "title": "Masalan: Yunusoboddagi 3 xonali yorug' kvartira",
+      "description": "Uy, hovli, atrof-muhit, transport va hujjatlar haqida yozing.",
+      "address": "Masalan: Amir Temur ko'chasi, metro yonida"
+    },
+    "errors": {
+      "titleShort": "Sarlavha kamida 10 ta belgidan iborat bo'lsin",
+      "titleLong": "Sarlavha 200 ta belgidan oshmasin",
+      "descriptionLong": "Tavsif 5000 ta belgidan oshmasin",
+      "positive": "Musbat son kiriting",
+      "tooBig": "Qiymat juda katta",
+      "tooLong": "Matn juda uzun",
+      "rooms": "0 dan 50 gacha butun son kiriting",
+      "floors": "To'g'ri qavat raqamini kiriting",
+      "floorAbove": "Qavat binoning qavatlar sonidan katta bo'lmasin",
+      "photosMin": "Kamida bitta rasm qo'shing",
+      "photosMax": "Ko'pi bilan 10 ta rasm",
+      "photosBusy": "Rasmlar hali siqilmoqda, biroz kuting"
+    },
+    "photos": {
+      "drop": "Rasmlarni shu yerga tashlang",
+      "hint": "{{max}} tagacha rasm. Har biri brauzerda siqiladi (WebP, 1920 px gacha).",
+      "choose": "Fayl tanlash",
+      "count": "{{count}} / {{max}} ta rasm",
+      "reorderHint": "Tartibni sudrab o'zgartiring. Birinchi rasm — muqova.",
+      "compressing": "Siqilmoqda…",
+      "cover": "Muqova",
+      "makeCover": "Muqova qilish",
+      "alt": "{{n}}-rasm",
+      "remove": "{{n}}-rasmni o'chirish",
+      "left": "{{n}}-rasmni chapga surish",
+      "right": "{{n}}-rasmni o'ngga surish",
+      "removed": "Rasm olib tashlandi",
+      "coverSet": "Muqova rasmi tanlandi",
+      "limit": "Ko'pi bilan {{max}} ta rasm qo'shish mumkin",
+      "badFile": "Faqat {{mb}} MB gacha bo'lgan rasm fayllari qabul qilinadi",
+      "compressError": "«{{name}}» rasmini qayta ishlab bo'lmadi"
+    },
+    "review": {
+      "edit": "O'zgartirish",
+      "moderation": "Yuborilgach e'lon «Tekshiruvda» holatiga o'tadi va administrator tasdiqlagach katalogda chiqadi.",
+      "reapproval": "Diqqat: bu e'lon hozir katalogda. Saqlangandan so'ng u qayta tekshiruvga yuboriladi va tasdiqlanguncha yashiriladi."
+    },
+    "toast": {
+      "fix": "Maydonlarni tekshiring",
+      "submitted": "Admin tekshiruviga yuborildi",
+      "error": "E'lonni saqlab bo'lmadi. Qayta urinib ko'ring — yuklangan rasmlar saqlanib qoladi.",
+      "saved": "O'zgarishlar saqlandi"
     }
   }
 }

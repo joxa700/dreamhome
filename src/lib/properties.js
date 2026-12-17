@@ -153,3 +153,39 @@ export async function fetchSimilar(property, limit = 3) {
     .sort((a, b) => score(b) - score(a))
     .slice(0, limit);
 }
+
+/* ---------------------------------------------------------------------
+ * Day 3: compare, recently viewed, favorites
+ * ------------------------------------------------------------------- */
+
+const COMPARE_COLUMNS =
+  'id, title, price, listing_type, property_type, city, district, address, bedrooms, area_m2, floor, total_floors, condition, amenities, has_3d_tour, created_at, property_images(url, sort_order)';
+
+/** Public listings by id, returned in the order of `ids`. Missing / hidden ones are left out. */
+export async function fetchPropertiesByIds(ids, { full = false } = {}) {
+  const list = ids.filter((id) => UUID_RE.test(String(id)));
+  if (!list.length) return [];
+  const q = withCoverImage(publicProperties(full ? COMPARE_COLUMNS : CARD_COLUMNS).in('id', list));
+  const { data, error } = await q;
+  if (error) throw error;
+  const byId = new Map((data ?? []).map((row) => [row.id, normalize(row)]));
+  return list.map((id) => byId.get(id)).filter(Boolean);
+}
+
+/** The current user's favorite listings (newest first), only those still public. */
+export async function fetchFavoriteProperties(userId, { limit } = {}) {
+  let q = supabase
+    .from('favorites')
+    .select(`created_at, property:properties(${CARD_COLUMNS}, status, is_hidden)`)
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .order('sort_order', { referencedTable: 'properties.property_images', ascending: true })
+    .limit(1, { referencedTable: 'properties.property_images' });
+  if (limit) q = q.limit(limit);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data ?? [])
+    .map((row) => row.property)
+    .filter((p) => p && p.status === 'approved' && !p.is_hidden)
+    .map(normalize);
+}

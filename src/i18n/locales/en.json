@@ -918,6 +918,11 @@
       "day": "Day",
       "night": "Night"
     },
+    "quality": {
+      "label": "Quality",
+      "high": "High",
+      "medium": "Medium"
+    },
     "rooms": {
       "label": "Rooms",
       "living": "Living room",

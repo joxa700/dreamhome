@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TourLoader } from '../components/tour/TourLoader';
 import { ROOMS, TOTAL_AREA, roomArea } from '../components/tour/floorplan';
-import { ChevronLeftIcon, CubeIcon, EyeIcon, MoonIcon, PlanIcon, SunIcon } from '../components/ui/Icons';
+import { initialQuality, saveQuality, savedQuality } from '../components/tour/quality';
+import { BoltIcon, ChevronLeftIcon, CubeIcon, DiamondIcon, EyeIcon, MoonIcon, PlanIcon, SunIcon } from '../components/ui/Icons';
 import { fetchProperty } from '../lib/properties';
 import { formatArea } from '../utils/format';
 
@@ -82,6 +83,8 @@ export default function PropertyTour() {
   const [mode, setMode] = useState('plan');
   const [room, setRoom] = useState('living');
   const [night, setNight] = useState(false);
+  const [quality, setQuality] = useState(initialQuality);
+  const [manualQuality, setManualQuality] = useState(() => Boolean(savedQuality()));
   const [ready, setReady] = useState(false);
   const [hintFor, setHintFor] = useState(null); // which mode's hint is showing
   const [seenHints, setSeenHints] = useState(() => new Set());
@@ -130,6 +133,10 @@ export default function PropertyTour() {
   const roomLabel = useCallback((rid) => t(`tour.rooms.${rid}`), [t]);
   const goLabel = useCallback((rid) => t('tour.goTo', { room: t(`tour.rooms.${rid}`) }), [t]);
   const onReady = useCallback(() => setReady(true), []);
+  // Auto quality: a device that cannot hold ~26 fps on "high" steps down, unless the visitor chose.
+  const onSlow = useCallback(() => {
+    if (!manualQuality) setQuality((q) => (q === 'high' ? 'medium' : q));
+  }, [manualQuality]);
 
   const backToListing = (
     <Link to={`/properties/${id}`} className="btn btn-primary">
@@ -192,11 +199,13 @@ export default function PropertyTour() {
             mode={mode}
             room={room}
             night={night}
+            quality={quality}
             reducedMotion={reducedMotion}
             roomLabel={roomLabel}
             goLabel={goLabel}
             onEnterRoom={enterRoom}
             onReady={onReady}
+            onSlow={onSlow}
             title={p.title}
           />
         </Suspense>
@@ -217,17 +226,35 @@ export default function PropertyTour() {
             <p className="truncate text-[0.7rem] tracking-[0.06em] text-gold-dark">{subtitle}</p>
           </div>
         </div>
-        <div className="tour-panel pointer-events-auto rounded-full">
-          <Segmented
-            compact
-            label={t('tour.light.label')}
-            value={night ? 'night' : 'day'}
-            onChange={(k) => setNight(k === 'night')}
-            options={[
-              { key: 'day', text: t('tour.light.day'), icon: SunIcon },
-              { key: 'night', text: t('tour.light.night'), icon: MoonIcon },
-            ]}
-          />
+        <div className="pointer-events-auto flex shrink-0 flex-col items-end gap-2 sm:flex-row">
+          <div className="tour-panel rounded-full">
+            <Segmented
+              compact
+              label={t('tour.quality.label')}
+              value={quality}
+              onChange={(k) => {
+                setQuality(k);
+                setManualQuality(true);
+                saveQuality(k);
+              }}
+              options={[
+                { key: 'high', text: t('tour.quality.high'), icon: DiamondIcon },
+                { key: 'medium', text: t('tour.quality.medium'), icon: BoltIcon },
+              ]}
+            />
+          </div>
+          <div className="tour-panel rounded-full">
+            <Segmented
+              compact
+              label={t('tour.light.label')}
+              value={night ? 'night' : 'day'}
+              onChange={(k) => setNight(k === 'night')}
+              options={[
+                { key: 'day', text: t('tour.light.day'), icon: SunIcon },
+                { key: 'night', text: t('tour.light.night'), icon: MoonIcon },
+              ]}
+            />
+          </div>
         </div>
       </header>
 

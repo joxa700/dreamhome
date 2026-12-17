@@ -13,6 +13,7 @@ Foydalanuvchi bilan muloqot tili — o'zbekcha.
 - Supabase: Postgres + RLS, Auth (PKCE), Storage, Edge Function (`create-staff`, Deno)
 - recharts (admin grafiklari), browser-image-compression (rasmlarni brauzerda WebP ga siqish) — ikkalasi ham faqat kerak bo'lganda yuklanadi
 - three + @react-three/fiber + @react-three/drei — faqat 3D tur chunk'ida (`TourCanvas`), asosiy paketga tushmaydi
+- @react-three/postprocessing + postprocessing (N8AO, Bloom, ACES, Vignette, SMAA) — alohida `Effects` chunk'i, tur ekranga chiqqandan keyin yuklanadi
 - Edge Functions: `create-staff` (admin), `send-lead` (ommaviy, zayavka → Telegram)
 
 Buyruqlar: `npm run dev`, `npm run build`, `npm run preview`. Test va linter sozlanmagan — har o'zgarishdan keyin `npm run build` ishlatiladi.
@@ -41,14 +42,18 @@ src/
     layout/               Navbar, Footer, UserMenu (Avatar), LanguageSwitcher, Logo
     property/             PropertyCard (FavoriteButton), Gallery, FiltersPanel, CompareBar, amenities.js
     leads/                LeadForm (PhoneField, honeypot), ContactSellerModal
-    tour/                 floorplan.js (xonalar, devorlar, eshiklar, mebel — toza ma'lumot), Apartment, Furniture (Kenney GLB),
-                          materials.js (canvas teksturalar), TourCanvas (sahna, kamera, yorug'lik), TourLoader (three'siz)
+    tour/                 floorplan.js (xonalar, devorlar, hammom qoplamasi, mebel joylashuvi — toza ma'lumot),
+                          Apartment (qobiq, `shell.grow`), Furniture (Poly Haven GLB + Built), Built.js (o'zimiz modellagan
+                          mebel: yumaloq qirrali, material bo'yicha birlashtirilgan), materials.js (PBR to'plamlar, progressiv
+                          yuklash, world-UV, canvas rasmlar), quality.js (Yuqori/O'rta, three'siz), Effects (postprocessing),
+                          TourCanvas (sahna, kamera, quyosh/HDRI/chiroqlar), TourLoader (three'siz)
     dashboard/DashboardUI.jsx   PageHeader, StatCard, StatusBadge, EmptyState, ConfirmModal, FilterTabs
     ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, ImageWithFallback
   layouts/                MainLayout (Navbar + Footer + CompareBar), DashboardLayout (sidebar)
   pages/                  Home, Properties, PropertyDetail, PropertyTour, Contact, Compare, auth/*,
                           dashboard/LeadsPage (seller + admin), dashboard/{buyer,seller,admin}/*
-public/tour/models/       Kenney Furniture Kit GLB modellari (CC0, litsenziya fayli yonida)
+public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (ambientCG PBR, 128/512/1024 WebP),
+                          env/ (HDRI + deraza ortidagi panorama), CREDITS.md — har bir asset manbasi (hammasi CC0)
   utils/                  format.js, validation.js (i18n kalit qaytaradi), propertyFilters.js
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
@@ -181,10 +186,20 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Sotuvchi va admin "Zayavkalar" sahifasi: holat, tur, qidiruv filtrlari, holatni almashtirish, sidebar'da yangi zayavkalar badge'i
 - 3D tur `/properties/:id/tour`: 120 m² kvartira (6 xona), "Reja" (dollhouse, OrbitControls, xona yorliqlari) va "Ichkarida" (sudrab qarash, poldagi nuqtalar, eshiklar orqali yurish), kunduz/kechasi, ContactShadows, yuklanish foizi, WebGL fallback, dpr ≤ 1.5
 
+**Day 5 — realistik 3D tur**
+- Kenney low-poly modellari o'rniga Poly Haven CC0 modellari (meshopt + WebP) va `Built.js` dagi yumaloq qirrali mebel (divan, karavotlar, oshxona, hammom, shkaf, chiroqlar, kitoblar, pardalar, gilamlar)
+- ambientCG PBR teksturalari (rang/normal/ORM), world-UV — eman "archa" parket, 60×120 marmar plitka, hammom devorlari to'liq marmar, suvoq
+- HDRI yoritish (pastki yarmi neytrallashtirilgan), derazada shahar panoramasi, kechasi canvas'da chizilgan tungi shahar
+- Quyosh + PCF yumshoq soyalar (soya xaritasi faqat o'zgarganda), kontakt soyalar, ship uchun "bounce" emissiv
+- ACES Filmic, N8AO, Bloom, Vignette, SMAA; sifat Yuqori/O'rta (avto: telefon → O'rta, FPS < 26 → O'rta, qo'lda tanlov `dh_tour_quality`)
+- Progressiv yuklash: 128px teksturalar → 512/1024, HDRI, panorama va effektlar xonadon ko'ringandan keyin
+
 ## Ochiq ishlar
 
 - Sotuvchi va admin oqimlari haqiqiy akkauntlar bilan to'liq sinalmagan (migratsiya 004 ishga tushirilgandan keyin)
 - 3D tur hozircha bitta kvartira modeli (flagship rejasi) — har bir `has_3d_tour` e'lon shu modelni ko'rsatadi
+- 3D tur assetlarini qayta tayyorlash skripti repoda yo'q (gltf-transform simplify/meshopt/WebP, sharp bilan tekstura to'plamlari) — tartib `public/tour/CREDITS.md` da
 - `/about` — placeholder
 - Telegram oqimi migratsiya 005 va secretlar qo'yilgandan keyin haqiqiy bot bilan sinalishi kerak
-- Asosiy JS paket ~900 KB (Vite ogohlantiradi); 3D tur chunk'i ~1.09 MB / 298 KB gzip, faqat tur ochilganda
+- Asosiy JS paket ~900 KB (Vite ogohlantiradi); 3D tur chunk'i ~1.12 MB / 307 KB gzip + Effects ~380 KB / 185 KB gzip, faqat tur ochilganda.
+  Tur assetlari jami 8.5 MB: birinchi ekrangacha ~3.2 MB (JS + modellar + 128px teksturalar), keyin Yuqori ~5 MB / O'rta ~2.5 MB

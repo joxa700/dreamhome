@@ -16,12 +16,12 @@ export const CENTER = [6, 0, 5];
 
 /** rect: [x1, z1, x2, z2]; view: where the camera stands inside. */
 export const ROOMS = [
-  { id: 'living', rect: [0, 0, 7, 5], floor: 'parquet', view: { pos: [5.3, 4.55], look: [0.6, 1.0, 2.0] } },
-  { id: 'kitchen', rect: [7, 0, 12, 5], floor: 'tile', view: { pos: [8.2, 4.25], look: [10.2, 1.0, 0.4] } },
-  { id: 'hall', rect: [4, 5, 12, 6.6], floor: 'parquet', view: { pos: [11.2, 5.8], look: [4.2, 1.3, 5.8] } },
-  { id: 'bedroom1', rect: [0, 5, 4, 10], floor: 'parquet', view: { pos: [2.7, 9.3], look: [1.8, 0.8, 6.0] } },
-  { id: 'bedroom2', rect: [4, 6.6, 8.2, 10], floor: 'parquet', view: { pos: [4.8, 7.6], look: [7.6, 0.8, 8.8] } },
-  { id: 'bathroom', rect: [8.2, 6.6, 12, 10], floor: 'stone', view: { pos: [8.9, 8.3], look: [11.4, 0.8, 9.0] } },
+  { id: 'living', rect: [0, 0, 7, 5], floor: 'oak', view: { pos: [5.3, 4.55], look: [0.6, 1.0, 2.0] } },
+  { id: 'kitchen', rect: [7, 0, 12, 5], floor: 'tileWarm', view: { pos: [8.2, 4.25], look: [10.2, 1.0, 0.4] } },
+  { id: 'hall', rect: [4, 5, 12, 6.6], floor: 'tileWarm', view: { pos: [11.2, 5.8], look: [4.2, 1.3, 5.8] } },
+  { id: 'bedroom1', rect: [0, 5, 4, 10], floor: 'oak', view: { pos: [2.7, 9.3], look: [1.8, 0.8, 6.0] } },
+  { id: 'bedroom2', rect: [4, 6.6, 8.2, 10], floor: 'oak', view: { pos: [5.05, 7.2], look: [7.4, 0.8, 9.3] } },
+  { id: 'bathroom', rect: [8.2, 6.6, 12, 10], floor: 'tileBath', view: { pos: [8.9, 8.3], look: [11.4, 0.8, 9.0] } },
 ];
 
 export const roomById = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
@@ -96,11 +96,26 @@ export const WALLS = [
   { axis: 'z', at: 8.2, from: 6.6, to: 10, t: INT_T, openings: [] }, // bed2 | bath
 ];
 
+
 /*
- * Furniture (Kenney Furniture Kit, CC0). Models face +z; `rot` is the yaw in
+ * Bathroom walls are clad with marble tiles to the ceiling: thin panels on
+ * the inner faces, same opening rules as WALLS (kind: 'clad').
+ */
+const CLAD_T = 0.012;
+export const CLADDING = [
+  { axis: 'x', at: 6.6 + INT_T / 2 + CLAD_T / 2, from: 8.2 + INT_T / 2, to: 12 - EXT_T / 2, t: CLAD_T, openings: [DOOR(8.6, 9.4)] },
+  { axis: 'x', at: 10 - EXT_T / 2 - CLAD_T / 2, from: 8.2 + INT_T / 2, to: 12 - EXT_T / 2, t: CLAD_T, openings: [] },
+  { axis: 'z', at: 8.2 + INT_T / 2 + CLAD_T / 2, from: 6.6 + INT_T / 2, to: 10 - EXT_T / 2, t: CLAD_T, openings: [] },
+  { axis: 'z', at: 12 - EXT_T / 2 - CLAD_T / 2, from: 6.6 + INT_T / 2, to: 10 - EXT_T / 2, t: CLAD_T, openings: [WIN(8.2, 9.1, 1.5, 2.2)] },
+].map((w) => ({ ...w, kind: 'clad' }));
+
+/*
+ * Furniture models (Poly Haven, CC0 — public/tour/CREDITS.md), glTF with
+ * meshopt geometry and WebP textures. Models face +z; `rot` is the yaw in
  * degrees (0 → faces south, 180 → north, 90 → east, -90 → west).
  * size: [w, h, d] in metres (null = keep the model's proportions), y: lift.
- * tone: material overrides by Kenney material name (see Furniture.jsx).
+ * ceiling: hangs from the ceiling, shown only in "Ichkarida".
+ * Sofas, beds, the kitchen, the bathroom and the rest are built in Built.js.
  */
 const N = 180;
 const S = 0;
@@ -109,74 +124,52 @@ const W = -90;
 
 export const FURNITURE = [
   // ---- living room
-  { m: 'rugRectangle', at: [2.2, 2.5], rot: E, size: [3.4, 0.012, 2.3], tone: 'rug' },
-  { m: 'cabinetTelevision', at: [0.42, 2.5], rot: E, size: [2.0, 0.55, 0.48] },
-  { m: 'televisionModern', at: [0.36, 2.5], y: 0.55, rot: E, size: [1.5, 0.9, 0.12] },
-  { m: 'loungeDesignSofa', at: [3.6, 2.5], rot: W, size: [2.5, 0.85, 0.95], tone: 'sofa' },
-  { m: 'tableCoffee', at: [2.2, 2.5], rot: E, size: [1.2, 0.4, 0.7], tone: 'walnut' },
-  { m: 'loungeDesignChair', at: [2.0, 0.9], rot: S, size: [0.95, 0.8, 0.85], tone: 'sofa' },
-  { m: 'lampSquareFloor', at: [4.25, 0.75], rot: S, size: [0.38, 1.6, 0.38] },
-  { m: 'pottedPlant', at: [0.5, 0.5], rot: S, size: [null, 1.15, null] },
-  { m: 'pottedPlant', at: [6.6, 0.5], rot: W, size: [null, 1.0, null] },
-  { m: 'bookcaseClosedWide', at: [2.2, 4.72], rot: N, size: [1.9, 0.8, 0.45], tone: 'walnut' },
-  { m: 'table', at: [5.6, 2.2], rot: E, size: [1.7, 0.75, 0.9], tone: 'oak' },
-  { m: 'chairModernCushion', at: [4.75, 1.75], rot: E, size: [0.46, 0.85, 0.46], tone: 'sofa' },
-  { m: 'chairModernCushion', at: [4.75, 2.65], rot: E, size: [0.46, 0.85, 0.46], tone: 'sofa' },
-  { m: 'chairModernCushion', at: [6.45, 1.75], rot: W, size: [0.46, 0.85, 0.46], tone: 'sofa' },
-  { m: 'chairModernCushion', at: [6.45, 2.65], rot: W, size: [0.46, 0.85, 0.46], tone: 'sofa' },
+  { m: 'modern_wooden_cabinet', at: [0.34, 2.5], rot: E, size: [2.0, null, null] },
+  { m: 'coffee_table_round_01', at: [2.15, 2.5], rot: S, size: [0.92, null, null] },
+  { m: 'mid_century_lounge_chair', at: [1.3, 0.95], rot: 30, size: [null, 0.98, null] },
+  { m: 'throw_pillows_01', at: [3.74, 1.92], y: 0.47, rot: W, size: [0.9, null, null] },
+  { m: 'throw_pillows_01', at: [3.74, 3.12], y: 0.47, rot: W, size: [0.9, null, null] },
+  { m: 'potted_plant_01', at: [0.48, 0.5], rot: 20, size: [null, 1.45, null] },
+  { m: 'potted_plant_02', at: [6.55, 0.55], rot: 40, size: [null, 1.0, null] },
+  { m: 'ceramic_vase_01', at: [1.55, 4.72], y: 0.64, rot: S, size: [null, 0.34, null] },
+  { m: 'ceramic_vase_03', at: [2.95, 4.74], y: 0.64, rot: S, size: [null, 0.42, null] },
+  { m: 'dining_chair_02', at: [4.98, 1.75], rot: E, size: [null, 0.92, null] },
+  { m: 'dining_chair_02', at: [4.98, 2.65], rot: E, size: [null, 0.92, null] },
+  { m: 'dining_chair_02', at: [6.22, 1.75], rot: W, size: [null, 0.92, null] },
+  { m: 'dining_chair_02', at: [6.22, 2.65], rot: W, size: [null, 0.92, null] },
+  { m: 'wooden_bowl_01', at: [5.6, 2.2], y: 0.75, rot: S, size: [0.3, null, null] },
+  { m: 'modern_ceiling_lamp_01', at: [5.6, 1.75], y: 1.95, rot: S, size: [null, 0.85, null], ceiling: true },
+  { m: 'modern_ceiling_lamp_01', at: [5.6, 2.65], y: 1.95, rot: S, size: [null, 0.85, null], ceiling: true },
 
   // ---- kitchen
-  { m: 'kitchenCabinet', at: [7.8, 0.41], rot: S, size: [0.6, 0.9, 0.62], tone: 'kitchen' },
-  { m: 'kitchenSink', at: [8.4, 0.41], rot: S, size: [0.6, 0.96, 0.62], tone: 'kitchen' },
-  { m: 'kitchenCabinet', at: [9.0, 0.41], rot: S, size: [0.6, 0.9, 0.62], tone: 'kitchen' },
-  { m: 'kitchenStoveElectric', at: [9.6, 0.41], rot: S, size: [0.6, 0.9, 0.62], tone: 'kitchen' },
-  { m: 'kitchenCabinet', at: [10.2, 0.41], rot: S, size: [0.6, 0.9, 0.62], tone: 'kitchen' },
-  { m: 'kitchenFridgeLarge', at: [11.2, 0.45], rot: S, size: [0.9, 2.0, 0.7] },
-  { m: 'kitchenCabinetUpper', at: [7.8, 0.28], y: 1.5, rot: S, size: [0.6, 0.72, 0.36], tone: 'kitchen' },
-  { m: 'kitchenCabinetUpper', at: [8.4, 0.28], y: 1.5, rot: S, size: [0.6, 0.72, 0.36], tone: 'kitchen' },
-  { m: 'kitchenCabinetUpper', at: [9.0, 0.28], y: 1.5, rot: S, size: [0.6, 0.72, 0.36], tone: 'kitchen' },
-  { m: 'hoodModern', at: [9.6, 0.33], y: 1.55, rot: S, size: [0.6, 0.62, 0.46] },
-  { m: 'kitchenCabinetUpper', at: [10.2, 0.28], y: 1.5, rot: S, size: [0.6, 0.72, 0.36], tone: 'kitchen' },
-  { m: 'kitchenCabinet', at: [8.4, 2.7], rot: N, size: [0.6, 0.9, 0.62], tone: 'kitchen' },
-  { m: 'kitchenCabinet', at: [9.0, 2.7], rot: N, size: [0.6, 0.9, 0.62], tone: 'kitchen' },
-  { m: 'kitchenCabinet', at: [9.6, 2.7], rot: N, size: [0.6, 0.9, 0.62], tone: 'kitchen' },
-  { m: 'stoolBar', at: [8.45, 3.45], rot: N, size: [0.42, 0.75, 0.42], tone: 'walnut' },
-  { m: 'stoolBar', at: [9.05, 3.45], rot: N, size: [0.42, 0.75, 0.42], tone: 'walnut' },
-  { m: 'stoolBar', at: [9.65, 3.45], rot: N, size: [0.42, 0.75, 0.42], tone: 'walnut' },
-  { m: 'plantSmall1', at: [11.5, 4.5], rot: S, size: [null, 0.5, null] },
+  { m: 'wooden_bowl_01', at: [9.15, 2.72], y: 0.92, rot: 30, size: [0.34, null, null] },
+  { m: 'potted_plant_04', at: [7.42, 0.36], y: 0.9, rot: S, size: [null, 0.3, null] },
+  { m: 'ceramic_vase_01', at: [10.5, 0.3], y: 0.9, rot: S, size: [null, 0.3, null] },
+  { m: 'potted_plant_02', at: [11.55, 4.5], rot: 120, size: [null, 0.9, null] },
+  { m: 'modern_ceiling_lamp_01', at: [8.6, 2.75], y: 2.05, rot: S, size: [null, 0.75, null], ceiling: true },
+  { m: 'modern_ceiling_lamp_01', at: [9.6, 2.75], y: 2.05, rot: S, size: [null, 0.75, null], ceiling: true },
 
   // ---- hallway
-  { m: 'rugDoormat', at: [11.45, 5.8], rot: E, size: [1.0, 0.012, 0.65], tone: 'rug' },
-  { m: 'coatRackStanding', at: [11.55, 6.25], rot: W, size: [null, 1.8, null], tone: 'walnut' },
-  { m: 'sideTable', at: [7.6, 6.32], rot: N, size: [1.3, 0.8, 0.4], tone: 'walnut' },
-  { m: 'lampSquareTable', at: [7.2, 6.35], y: 0.8, rot: N, size: [null, 0.5, null] },
+  { m: 'ceramic_vase_03', at: [7.75, 6.42], y: 0.8, rot: S, size: [null, 0.36, null] },
+  { m: 'potted_plant_02', at: [8.25, 6.3], rot: 200, size: [null, 0.85, null] },
 
   // ---- master bedroom
-  { m: 'rugRectangle', at: [2.0, 7.4], rot: S, size: [2.6, 0.012, 1.8], tone: 'rug' },
-  { m: 'bedDouble', at: [2.0, 6.12], rot: S, size: [1.85, null, null], tone: 'bed' },
-  { m: 'cabinetBedDrawerTable', at: [0.72, 5.3], rot: S, size: [0.5, 0.5, 0.42], tone: 'walnut' },
-  { m: 'cabinetBedDrawerTable', at: [3.28, 5.3], rot: S, size: [0.5, 0.5, 0.42], tone: 'walnut' },
-  { m: 'lampSquareTable', at: [0.72, 5.3], y: 0.5, rot: S, size: [null, 0.45, null] },
-  { m: 'lampSquareTable', at: [3.28, 5.3], y: 0.5, rot: S, size: [null, 0.45, null] },
-  { m: 'bookcaseClosedWide', at: [3.64, 8.3], rot: W, size: [1.7, 2.2, 0.6], tone: 'oak' },
-  { m: 'pottedPlant', at: [0.5, 9.5], rot: S, size: [null, 1.0, null] },
+  { m: 'side_table_01', at: [0.55, 5.36], rot: S, size: [0.48, null, null] },
+  { m: 'side_table_01', at: [3.45, 5.36], rot: S, size: [0.48, null, null] },
+  { m: 'standing_picture_frame_01', at: [3.6, 5.3], y: 0.48, rot: -110, size: [null, 0.2, null] }, // model faces +x,
+  { m: 'modern_arm_chair_01', at: [0.7, 9.2], rot: 135, size: [null, 0.92, null] },
+  { m: 'potted_plant_01', at: [0.45, 6.1], rot: 80, size: [null, 1.3, null] },
 
   // ---- second bedroom
-  { m: 'rugRound', at: [6.0, 8.5], rot: S, size: [1.7, 0.012, 1.7], tone: 'rug' },
-  { m: 'bedDouble', at: [7.2, 8.4], rot: W, size: [1.6, null, null], tone: 'bed' },
-  { m: 'cabinetBedDrawerTable', at: [7.88, 7.2], rot: W, size: [0.5, 0.5, 0.42], tone: 'walnut' },
-  { m: 'lampSquareTable', at: [7.88, 7.2], y: 0.5, rot: W, size: [null, 0.45, null] },
-  { m: 'desk', at: [4.38, 9.1], rot: E, size: [1.25, 0.75, 0.62], tone: 'oak' },
-  { m: 'chairDesk', at: [5.0, 9.1], rot: W, size: [null, 0.95, null] },
-  { m: 'bookcaseOpenLow', at: [4.24, 7.6], rot: E, size: [0.9, 0.9, 0.35], tone: 'oak' },
-  { m: 'plantSmall1', at: [4.3, 9.6], y: 0.75, rot: S, size: [null, 0.35, null] },
+  { m: 'wooden_display_shelves_01', at: [4.26, 7.55], rot: 0, size: [null, 1.45, null] }, // model faces +x,
+  { m: 'dining_chair_02', at: [5.0, 9.2], rot: W, size: [null, 0.92, null] },
+  { m: 'side_table_01', at: [7.86, 7.3], rot: W, size: [0.44, null, null] },
+  { m: 'potted_plant_04', at: [4.3, 8.78], y: 0.75, rot: S, size: [null, 0.26, null] },
+  { m: 'ceramic_vase_01', at: [4.26, 7.3], y: 1.45, rot: S, size: [null, 0.24, null] },
 
   // ---- bathroom
-  { m: 'bathtub', at: [10.85, 9.5], rot: N, size: [1.75, 0.6, 0.8] },
-  { m: 'toiletSquare', at: [11.55, 7.6], rot: W, size: [0.45, 0.8, 0.7] },
-  { m: 'bathroomSinkSquare', at: [10.6, 6.92], rot: S, size: [0.75, 0.9, 0.5], tone: 'vanity' },
-  { m: 'bathroomMirror', at: [10.6, 6.7], y: 1.15, rot: S, size: [0.75, 0.9, 0.08], tone: 'walnut' },
-  { m: 'washer', at: [8.57, 9.45], rot: E, size: [0.6, 0.85, 0.6] },
+  { m: 'potted_plant_04', at: [11.0, 6.86], y: 0.88, rot: S, size: [null, 0.24, null] },
+  { m: 'potted_plant_02', at: [8.6, 9.55], rot: 10, size: [null, 0.8, null] },
 ];
 
 /** Every model file the tour loads (for preloading and progress). */

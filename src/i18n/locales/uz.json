@@ -918,6 +918,11 @@
       "day": "Kunduz",
       "night": "Kechasi"
     },
+    "quality": {
+      "label": "Sifat",
+      "high": "Yuqori",
+      "medium": "O'rta"
+    },
     "rooms": {
       "label": "Xonalar",
       "living": "Mehmonxona",

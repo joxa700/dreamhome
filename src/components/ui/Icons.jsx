@@ -168,6 +168,8 @@ export const SunIcon = make(
   </>
 );
 export const MoonIcon = make(<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />);
+export const DiamondIcon = make(<path d="M6 4h12l3 5-9 11L3 9zM3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" />);
+export const BoltIcon = make(<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" />);
 export const PlanIcon = make(
   <>
     <path d="M4 4h16v16H4z" />

@@ -11,11 +11,13 @@
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
     "@supabase/supabase-js": "^2.120.1",
     "browser-image-compression": "^2.0.2",
     "framer-motion": "^15.0.3",
     "i18next": "^27.2.13",
     "i18next-browser-languagedetector": "^8.3.1",
+    "postprocessing": "^6.39.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",

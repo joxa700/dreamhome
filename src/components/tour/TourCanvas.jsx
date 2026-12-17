@@ -1,16 +1,35 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Html, Lightformer, OrbitControls, PerformanceMonitor, useProgress } from '@react-three/drei';
-import { CatmullRomCurve3, Color, Euler, MathUtils, NeutralToneMapping, Quaternion, Vector3 } from 'three';
-import Apartment from './Apartment';
-import Furniture, { glowMaterials, preloadFurniture } from './Furniture';
-import { getMaterials } from './materials';
+import {
+  ACESFilmicToneMapping,
+  CatmullRomCurve3,
+  Color,
+  DataUtils,
+  EquirectangularReflectionMapping,
+  Euler,
+  MathUtils,
+  PCFShadowMap,
+  Quaternion,
+  SRGBColorSpace,
+  TextureLoader,
+  Vector3,
+} from 'three';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import Apartment, { shell } from './Apartment';
+import Furniture, { preloadFurniture } from './Furniture';
+import { getMaterials, glowMaterials, loadTextureSize, nightSkyTexture, previewTextures, tourUrl } from './materials';
+import { QUALITY } from './quality';
 import { TourLoader } from './TourLoader';
 import { CENTER, CUT_H, EYE_H, ROOMS, doorPath, doorsOf, roomArea, roomById, roomCenter } from './floorplan';
 
 /*
- * The 3D tour scene. Lazy-loaded: three.js and everything in this folder live
- * in their own chunk and never reach the main bundle.
+ * The 3D tour scene. Lazy-loaded: three.js, the post-processing and everything
+ * in this folder live in their own chunk and never reach the main bundle.
+ *
+ * Look: PBR textures, an HDRI for light and reflections, a sun with soft
+ * shadows through the windows, contact shadows, ACES Filmic tone mapping,
+ * N8AO + bloom + vignette + SMAA (Effects.jsx). Quality levels: quality.js.
  *
  * Modes: "plan" (dollhouse, OrbitControls) and "inside" (eye level, drag to
  * look around, floor markers to walk between rooms). Camera moves are
@@ -18,6 +37,8 @@ import { CENTER, CUT_H, EYE_H, ROOMS, doorPath, doorsOf, roomArea, roomById, roo
  */
 
 preloadFurniture();
+
+const Effects = lazy(() => import('./Effects'));
 
 const CENTER_V = new Vector3(...CENTER);
 const PLAN_DIR = new Vector3(0, 0.84, 0.55).normalize();
@@ -252,9 +273,9 @@ function CameraRig({ mode, room, reducedMotion, onFlight }) {
 
 const DAY = {
   bg: new Color('#e6e0d5'),
-  sky: new Color('#fffaf0'),
-  ground: new Color('#d8ccb7'),
-  sun: new Color('#fff1dc'),
+  sky: new Color('#eef3f8'),
+  ground: new Color('#cbb79a'),
+  sun: new Color('#fff1de'),
   land: new Color('#d3cfc6'),
 };
 const NIGHT = {
@@ -265,72 +286,243 @@ const NIGHT = {
   land: new Color('#23252b'),
 };
 
-function Lights({ night }) {
-  const { scene } = useThree();
+/* The panorama outside: rotated so the city view faces the big living-room windows. */
+const SKY_ROTATION = 2.2;
+const HDR_URL = tourUrl('env/hotel_rooftop_balcony_1k.hdr');
+const skyUrl = (size) => tourUrl(`env/sky_${size}.webp`);
+
+/*
+ * The HDRI was shot on a rooftop lawn: its lower half is green, which would
+ * tint every ceiling. For lighting we turn the ground into warm grey of the
+ * same brightness (the window panorama keeps the real photo), and warm the
+ * overcast daylight a little, like a real interior photo's white balance.
+ */
+function prepareHdr(tex) {
+  const { data, width, height } = tex.image;
+  if (!(data instanceof Uint16Array)) return tex;
+  const lum = (row) => {
+    let sum = 0;
+    for (let x = 0; x < width; x += 8) {
+      const i = (row * width + x) * 4;
+      sum += DataUtils.fromHalfFloat(data[i + 1]);
+    }
+    return sum;
+  };
+  const skyFirst = lum(Math.floor(height * 0.1)) > lum(Math.floor(height * 0.9));
+  for (let y = 0; y < height; y += 1) {
+    const v = skyFirst ? y / height : 1 - y / height; // 0 = zenith, 1 = nadir
+    const k = MathUtils.smoothstep(v, 0.5, 0.56);
+    for (let x = 0; x < width; x += 1) {
+      const i = (y * width + x) * 4;
+      const r = DataUtils.fromHalfFloat(data[i]) * 1.06;
+      const g = DataUtils.fromHalfFloat(data[i + 1]);
+      const b = DataUtils.fromHalfFloat(data[i + 2]) * 0.86;
+      const l = (0.2126 * r + 0.7152 * g + 0.0722 * b) * 1.1;
+      data[i] = DataUtils.toHalfFloat(MathUtils.lerp(r, l * 1.04, k));
+      data[i + 1] = DataUtils.toHalfFloat(MathUtils.lerp(g, l * 0.98, k));
+      data[i + 2] = DataUtils.toHalfFloat(MathUtils.lerp(b, l * 0.9, k));
+    }
+  }
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// Sun from the north-west, ~35° high: it falls through the living-room windows.
+const SUN_DIR = new Vector3(-0.55, 0.68, -0.85).normalize();
+const SUN_TARGET = new Vector3(...CENTER);
+
+/**
+ * Ceiling lights, one per room: off (and out of the shader) by day, the main
+ * light at night. Lamps and pendants add their glow through emissive
+ * materials and bloom. Intensities in candela.
+ */
+const LAMPS = [
+  { pos: [2.6, 2.55, 2.4], cd: 10 },
+  { pos: [5.6, 1.75, 2.2], cd: 6 },
+  { pos: [9.1, 2.55, 2.0], cd: 10 },
+  { pos: [7.6, 2.55, 5.8], cd: 5 },
+  { pos: [2.0, 2.55, 7.6], cd: 9 },
+  { pos: [6.1, 2.55, 8.3], cd: 8 },
+  { pos: [10.1, 2.55, 8.3], cd: 7 },
+];
+
+function Lights({ night, ready, quality }) {
+  const { scene, gl } = useThree();
   const mats = getMaterials();
+  const q = QUALITY[quality];
   const hemi = useRef();
-  const ambient = useRef();
   const sun = useRef();
   const lamps = useRef([]);
   const k = useRef(night ? 1 : 0);
+  const [env, setEnv] = useState(null);
+  const [sky, setSky] = useState(null);
+  const nightSky = useMemo(nightSkyTexture, []);
+  const bg = useMemo(() => new Color(DAY.bg), []);
+
+  // Progressive: the HDRI and the window panorama load after the flat is on screen.
+  useEffect(() => {
+    if (!ready) return undefined;
+    let alive = true;
+    new HDRLoader().load(HDR_URL, (tex) => {
+      if (!alive) return tex.dispose();
+      tex.mapping = EquirectangularReflectionMapping;
+      setEnv(prepareHdr(tex));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [ready]);
+
+  useEffect(() => {
+    if (!ready) return undefined;
+    let alive = true;
+    new TextureLoader().load(skyUrl(q.sky), (tex) => {
+      if (!alive) return tex.dispose();
+      tex.mapping = EquirectangularReflectionMapping;
+      tex.colorSpace = SRGBColorSpace;
+      setSky((old) => {
+        old?.dispose();
+        return tex;
+      });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [ready, q.sky]);
+
+  useEffect(() => {
+    if (!env) return undefined;
+    scene.environment = env;
+    scene.environmentRotation.set(0, SKY_ROTATION, 0);
+    return () => {
+      if (scene.environment === env) scene.environment = null;
+    };
+  }, [env, scene]);
+
+  // Shadow quality follows the setting.
+  useEffect(() => {
+    const s = sun.current?.shadow;
+    if (!s) return;
+    s.camera.updateProjectionMatrix(); // the shadow-camera-* props alone do not
+    s.mapSize.set(q.shadowMap, q.shadowMap);
+    s.radius = q.shadowRadius;
+    s.map?.dispose();
+    s.map = null;
+    gl.shadowMap.needsUpdate = true;
+  }, [q.shadowMap, q.shadowRadius, gl]);
+
+  // The sun's target must live in the scene, or the shadow camera stays at the origin.
+  useEffect(() => {
+    const target = sun.current?.target;
+    if (!target) return undefined;
+    target.position.copy(SUN_TARGET);
+    scene.add(target);
+    target.updateMatrixWorld();
+    return () => scene.remove(target);
+  }, [scene]);
+
+  // The flat is static: render the shadow map only while walls move or things load.
+  const shadowFrames = useRef(60);
+  const lastGrow = useRef(-1);
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl]);
+  useEffect(() => {
+    shadowFrames.current = 60;
+  }, [ready, quality]);
 
   useFrame((_, dt) => {
     const target = night ? 1 : 0;
     k.current += Math.sign(target - k.current) * Math.min(Math.abs(target - k.current), dt * 1.4);
     const n = k.current;
-    if (scene.background?.isColor) scene.background.lerpColors(DAY.bg, NIGHT.bg, n);
-    scene.environmentIntensity = MathUtils.lerp(0.9, 0.12, n);
-    if (ambient.current) ambient.current.intensity = MathUtils.lerp(0.75, 0.06, n);
+    const inside = shell.grow;
+    if (shadowFrames.current > 0 || Math.abs(inside - lastGrow.current) > 1e-4) {
+      gl.shadowMap.needsUpdate = true;
+      shadowFrames.current = Math.max(0, shadowFrames.current - 1);
+      lastGrow.current = inside;
+    }
+
+    // Background: studio colour in "Reja", the panorama through the windows inside.
+    if (inside > 0.5 && sky) {
+      const tex = n < 0.5 ? sky : nightSky;
+      if (scene.background !== tex) scene.background = tex;
+      scene.backgroundRotation.set(0, SKY_ROTATION, 0);
+      scene.backgroundIntensity = n < 0.5 ? MathUtils.lerp(1.15, 0, n * 2) : MathUtils.lerp(0, 1.4, n * 2 - 1);
+    } else {
+      bg.lerpColors(DAY.bg, NIGHT.bg, n);
+      if (scene.background !== bg) scene.background = bg;
+      scene.backgroundIntensity = 1;
+    }
+
+    const envDay = MathUtils.lerp(1.0, 0.6, inside);
+    scene.environmentIntensity = MathUtils.lerp(env ? envDay : envDay * 0.8, 0.045, n);
     if (hemi.current) {
-      hemi.current.intensity = MathUtils.lerp(1.9, 0.2, n);
+      hemi.current.intensity = MathUtils.lerp(MathUtils.lerp(0.6, 0.35, inside), 0.12, n);
       hemi.current.color.lerpColors(DAY.sky, NIGHT.sky, n);
       hemi.current.groundColor.lerpColors(DAY.ground, NIGHT.ground, n);
     }
     if (sun.current) {
-      sun.current.intensity = MathUtils.lerp(2.3, 0.18, n);
+      sun.current.intensity = MathUtils.lerp(4.2, 0.25, n);
       sun.current.color.lerpColors(DAY.sun, NIGHT.sun, n);
     }
-    lamps.current.forEach((l) => l && (l.intensity = MathUtils.lerp(0, l.userData.max, n)));
-    glowMaterials.forEach((m) => (m.emissiveIntensity = MathUtils.lerp(0.05, 2.4, n)));
-    mats.lightDisc.emissiveIntensity = MathUtils.lerp(0.25, 3.2, n);
-    mats.glass.emissiveIntensity = n * 0.8;
+    lamps.current.forEach((l) => {
+      if (!l) return;
+      l.intensity = MathUtils.lerp(0, l.userData.max, n);
+      l.visible = n > 0.001; // by day they leave the shaders entirely
+    });
+    glowMaterials.forEach((m) => (m.emissiveIntensity = MathUtils.lerp(m.userData.glow.base, m.userData.glow.max, n)));
     mats.ground.color.lerpColors(DAY.land, NIGHT.land, n);
+    // Fake bounce light: real ceilings are lit by the floor; three.js has no GI.
+    mats.ceiling.emissiveIntensity = MathUtils.lerp(0.34, 0.05, n);
+    mats.wall.emissiveIntensity = MathUtils.lerp(0.06, 0.012, n);
   });
-
-  const points = [
-    ...ROOMS.map((r) => {
-      const [x, z] = roomCenter(r);
-      return { key: r.id, pos: [x, 2.45, z], max: r.id === 'hall' ? 4 : r.id === 'living' ? 11 : 8 };
-    }),
-    { key: 'floorLamp', pos: [4.25, 1.55, 0.75], max: 2.5 },
-  ];
 
   return (
     <>
-      <color attach="background" args={[night ? NIGHT.bg : DAY.bg]} />
-      <hemisphereLight ref={hemi} args={[DAY.sky, DAY.ground, 1.9]} />
-      <ambientLight ref={ambient} color="#fff8ee" intensity={0.75} />
-      {/* points at the origin: light falls from the north-west, through the big windows */}
-      <directionalLight ref={sun} position={[-4, 14, -9]} intensity={2.3} />
-      {points.map((p, i) => (
+      <hemisphereLight ref={hemi} args={[DAY.sky, DAY.ground, 0.5]} />
+      <directionalLight
+        ref={sun}
+        position={SUN_TARGET.clone().addScaledVector(SUN_DIR, 22).toArray()}
+        intensity={3.2}
+        castShadow
+        shadow-mapSize={[q.shadowMap, q.shadowMap]}
+        shadow-radius={q.shadowRadius}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.025}
+        shadow-camera-left={-10}
+        shadow-camera-right={10}
+        shadow-camera-top={9}
+        shadow-camera-bottom={-9}
+        shadow-camera-near={2}
+        shadow-camera-far={45}
+      />
+      {LAMPS.map((p, i) => (
         <pointLight
-          key={p.key}
+          key={i}
           ref={(el) => {
             lamps.current[i] = el;
-            if (el) el.userData.max = p.max;
+            if (el) el.userData.max = p.cd;
           }}
           position={p.pos}
-          color="#ffd9a6"
+          color="#ffd6a0"
           intensity={0}
-          distance={9}
+          visible={false}
+          distance={8}
           decay={2}
         />
       ))}
-      <Environment resolution={64} frames={1}>
-        <Lightformer intensity={2} position={[0, 5, -6]} scale={[10, 4, 1]} color="#fff6e8" />
-        <Lightformer intensity={0.8} position={[6, 3, 4]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} color="#f2e6d2" />
-        <Lightformer intensity={0.5} position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} color="#e9edf2" />
-      </Environment>
+      {/* Until the HDRI arrives: a soft studio environment, rendered once. */}
+      {!env && (
+        <Environment resolution={64} frames={1}>
+          <Lightformer intensity={2} position={[0, 5, -6]} scale={[10, 4, 1]} color="#fff6e8" />
+          <Lightformer intensity={0.8} position={[6, 3, 4]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} color="#f2e6d2" />
+          <Lightformer intensity={0.5} position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} color="#e9edf2" />
+        </Environment>
+      )}
     </>
   );
 }
@@ -431,6 +623,23 @@ function Hotspots({ room, goLabel, onGo }) {
 
 /* -------------------------------------------------------------- loading */
 
+/** Suspends until the 128 px texture pass is in: the flat never shows untextured. */
+function PreviewTextures() {
+  use(previewTextures());
+  return null;
+}
+
+/** After the first frame: swap in the 512 / 1024 px textures for the chosen quality. */
+function TextureUpgrade({ ready, quality }) {
+  const { gl } = useThree();
+  useEffect(() => {
+    if (!ready) return;
+    const q = QUALITY[quality];
+    loadTextureSize(q.tex, Math.min(q.anisotropy, gl.capabilities.getMaxAnisotropy()));
+  }, [ready, quality, gl]);
+  return null;
+}
+
 function Ready({ onReady }) {
   useEffect(() => {
     const id = requestAnimationFrame(() => requestAnimationFrame(onReady));
@@ -439,7 +648,7 @@ function Ready({ onReady }) {
   return null;
 }
 
-/** Overlay with the real loading progress of the GLB models. */
+/** Overlay with the real loading progress of models and first textures. */
 function Progress({ ready, title }) {
   const progress = useProgress((s) => s.progress);
   return <TourLoader visible={!ready} progress={ready ? 100 : progress} title={title} stage="models" />;
@@ -447,15 +656,18 @@ function Progress({ ready, title }) {
 
 /* ---------------------------------------------------------------- scene */
 
-export default function TourCanvas({ mode, room, night, reducedMotion, roomLabel, goLabel, onEnterRoom, onReady, title }) {
+export default function TourCanvas({ mode, room, night, quality, reducedMotion, roomLabel, goLabel, onEnterRoom, onReady, onSlow, title }) {
   const [flying, setFlying] = useState(false);
   const [ready, setReady] = useState(false);
   const handleReady = useCallback(() => {
     setReady(true);
     onReady?.();
   }, [onReady]);
-  const [dpr, setDpr] = useState(1.5);
+  const q = QUALITY[quality];
+  const [dpr, setDpr] = useState(q.dpr);
   const inside = mode === 'inside';
+
+  useEffect(() => setDpr(q.dpr), [q.dpr]);
 
   const setCursor = (id) => {
     document.body.style.cursor = id && (!inside || id !== room) ? 'pointer' : '';
@@ -473,24 +685,40 @@ export default function TourCanvas({ mode, room, night, reducedMotion, roomLabel
     <>
     <Canvas
       dpr={[1, dpr]}
-      gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: NeutralToneMapping }}
+      shadows={{ type: PCFShadowMap }}
+      gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: ACESFilmicToneMapping, stencil: false }}
       camera={{ fov: PLAN_FOV, near: 0.05, far: 200, position: [6, 18, 18] }}
       style={{ touchAction: 'none' }}
     >
-      <PerformanceMonitor onDecline={() => setDpr(1)} />
-      <Lights night={night} />
+      {/* Steady drop under ~26 fps: first full-res pixels go, then the page may switch to "medium". */}
+      <PerformanceMonitor
+        bounds={() => [26, 1000]}
+        flipflops={3}
+        onDecline={() => {
+          if (!ready) return;
+          if (dpr > 1) setDpr(1);
+          else onSlow?.();
+        }}
+      />
+      <Lights night={night} ready={ready} quality={quality} />
       <CameraRig mode={mode} room={room} reducedMotion={reducedMotion} onFlight={setFlying} />
 
-      <Apartment inside={inside} onRoomClick={onRoomClick} onRoomHover={setCursor} />
-
       <Suspense fallback={null}>
+        <PreviewTextures />
+        <Apartment inside={inside} onRoomClick={onRoomClick} onRoomHover={setCursor} />
         <Furniture />
-        <ContactShadows position={[6, 0.006, 5]} scale={[12.6, 10.6]} resolution={1024} blur={2.4} far={1.4} opacity={0.55} color="#3b2f22" frames={1} />
+        <ContactShadows position={[6, 0.004, 5]} scale={[12.6, 10.6]} resolution={q.tex} blur={2.2} far={1.2} opacity={0.5} color="#2e241a" frames={1} />
         <Ready onReady={handleReady} />
       </Suspense>
+      <TextureUpgrade ready={ready} quality={quality} />
 
       <PlanLabels visible={!inside && !flying} roomLabel={roomLabel} onEnter={onEnterRoom} />
       {inside && !flying && <Hotspots room={room} goLabel={goLabel} onGo={onEnterRoom} />}
+      {ready && (
+        <Suspense fallback={null}>
+          <Effects quality={quality} />
+        </Suspense>
+      )}
     </Canvas>
     <Progress ready={ready} title={title} />
     </>

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import {
+  BagIcon,
   CompareIcon,
   CubeIcon,
   EyeIcon,
@@ -12,12 +13,14 @@ import {
   MessageIcon,
   PlusIcon,
   SettingsIcon,
+  SofaIcon,
   UsersIcon,
 } from '../components/ui/Icons';
 import { Avatar } from '../components/layout/UserMenu';
 import Spinner from '../components/ui/Spinner';
 import { fetchPendingCount, onPendingChange } from '../lib/listings';
 import { fetchNewLeadsCount, onLeadsChange } from '../lib/leads';
+import { fetchNewOrdersCount } from '../lib/furniture';
 
 export const DASHBOARD_NAV = {
   buyer: [
@@ -39,6 +42,8 @@ export const DASHBOARD_NAV = {
     { to: '/admin/properties', key: 'properties', icon: CubeIcon, badge: 'pending' },
     { to: '/admin/users', key: 'users', icon: UsersIcon },
     { to: '/admin/leads', key: 'leads', icon: MessageIcon, badge: 'leads' },
+    { to: '/admin/furniture', key: 'furniture', icon: SofaIcon },
+    { to: '/admin/orders', key: 'orders', icon: BagIcon, badge: 'orders' },
     { to: '/admin/profile', key: 'profile', icon: SettingsIcon },
   ],
 };
@@ -85,9 +90,10 @@ export default function DashboardLayout({ role }) {
   // Listings waiting for moderation (admin) and new leads (seller, admin).
   const pending = useLiveCount(role === 'admin', fetchPendingCount, onPendingChange);
   const leads = useLiveCount(role !== 'buyer', fetchNewLeadsCount, onLeadsChange);
-  const badges = { pending, leads };
-  const badgeLabel = (badge) =>
-    t(badge === 'leads' ? 'dashboard.newLeadsBadge' : 'dashboard.pendingBadge', { count: badges[badge] ?? 0 });
+  const orders = useLiveCount(role === 'admin', fetchNewOrdersCount, onLeadsChange);
+  const badges = { pending, leads, orders };
+  const BADGE_LABELS = { leads: 'dashboard.newLeadsBadge', orders: 'dashboard.newOrdersBadge', pending: 'dashboard.pendingBadge' };
+  const badgeLabel = (badge) => t(BADGE_LABELS[badge], { count: badges[badge] ?? 0 });
 
   return (
     <div className="container-lux grid gap-8 py-8 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:py-14">

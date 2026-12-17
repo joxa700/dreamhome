@@ -240,7 +240,9 @@
         "properties": "E'lonlar",
         "users": "Foydalanuvchilar",
         "leads": "Zayavkalar",
-        "profile": "Mening profilim"
+        "profile": "Mening profilim",
+        "furniture": "Jihozlar",
+        "orders": "Buyurtmalar"
       },
       "stats": {
         "pending": "Moderatsiya kutmoqda",
@@ -250,7 +252,8 @@
     },
     "loadError": "Ma'lumotlarni yuklab bo'lmadi",
     "pendingBadge": "Tekshiruv kutayotgan e'lonlar: {{count}}",
-    "newLeadsBadge": "Yangi zayavkalar: {{count}}"
+    "newLeadsBadge": "Yangi zayavkalar: {{count}}",
+    "newOrdersBadge": "Yangi buyurtmalar: {{count}}"
   },
   "admin": {
     "users": {
@@ -396,6 +399,144 @@
       "confirmDelete": {
         "title": "E'lonni o'chirasizmi?",
         "text": "«{{title}}», uning rasmlari va saralanganlardagi yozuvlar butunlay o'chiriladi"
+      }
+    },
+    "furniture": {
+      "title": "Jihozlar",
+      "subtitle": "3D shourumdagi mebel va dekor: 5 zona, har birida 4 ta joy. Faol mahsulotlar saytda ko'rinadi.",
+      "add": "Jihoz qo'shish",
+      "back": "Jihozlar ro'yxatiga",
+      "zoneLabel": "Zona",
+      "allZones": "Barcha zonalar",
+      "search": "Nomi bo'yicha qidirish",
+      "slotFree": "Bo'sh",
+      "slotN": "{{slot}}-joy",
+      "slotTakenBy": "Band: {{name}}",
+      "activeLabel": "«{{name}}» saytda faol",
+      "optional": "ixtiyoriy",
+      "notFound": "Jihoz topilmadi",
+      "emptyFiltered": "Bu filtr bo'yicha jihoz yo'q",
+      "empty": {
+        "title": "Hozircha jihozlar yo'q",
+        "text": "Birinchi mahsulotni qo'shing: 3D model, narx va ranglar bilan"
+      },
+      "cols": {
+        "product": "Mahsulot",
+        "zone": "Zona",
+        "slot": "Joy",
+        "price": "Narx",
+        "active": "Faol",
+        "actions": "Amallar"
+      },
+      "actions": {
+        "edit": "Tahrirlash",
+        "delete": "O'chirish"
+      },
+      "confirmDelete": {
+        "title": "Jihozni o'chirasizmi?",
+        "text": "«{{name}}» katalogdan, 3D model va rasmi esa saqlash joyidan butunlay o'chiriladi. Bu amalni qaytarib bo'lmaydi."
+      },
+      "fields": {
+        "name": "Nomi",
+        "description": "Tavsif",
+        "price": "Narx",
+        "width": "Eni, sm",
+        "depth": "Chuqurligi, sm",
+        "height": "Balandligi, sm",
+        "material": "Material",
+        "zone": "Zona",
+        "slot": "Shourumdagi joy",
+        "active": "Saytda ko'rsatish",
+        "thumbnail": "Kichik rasm"
+      },
+      "placeholders": {
+        "name_uz": "Masalan, Chesterfield divani",
+        "name_ru": "Например, Диван Chesterfield",
+        "name_en": "e.g. Chesterfield sofa",
+        "cm": "sm"
+      },
+      "form": {
+        "newTitle": "Yangi jihoz",
+        "editTitle": "Jihozni tahrirlash",
+        "subtitle": "Nom va tavsifni uchala tilda yozing, 3D modelni yuklang va shourumdagi joyini tanlang",
+        "language": "Til",
+        "langMissing": "Bu tilda nom yozilmagan",
+        "names": "Nomi va tavsifi",
+        "namesHint": "Nom uchala tilda majburiy, tavsif — ixtiyoriy",
+        "details": "Narx va o'lchamlar",
+        "placement": "Shourumdagi joyi",
+        "placementHint": "Har bir zonada 4 ta joy. Bir joyda faqat bitta faol mahsulot turadi",
+        "activeHint": "O'chirilgan mahsulot saytda ko'rinmaydi va joyni band qilmaydi",
+        "model": "3D model va rasm",
+        "modelHint": "GLB fayl, {{mb}} MB gacha. Sichqoncha bilan aylantirib tekshiring",
+        "noModel": "3D model hali yuklanmagan",
+        "dropModel": "GLB faylni shu yerga tashlang",
+        "modelSaved": "Saqlangan model",
+        "modelRules": "Faqat .glb, {{mb}} MB gacha",
+        "fileSize": "{{mb}} MB",
+        "choose": "Fayl tanlash",
+        "replace": "Almashtirish",
+        "rotateHint": "Aylantirish uchun suring",
+        "noThumb": "3D ko'rinishdan oling yoki rasm yuklang",
+        "snapshot": "3D ko'rinishdan olish",
+        "uploadThumb": "Rasm yuklash",
+        "variants": "Rang variantlari",
+        "variantsHint": "Qoplama yoki yog'och rangi: nomi uchala tilda va rang kodi",
+        "noVariants": "Variantlar yo'q — mahsulot bitta rangda sotiladi",
+        "save": "O'zgarishlarni saqlash",
+        "create": "Jihozni qo'shish"
+      },
+      "variant": {
+        "add": "Rang qo'shish",
+        "color": "Rang",
+        "hex": "Rang kodi",
+        "name": "Rang nomi ({{lang}})",
+        "placeholder_uz": "Konyak",
+        "placeholder_ru": "Коньяк",
+        "placeholder_en": "Cognac",
+        "remove": "Rangni o'chirish"
+      },
+      "saving": {
+        "model": "Model yuklanmoqda…",
+        "thumb": "Rasm yuklanmoqda…",
+        "save": "Saqlanmoqda…"
+      },
+      "toast": {
+        "created": "Jihoz qo'shildi",
+        "updated": "Jihoz saqlandi",
+        "deleted": "Jihoz o'chirildi",
+        "activated": "Jihoz saytda faol",
+        "deactivated": "Jihoz saytdan yashirildi",
+        "snapshot": "Rasm 3D ko'rinishdan olindi"
+      },
+      "errors": {
+        "fix": "Belgilangan maydonlarni to'ldiring",
+        "generic": "Saqlab bo'lmadi. Qayta urinib ko'ring.",
+        "files": "Jihoz o'chirildi, lekin fayllarini saqlash joyidan o'chirib bo'lmadi",
+        "slotTaken": "Bu joyda boshqa faol mahsulot turibdi. Boshqa joy tanlang yoki uni avval o'chiring.",
+        "slot": "Joyni tanlang",
+        "price": "Narxni so'mda, butun son bilan yozing",
+        "size": "1 dan 1000 sm gacha butun son",
+        "modelRequired": "3D modelni yuklang",
+        "modelBroken": "Modelni ochib bo'lmadi. GLB fayl buzilmaganini tekshiring.",
+        "modelType": "Faqat .glb formatdagi 3D model",
+        "modelSize": "Model {{mb}} MB dan oshmasin",
+        "thumbRequired": "Kichik rasm kerak: 3D ko'rinishdan oling yoki yuklang",
+        "thumbType": "Faqat JPG, PNG yoki WebP rasm",
+        "thumbSize": "Rasm {{mb}} MB dan oshmasin",
+        "variant": "Rang kodi va uchala tildagi nomni to'ldiring"
+      }
+    },
+    "orders": {
+      "title": "Buyurtmalar",
+      "subtitle": "DREAMHOME Interior shourumidan kelgan mebel buyurtmalari",
+      "search": "Ism, telefon yoki mahsulot bo'yicha qidirish",
+      "qtyPrice": "{{qty}} × {{price}}",
+      "total": "Jami, {{count}} dona",
+      "emptyFiltered": "Bu filtr bo'yicha buyurtma yo'q",
+      "empty": {
+        "title": "Hozircha buyurtmalar yo'q",
+        "text": "Mijoz shourumda savatni rasmiylashtirganda buyurtma shu yerda paydo bo'ladi"
       }
     }
   },
@@ -1105,6 +1246,36 @@
       "title": "Savollaringiz bormi?",
       "text": "Savolingizni yozing yoki mulkingizni sotish uchun ariza qoldiring — jamoamiz siz bilan telefon orqali bog'lanadi.",
       "button": "Bizga yozish"
+    }
+  },
+  "interior": {
+    "brand": "DREAMHOME Interior",
+    "price": "{{amount}} so'm",
+    "currency": "so'm",
+    "dimensions": "{{w}} × {{d}} × {{h}} sm",
+    "zones": {
+      "living": "Mehmonxona",
+      "bedroom": "Yotoqxona",
+      "kitchen": "Oshxona",
+      "office": "Ish xonasi",
+      "decor": "Dekor"
+    },
+    "materials": {
+      "oak": "Eman",
+      "walnut": "Yong'oq",
+      "leather": "Natural teri",
+      "eco_leather": "Eko-teri",
+      "velvet": "Velyur",
+      "linen": "Zig'ir mato",
+      "boucle": "Bukle",
+      "metal": "Metall",
+      "brass": "Latun",
+      "concrete": "Beton",
+      "marble": "Marmar",
+      "glass": "Shisha",
+      "ceramic": "Keramika",
+      "terracotta": "Terrakota",
+      "live_plant": "Jonli o'simlik"
     }
   }
 }

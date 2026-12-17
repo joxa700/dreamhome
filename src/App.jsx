@@ -29,6 +29,9 @@ const PropertyForm = lazy(() => import('./pages/dashboard/seller/PropertyForm'))
 const AdminOverview = lazy(() => import('./pages/dashboard/admin/AdminOverview'));
 const AdminProperties = lazy(() => import('./pages/dashboard/admin/AdminProperties'));
 const AdminUsers = lazy(() => import('./pages/dashboard/admin/AdminUsers'));
+const AdminFurniture = lazy(() => import('./pages/dashboard/admin/AdminFurniture'));
+const FurnitureForm = lazy(() => import('./pages/dashboard/admin/FurnitureForm'));
+const AdminOrders = lazy(() => import('./pages/dashboard/admin/AdminOrders'));
 const LeadsPage = lazy(() => import('./pages/dashboard/LeadsPage'));
 // The 3D tour (and three.js with it) never enters the main bundle.
 const PropertyTour = lazy(() => import('./pages/PropertyTour'));
@@ -118,6 +121,10 @@ export default function App() {
           ['moderation', <Navigate to="/admin/properties?tab=pending" replace />],
           ['users', <AdminUsers />],
           ['leads', <LeadsPage role="admin" />],
+          ['furniture', <AdminFurniture />],
+          ['furniture/new', <FurnitureForm key="new" />],
+          ['furniture/:id/edit', <FurnitureForm key="edit" />],
+          ['orders', <AdminOrders />],
           ['profile', <ProfilePage role="admin" />],
         ])}
 

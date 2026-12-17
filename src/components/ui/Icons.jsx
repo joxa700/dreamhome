@@ -225,3 +225,12 @@ export const ClipboardCheckIcon = make(
     <path d="m9 14 2 2 4-4" />
   </>
 );
+export const BagIcon = make(
+  <>
+    <path d="M5 8h14l-1 12H6z" />
+    <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+  </>
+);
+export const UploadIcon = make(<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4" />);
+export const TrashIcon = make(<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />);
+export const PencilIcon = make(<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />);

@@ -36,7 +36,8 @@ src/
     listings.js           sotuvchi/admin: CRUD, rasm yuklash, moderatsiya, statistika, profil/avatar
     localList.js          localStorage ro'yxatlari: compare (max 3), recent (oxirgi 10)
     staffApi.js           create-staff Edge Function klienti
-    leads.js              send-lead klienti, +998 telefon maskasi, zayavkalar ro'yxati/holati, badge hisoblagichi
+    leads.js              send-lead klienti, +998 telefon maskasi, zayavkalar ro'yxati/holati, badge hisoblagichi (furniture_order'siz)
+    furniture.js          DREAMHOME Interior: jihozlar CRUD, GLB/rasm yuklash (furniture bucket), buyurtmalar, yangi buyurtmalar soni
     images.js             Unsplash o'lcham yordamchisi, marketing rasmlari
   components/
     layout/               Navbar, Footer, UserMenu (Avatar), LanguageSwitcher, Logo
@@ -44,6 +45,7 @@ src/
     about/                ListingJourney (scroll-hikoya, 5 qadam), CityMap (sxematik SVG xarita), LiveStats (count-up),
                           MortgageCalculator (annuitet, stavkani foydalanuvchi kiritadi), Faq
     leads/                LeadForm (PhoneField, honeypot), ContactSellerModal
+    interior/             ModelPreview (admin formasidagi GLB ko'rish, lazy chunk, `ref.snapshot()` → WebP)
     tour/                 floorplan.js (xonalar, devorlar, hammom qoplamasi, mebel joylashuvi — toza ma'lumot),
                           Apartment (qobiq, `shell.grow`), Furniture (Poly Haven GLB + Built), Built.js (o'zimiz modellagan
                           mebel: yumaloq qirrali, material bo'yicha birlashtirilgan), materials.js (PBR to'plamlar, progressiv
@@ -54,14 +56,18 @@ src/
   layouts/                MainLayout (Navbar + Footer + CompareBar), DashboardLayout (sidebar)
   pages/                  Home, Properties, PropertyDetail, PropertyTour, Contact, Compare, About (lazy), auth/*,
                           dashboard/LeadsPage (seller + admin), dashboard/{buyer,seller,admin}/*
+                          admin/AdminFurniture, admin/FurnitureForm, admin/AdminOrders — DREAMHOME Interior
+public/furniture/         demo jihozlar: models/*.glb (meshopt + WebP), thumbs/*.webp, CREDITS.md (Poly Haven, CC0)
+scripts/furniture-assets.mjs  demo GLB'larni Poly Haven'dan yuklab optimallashtiradi (deps package.json'da yo'q, fayl boshida yozilgan)
 public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (ambientCG PBR, 128/512/1024 WebP),
                           env/ (HDRI + deraza ortidagi panorama), CREDITS.md — har bir asset manbasi (hammasi CC0)
   utils/                  format.js, validation.js (i18n kalit qaytaradi), propertyFilters.js
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
   schema.sql              to'liq sxema (idempotent)
-  migrations/             002, 004, 005 (pastga qarang)
+  migrations/             002, 004, 005, 006 (pastga qarang)
   seed/003_demo_properties.sql   21 ta demo e'lon
+  seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy)
   functions/create-staff/ admin uchun xodimlarni boshqarish
   functions/send-lead/    ommaviy zayavka: validatsiya, spam himoyasi, insert, Telegram xabari
 ```
@@ -73,7 +79,7 @@ supabase/
 - Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/forgot-password`. Kirgandan keyin `location.state.from` ga, bo'lmasa rol sahifasiga qaytaradi.
 - `/buyer` — overview, `favorites`, `recent`, `profile`
 - `/seller` — overview, `properties`, `properties/new`, `properties/:id/edit`, `leads?status=`, `profile`
-- `/admin` — overview, `properties?tab=pending|approved|rejected|all`, `users`, `leads?type=&status=`, `profile`
+- `/admin` — overview, `properties?tab=pending|approved|rejected|all`, `users`, `leads?type=&status=`, `furniture?zone=`, `furniture/new`, `furniture/:id/edit`, `orders?status=`, `profile`
 - `ProtectedRoute roles={[...]}` login'ga `state.from` bilan yuboradi.
 
 ## Rollar mantiqi
@@ -93,6 +99,8 @@ supabase/
 | `property_images` | property_id, url, sort_order (0 = muqova) |
 | `favorites` | (user_id, property_id) PK |
 | `leads` | property_id, property_title (snapshot), type (property_inquiry/contact/sell_request), status (new/contacted/closed), name, phone (`+998XXXXXXXXX`), message (≤ 1000), created_at, updated_at |
+| `furniture_products` | name_uz/ru/en, description_uz/ru/en, price_uzs (int, so'm), material (vergul bilan kodlar: `oak,leather`), width_cm, depth_cm, height_cm, zone (living/bedroom/kitchen/office/decor), slot (1–4), model_url, thumbnail_url, variants jsonb `[{name_uz,name_ru,name_en,hex}]` (≤ 8), is_active, created_at, updated_at. Faol mahsulotlar orasida (zone, slot) unikal (`furniture_active_slot_key`) |
+| `leads` (006) | + type `furniture_order`, items jsonb `[{product_id,name,variant,qty,price}]` (price — bir dona, so'm), total_uzs bigint. Buyurtmada items (1–50) va total majburiy |
 | `public_profiles` (view) | sotuvchi/admin ismi va avatari — telefonsiz |
 
 Yordamchi funksiyalar: `is_admin()`, `user_role()` (SECURITY DEFINER, RLS rekursiyasiz).
@@ -100,6 +108,7 @@ Yordamchi funksiyalar: `is_admin()`, `user_role()` (SECURITY DEFINER, RLS rekurs
 Storage bucketlari (public read):
 - `property-images` — yo'l `<user_id>/<property_id>/<uuid>.webp`, max 10 MB, ko'pi bilan 10 ta rasm
 - `avatars` — yo'l `<user_id>/<uuid>.webp`, max 2 MB
+- `furniture` (006) — yo'l `products/<product_id>/<uuid>.glb|.webp`, max 15 MB, yozish faqat admin. Demo jihozlar bucket'da emas, `/furniture/...` (public/) dan beriladi — ularni o'chirishda fayl o'chirilmaydi
 
 ## RLS qoidalari (qisqa)
 
@@ -111,6 +120,7 @@ Storage bucketlari (public read):
 - **favorites:** faqat o'zinikini o'qish/qo'shish/o'chirish; faqat ko'rinadigan e'longa qo'shiladi.
 - **profiles:** o'zinikini o'qish/tahrirlash; admin hammasini.
 - **leads (005):** brauzerdan INSERT yo'q — faqat `send-lead` (service role). Sotuvchi o'z e'lonlarinikini, admin hammasini o'qiydi va **faqat `status`** ni o'zgartiradi (column grant + `protect_lead_fields` triggeri). O'chirish — admin.
+- **furniture_products (006):** hamma `is_active` ni o'qiydi, admin hammasini o'qiydi/yozadi. Furniture buyurtmalari (`leads`) property'siz — faqat admin ko'radi; `items`/`total_uzs` ni hech kim o'zgartira olmaydi (column grant + `protect_lead_fields`).
 - **Storage:** `property-images` ga faqat `<o'z id>/<o'z e'loni id>/` ichiga yuklash; o'chirish — egasi yoki admin. `avatars` — faqat o'z papkasi.
 
 Frontend RLS'ga tayanadi, lekin ommaviy so'rovlar baribir `approved` + `!is_hidden` ni aniq filtrlaydi (`lib/properties.js`), chunki sotuvchi/admin RLS bo'yicha ko'proq ko'radi.
@@ -124,8 +134,10 @@ SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. T
 3. `supabase/seed/003_demo_properties.sql` — demo e'lonlar (`v_email` dagi sotuvchi oldin yaratilgan bo'lishi kerak)
 4. `supabase/migrations/004_day3.sql` — `rejection_reason`, `updated_at`, qayta tasdiqlash triggerlari, RLS yangilanishi, `avatars` bucket
 5. `supabase/migrations/005_leads.sql` — leads: type/status/property_title, brauzerdan insert yopiladi, seller/admin status yangilaydi
+6. `supabase/migrations/006_furniture.sql` — `furniture_products`, leads `furniture_order` + items/total_uzs, `furniture` bucket
+7. `supabase/seed/007_demo_furniture.sql` — 20 ta demo jihoz (qayta ishga tushirsa yangilaydi)
 
-Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (hozircha 004 va 005 schema.sql ga kiritilmagan — schema.sql qayta ishga tushirilsa, 004 va 005 ni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati qaytadi).
+Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (hozircha 004, 005, 006 schema.sql ga kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati qaytadi).
 
 ## Deploy (Vercel)
 
@@ -161,6 +173,7 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
 - Sonli shakllar: `_one` / `_other` (ru da `_few`, `_many` ham). Ko'pligi kerak bo'lmasa, base kalit + `{{count}}` yetadi.
 - Validatorlar matn emas, i18n kalit qaytaradi (`utils/validation.js`, `tError`).
 - Kalit nomlari bo'lim bo'yicha: `nav`, `auth`, `catalog`, `detail`, `property`, `amenities`, `compare`, `favorites`, `recent`, `profile`, `listing.status`, `listingForm`, `seller`, `admin.users`, `admin.properties`, `admin.overview`, `dashboard.<role>`.
+- Jihoz narxi: so'm, `formatUzs(value, t)` → `12 490 000 so'm` / `сум` / `UZS` (`interior.price`). Kalitlar: `interior.*` (zonalar, materiallar), `admin.furniture.*`, `admin.orders.*`.
 - Narx: USD, `formatPrice` (ijara uchun `/oy`). Sana: `formatDate(value, i18n.resolvedLanguage)` → uz `16-dekabr, 2026` (oy nomlari qo'lda, brauzerlarda uz CLDR yo'q), ru `16 декабря 2026 г.`, en `16 December 2026`; vaqt bilan — `formatDateTime`. `Intl.DateTimeFormat` ni `uz` uchun to'g'ridan-to'g'ri ishlatmang.
 
 ## Bajarilgan ishlar
@@ -207,6 +220,12 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - `/about`: missiya, "E'lonning yo'li" (scroll bilan yonadigan 5 qadam + UI illyustratsiyalar), O'zbekiston SVG xaritasi (hover → shahardagi e'lonlar soni, bosish → katalog filtri), jonli statistika (`fetchPlatformStats`), ipoteka kalkulyatori, FAQ, CTA
 - E'lon sahifasida (faqat sotuv) "Ipotekani hisoblash" → `/about?price=<narx>#mortgage`
 - Soxta jamoa, sharh yoki raqamlar yo'q — hamma raqam bazadan, kalkulyatorda bank stavkalari yo'q
+
+**Day 7 — DREAMHOME Interior, 1-bosqich (`Interior phase 1`)**
+- Migratsiya 006, seed 007: 20 ta demo jihoz, har zonada 4 ta, Poly Haven CC0 modellari (eng kattasi ~870 KB, jami 7.4 MB)
+- Admin → Jihozlar: jadval (telefonda kartalar), zona/joy xaritasi, faol toggle, o'chirish (storage bilan); forma: 3 tilda nom/tavsif, narx, o'lcham, material, zona + joy (band joylar ko'rinadi), GLB (15 MB) + jonli 3D ko'rish, rasm yuklash yoki 3D'dan snapshot, rang variantlari
+- Admin → Buyurtmalar: mijoz, telefon, mahsulotlar, jami, holat; sidebar'da yangi buyurtmalar badge'i
+- Hali yo'q: 3D shourum (2-bosqich), savat va `send-lead` da `furniture_order` qabul qilish (3-bosqich)
 
 ## Ochiq ishlar
 

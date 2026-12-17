@@ -1,0 +1,296 @@
+-- =====================================================================
+--  DREAMHOME — seed 007: DREAMHOME Interior demo products (20)
+--  Run after migration 006. Safe to re-run: rows are keyed by fixed ids
+--  and updated in place.
+--
+--  Five zones × four slots, every slot filled. Prices in so'm.
+--  Models and thumbnails ship with the site (public/furniture/, served at
+--  /furniture/...), so nothing has to be uploaded to the bucket for the
+--  demo. Products the admin adds later go to the "furniture" bucket.
+--  Model sources: public/furniture/CREDITS.md (Poly Haven, CC0).
+--
+--  If an admin already put an *active* product into one of these slots,
+--  the insert for that slot fails on furniture_active_slot_key: deactivate
+--  or move that product first.
+-- =====================================================================
+
+insert into public.furniture_products (
+  id, zone, slot, name_uz, name_ru, name_en,
+  description_uz, description_ru, description_en,
+  price_uzs, material, width_cm, depth_cm, height_cm,
+  model_url, thumbnail_url, variants, is_active
+)
+values
+-- ------------------------------------------------------------ living
+(
+  'f0000000-0000-4000-8000-000000000101', 'living', 1,
+  'Chesterfield divani', 'Диван Chesterfield', 'Chesterfield sofa',
+  'Ikki o''rinli klassik divan: qo''lda tikilgan kapiton, buklangan suyanchiqlar va naturallik saqlangan teri. Qattiq qayin karkasi, poroloni yuqori zichlikda.',
+  'Классический двухместный диван: ручная каретная стяжка, скруглённые подлокотники и натуральная кожа. Каркас из массива берёзы, наполнитель — ППУ высокой плотности.',
+  'A classic two-seater with hand-tufted buttons, rolled arms and full-grain leather. Solid birch frame, high-density foam seat.',
+  18900000, 'leather,oak', 181, 82, 71,
+  '/furniture/models/living-chesterfield-sofa.glb', '/furniture/thumbs/living-chesterfield-sofa.webp',
+  '[{"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#1f1d1b"},
+    {"name_uz":"Konyak","name_ru":"Коньяк","name_en":"Cognac","hex":"#8a4b26"},
+    {"name_uz":"Shokolad","name_ru":"Шоколад","name_en":"Chocolate","hex":"#4a2e22"}]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000102', 'living', 2,
+  'Oslo kreslosi', 'Кресло Oslo', 'Oslo armchair',
+  'Eman karkasli past kreslo: keng qo''l tayanchlari, teri o''rindiq va yostiqli suyanchiq. Kitob o''qish va mehmon kutish uchun.',
+  'Низкое кресло на дубовом каркасе: широкие подлокотники, кожаное сиденье и мягкая спинка. Для чтения и приёма гостей.',
+  'A low armchair on an oak frame with wide arms, a leather seat and a cushioned back. Made for reading and for guests.',
+  7490000, 'oak,leather', 82, 99, 102,
+  '/furniture/models/living-armchair-oslo.glb', '/furniture/thumbs/living-armchair-oslo.webp',
+  '[{"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#1c1c1c"},
+    {"name_uz":"Karamel","name_ru":"Карамель","name_en":"Caramel","hex":"#a0693a"},
+    {"name_uz":"Zaytun","name_ru":"Оливковый","name_en":"Olive","hex":"#5b5a3c"}]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000103', 'living', 3,
+  'Beton jurnal stoli', 'Журнальный стол из бетона', 'Concrete coffee table',
+  'Yengil arxitektura betonidan stol usti va eman oyoqlar. Sirti namlik va dog''dan himoyalangan.',
+  'Столешница из облегчённого архитектурного бетона на дубовых опорах. Поверхность защищена от влаги и пятен.',
+  'A lightweight architectural-concrete top on oak legs, sealed against moisture and stains.',
+  4290000, 'concrete,oak', 120, 60, 39,
+  '/furniture/models/living-coffee-table-concrete.glb', '/furniture/thumbs/living-coffee-table-concrete.webp',
+  '[{"name_uz":"Tabiiy eman","name_ru":"Натуральный дуб","name_en":"Natural oak","hex":"#b88a55"},
+    {"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#6b4a2f"}]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000104', 'living', 4,
+  'Teri pufik', 'Кожаный пуф', 'Leather pouf',
+  'Divan yoki kreslo yonidagi oyoq qo''yish uchun yumshoq pufik. Ikki qavatli tikuv, yashirin oyoqchalar.',
+  'Мягкий пуф для ног у дивана или кресла. Двойная отстрочка, скрытые ножки.',
+  'A soft footrest for the sofa or armchair, with double stitching and hidden feet.',
+  2890000, 'leather', 88, 62, 62,
+  '/furniture/models/living-leather-pouf.glb', '/furniture/thumbs/living-leather-pouf.webp',
+  '[{"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#1f1d1b"},
+    {"name_uz":"Konyak","name_ru":"Коньяк","name_en":"Cognac","hex":"#8a4b26"}]',
+  true
+),
+-- ----------------------------------------------------------- bedroom
+(
+  'f0000000-0000-4000-8000-000000000201', 'bedroom', 1,
+  'O''ymakor karavot', 'Резная кровать', 'Carved bed',
+  'Baland bosh qismli, qo''lda o''yilgan eman karavot. 140 × 200 sm matras uchun, ortopedik reykali asos bilan.',
+  'Дубовая кровать с высоким резным изголовьем. Под матрас 140 × 200 см, ортопедическое основание в комплекте.',
+  'An oak bed with a tall hand-carved headboard. Takes a 140 × 200 cm mattress; slatted base included.',
+  24500000, 'oak', 149, 204, 153,
+  '/furniture/models/bedroom-bed-carved.glb', '/furniture/thumbs/bedroom-bed-carved.webp',
+  '[{"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#5a3a24"},
+    {"name_uz":"Qora yong''oq","name_ru":"Тёмный орех","name_en":"Dark walnut","hex":"#3a271c"},
+    {"name_uz":"Asal eman","name_ru":"Медовый дуб","name_en":"Honey oak","hex":"#9a6a3c"}]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000202', 'bedroom', 2,
+  'Klassik tumba', 'Классическая тумба', 'Classic nightstand',
+  'Egilgan oyoqli ochiq tumba: kitob, chiroq va soat uchun joy. Karavot bilan bir to''plamda.',
+  'Открытая тумба на гнутых ножках — место для книги, лампы и часов. В одной серии с кроватью.',
+  'An open nightstand on curved legs, with room for a book, a lamp and a clock. Matches the carved bed.',
+  2650000, 'oak', 57, 42, 70,
+  '/furniture/models/bedroom-nightstand-classic.glb', '/furniture/thumbs/bedroom-nightstand-classic.webp',
+  '[{"name_uz":"Qora yong''oq","name_ru":"Тёмный орех","name_en":"Dark walnut","hex":"#3a271c"},
+    {"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#5a3a24"},
+    {"name_uz":"Asal eman","name_ru":"Медовый дуб","name_en":"Honey oak","hex":"#9a6a3c"}]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000203', 'bedroom', 3,
+  'To''rt tortmali komod', 'Комод с четырьмя ящиками', 'Four-drawer chest',
+  'Massiv eman komod: to''rtta chuqur tortma, yumshoq yopiladigan yo''naltiruvchilar, bronza tutqichlar.',
+  'Комод из массива дуба: четыре глубоких ящика с доводчиками и бронзовые ручки.',
+  'A solid-oak chest with four deep soft-close drawers and bronze handles.',
+  9800000, 'oak,brass', 120, 58, 121,
+  '/furniture/models/bedroom-chest-of-drawers.glb', '/furniture/thumbs/bedroom-chest-of-drawers.webp',
+  '[{"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#5a3a24"},
+    {"name_uz":"Qora yong''oq","name_ru":"Тёмный орех","name_en":"Dark walnut","hex":"#3a271c"},
+    {"name_uz":"Asal eman","name_ru":"Медовый дуб","name_en":"Honey oak","hex":"#9a6a3c"}]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000204', 'bedroom', 4,
+  'Ravoqli oyna', 'Арочное зеркало', 'Arched mirror',
+  'Oltin rangli ramkadagi ravoqli devor oynasi. Komod ustiga yoki yotoqxona kirish qismiga.',
+  'Настенное арочное зеркало в золочёной раме — над комодом или у входа в спальню.',
+  'An arched wall mirror in a gilded frame, for above the chest or by the bedroom door.',
+  1950000, 'brass,glass', 49, 3, 74,
+  '/furniture/models/bedroom-mirror-arched.glb', '/furniture/thumbs/bedroom-mirror-arched.webp',
+  '[]',
+  true
+),
+-- ----------------------------------------------------------- kitchen
+(
+  'f0000000-0000-4000-8000-000000000301', 'kitchen', 1,
+  'Dumaloq bar stoli', 'Круглый барный стол', 'Round bar table',
+  'Diametri 140 sm, balandligi 101 sm bo''lgan baland stol: oshxona orolchasi yoki nonushta burchagi uchun. To''rtta bar stul sig''adi.',
+  'Высокий стол диаметром 140 см и высотой 101 см — для кухонной зоны или уголка для завтрака. Помещаются четыре барных стула.',
+  'A tall table, 140 cm across and 101 cm high, for a kitchen corner or breakfast nook. Seats four bar stools.',
+  6400000, 'oak', 140, 140, 101,
+  '/furniture/models/kitchen-dining-table-round.glb', '/furniture/thumbs/kitchen-dining-table-round.webp',
+  '[{"name_uz":"Tabiiy eman","name_ru":"Натуральный дуб","name_en":"Natural oak","hex":"#b88a55"},
+    {"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#6b4a2f"},
+    {"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#262422"}]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000302', 'kitchen', 2,
+  'Teri ovqat stuli', 'Обеденный стул с кожей', 'Leather dining chair',
+  'Kapitonli baland suyanchiq va eko-teri qoplama. Oyoqlari massiv buk, ostida kigiz qo''yilgan.',
+  'Высокая спинка с каретной стяжкой и обивка из экокожи. Ножки из массива бука с войлочными накладками.',
+  'A tall tufted back in eco-leather on solid beech legs with felt pads.',
+  2190000, 'eco_leather,oak', 43, 58, 97,
+  '/furniture/models/kitchen-dining-chair-leather.glb', '/furniture/thumbs/kitchen-dining-chair-leather.webp',
+  '[{"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#23201e"},
+    {"name_uz":"Kulrang","name_ru":"Серый","name_en":"Grey","hex":"#6b6661"},
+    {"name_uz":"Konyak","name_ru":"Коньяк","name_en":"Cognac","hex":"#8a4b26"}]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000303', 'kitchen', 3,
+  'Yog''och bar stuli', 'Деревянный барный стул', 'Wooden bar stool',
+  'Dumaloq o''rindiqli, oyoq tayanchli bar stuli. Bar stoli bilan bir balandlikda.',
+  'Барный стул с круглым сиденьем и подставкой для ног. По высоте подходит к барному столу.',
+  'A bar stool with a round seat and a foot ring, sized for the round bar table.',
+  1690000, 'oak', 48, 49, 75,
+  '/furniture/models/kitchen-bar-stool.glb', '/furniture/thumbs/kitchen-bar-stool.webp',
+  '[{"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#6b4a2f"},
+    {"name_uz":"Tabiiy eman","name_ru":"Натуральный дуб","name_en":"Natural oak","hex":"#b88a55"},
+    {"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#262422"}]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000304', 'kitchen', 4,
+  'Idish shkafi', 'Буфет', 'Sideboard with hutch',
+  'Ikki qismli bufet: pastda yopiq shkaflar, tepada oynali vitrina. Ziyofat idishlari va choy servizlari uchun.',
+  'Буфет из двух частей: внизу закрытые шкафы, вверху застеклённая витрина. Для праздничной посуды и сервизов.',
+  'A two-part sideboard: closed cupboards below, a glazed display hutch above. For good china and tea sets.',
+  21900000, 'walnut,glass', 202, 67, 224,
+  '/furniture/models/kitchen-sideboard.glb', '/furniture/thumbs/kitchen-sideboard.webp',
+  '[{"name_uz":"Qora yong''oq","name_ru":"Тёмный орех","name_en":"Dark walnut","hex":"#3a271c"},
+    {"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#5a3a24"}]',
+  true
+),
+-- ------------------------------------------------------------ office
+(
+  'f0000000-0000-4000-8000-000000000401', 'office', 1,
+  'Po''lat ish stoli', 'Стальной рабочий стол', 'Steel desk',
+  '200 sm keng ish stoli: ikki tomonida tortmali tumbalar, kukun bo''yoqli po''lat korpus. Ikki monitor bemalol sig''adi.',
+  'Рабочий стол шириной 200 см с тумбами по обеим сторонам, стальной корпус с порошковой покраской. Свободно помещаются два монитора.',
+  'A 200 cm desk with drawer pedestals on both sides in powder-coated steel. Room for two monitors.',
+  8700000, 'metal', 200, 95, 79,
+  '/furniture/models/office-desk-steel.glb', '/furniture/thumbs/office-desk-steel.webp',
+  '[]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000402', 'office', 2,
+  'Aylanuvchi kreslo', 'Вращающееся кресло', 'Swivel lounge chair',
+  'Egilgan faner qobiq ichida yumshoq teri yostiqlar, aylanuvchi to''rt oyoqli asos. Uzoq ishlash va dam olish uchun.',
+  'Мягкие кожаные подушки в гнутой фанерной оболочке на вращающейся четырёхлучевой опоре. Для долгой работы и отдыха.',
+  'Soft leather cushions in a bent-plywood shell on a four-star swivel base. For long work sessions and breaks.',
+  11400000, 'leather,walnut,metal', 101, 119, 117,
+  '/furniture/models/office-lounge-chair-swivel.glb', '/furniture/thumbs/office-lounge-chair-swivel.webp',
+  '[{"name_uz":"Konyak","name_ru":"Коньяк","name_en":"Cognac","hex":"#8a4b26"},
+    {"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#1f1d1b"},
+    {"name_uz":"Shokolad","name_ru":"Шоколад","name_en":"Chocolate","hex":"#4a2e22"}]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000403', 'office', 3,
+  'Loft stellaji', 'Стеллаж в стиле лофт', 'Loft shelving',
+  'Qora po''lat rama va eman tokchalardan iborat keng stellaj, pastida tortmali blok. Kitoblar, papkalar va dekor uchun.',
+  'Широкий стеллаж: чёрная стальная рама, дубовые полки и блок ящиков внизу. Для книг, папок и декора.',
+  'A wide unit with a black steel frame, oak shelves and a drawer block below, for books, files and decor.',
+  7900000, 'metal,oak', 235, 72, 231,
+  '/furniture/models/office-shelving-loft.glb', '/furniture/thumbs/office-shelving-loft.webp',
+  '[{"name_uz":"Tabiiy eman","name_ru":"Натуральный дуб","name_en":"Natural oak","hex":"#b88a55"},
+    {"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#6b4a2f"}]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000404', 'office', 4,
+  'Stol chirog''i', 'Настольная лампа', 'Desk lamp',
+  'Prujinali, istalgan burchakka buriladigan stol chirog''i. Stol chetiga qisqich bilan mahkamlanadi, E27 patron.',
+  'Настольная лампа на пружинном кронштейне, поворачивается под любым углом. Крепится струбциной к краю стола, патрон E27.',
+  'A spring-balanced lamp that holds any angle. Clamps to the edge of the desk; E27 socket.',
+  890000, 'metal', 20, 61, 89,
+  '/furniture/models/office-desk-lamp.glb', '/furniture/thumbs/office-desk-lamp.webp',
+  '[{"name_uz":"Apelsin","name_ru":"Оранжевый","name_en":"Orange","hex":"#d0612b"},
+    {"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#1f1f1f"},
+    {"name_uz":"Oq","name_ru":"Белый","name_en":"White","hex":"#efede8"}]',
+  true
+),
+-- ------------------------------------------------------------- decor
+(
+  'f0000000-0000-4000-8000-000000000501', 'decor', 1,
+  'Alokaziya, sopol tuvakda', 'Алоказия в керамическом горшке', 'Alocasia in a clay pot',
+  'Keng bargli jonli o''simlik, qo''lda yasalgan terrakota tuvakda. Yarim soya va haftasiga bir marta sug''orishni yaxshi ko''radi.',
+  'Живое растение с крупными листьями в терракотовом горшке ручной работы. Любит полутень и полив раз в неделю.',
+  'A live broad-leaf plant in a handmade terracotta pot. Likes partial shade and water once a week.',
+  1250000, 'live_plant,terracotta', 70, 66, 84,
+  '/furniture/models/decor-plant-alocasia.glb', '/furniture/thumbs/decor-plant-alocasia.webp',
+  '[]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000502', 'decor', 2,
+  'Keramik ko''za', 'Керамический кувшин', 'Ceramic jug vase',
+  'Bir dastali qo''lda yasalgan keramik ko''za-guldon. Quruq gullar yoki yolg''iz shox uchun.',
+  'Керамический кувшин-ваза ручной работы с одной ручкой. Для сухоцветов или одной ветки.',
+  'A handmade single-handle ceramic jug, for dried flowers or a single branch.',
+  420000, 'ceramic', 18, 18, 34,
+  '/furniture/models/decor-vase-jug.glb', '/furniture/thumbs/decor-vase-jug.webp',
+  '[{"name_uz":"Sut rang","name_ru":"Молочный","name_en":"Milk","hex":"#ece6da"},
+    {"name_uz":"Qum","name_ru":"Песочный","name_en":"Sand","hex":"#cdb89a"},
+    {"name_uz":"Grafit","name_ru":"Графит","name_en":"Graphite","hex":"#4a4844"}]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000503', 'decor', 3,
+  'Olti shoxli qandil', 'Люстра на шесть рожков', 'Six-arm chandelier',
+  'Mato abajurli, latun rangli olti shoxli qandil. 18–25 m² xonani yoritadi, E14 lampalar.',
+  'Люстра на шесть рожков цвета латуни с тканевыми абажурами. Освещает комнату 18–25 м², лампы E14.',
+  'A brass-finish chandelier with six fabric shades. Lights a room of 18–25 m²; E14 bulbs.',
+  5600000, 'brass,linen', 68, 62, 85,
+  '/furniture/models/decor-chandelier.glb', '/furniture/thumbs/decor-chandelier.webp',
+  '[]',
+  true
+),
+(
+  'f0000000-0000-4000-8000-000000000504', 'decor', 4,
+  'Stol ramkasi', 'Настольная рамка', 'Standing picture frame',
+  'Oq yog''och ramka, 13 × 18 sm surat uchun. Tokcha yoki tumba ustiga qo''yiladi.',
+  'Белая деревянная рамка для фото 13 × 18 см — на полку или тумбу.',
+  'A white wooden frame for a 13 × 18 cm print, for a shelf or a nightstand.',
+  290000, 'oak,glass', 10, 22, 27,
+  '/furniture/models/decor-picture-frame.glb', '/furniture/thumbs/decor-picture-frame.webp',
+  '[{"name_uz":"Oq","name_ru":"Белый","name_en":"White","hex":"#f1ede4"},
+    {"name_uz":"Tabiiy eman","name_ru":"Натуральный дуб","name_en":"Natural oak","hex":"#b88a55"}]',
+  true
+)
+on conflict (id) do update set
+  zone           = excluded.zone,
+  slot           = excluded.slot,
+  name_uz        = excluded.name_uz,
+  name_ru        = excluded.name_ru,
+  name_en        = excluded.name_en,
+  description_uz = excluded.description_uz,
+  description_ru = excluded.description_ru,
+  description_en = excluded.description_en,
+  price_uzs      = excluded.price_uzs,
+  material       = excluded.material,
+  width_cm       = excluded.width_cm,
+  depth_cm       = excluded.depth_cm,
+  height_cm      = excluded.height_cm,
+  model_url      = excluded.model_url,
+  thumbnail_url  = excluded.thumbnail_url,
+  variants       = excluded.variants,
+  is_active      = excluded.is_active;
+
+-- Check:
+--   select zone, count(*) from public.furniture_products where is_active group by zone order by zone;

@@ -8,6 +8,8 @@ import { supabase } from './supabase';
  */
 
 export const LEAD_TYPES = ['property_inquiry', 'contact', 'sell_request'];
+// Furniture orders are leads too (migration 006) but have their own admin page.
+export const ORDER_TYPE = 'furniture_order';
 export const LEAD_STATUSES = ['new', 'contacted', 'closed'];
 export const MESSAGE_MAX = 1000;
 
@@ -89,6 +91,7 @@ export async function fetchLeads() {
       'id, type, status, name, phone, message, property_id, property_title, created_at, updated_at, ' +
         'property:properties(id, title, price, listing_type, city, district, status, is_hidden, property_images(url, sort_order))'
     )
+    .neq('type', ORDER_TYPE)
     .order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []).map((lead) => {
@@ -112,6 +115,7 @@ export async function fetchNewLeadsCount() {
   const { count, error } = await supabase
     .from('leads')
     .select('id', { count: 'exact', head: true })
+    .neq('type', ORDER_TYPE)
     .eq('status', 'new');
   if (error) throw error;
   return count ?? 0;

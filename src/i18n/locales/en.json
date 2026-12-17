@@ -240,7 +240,9 @@
         "properties": "Listings",
         "users": "Users",
         "leads": "Leads",
-        "profile": "My profile"
+        "profile": "My profile",
+        "furniture": "Furniture",
+        "orders": "Orders"
       },
       "stats": {
         "pending": "Awaiting moderation",
@@ -250,7 +252,8 @@
     },
     "loadError": "Couldn't load the data",
     "pendingBadge": "Listings waiting for review: {{count}}",
-    "newLeadsBadge": "New leads: {{count}}"
+    "newLeadsBadge": "New leads: {{count}}",
+    "newOrdersBadge": "New orders: {{count}}"
   },
   "admin": {
     "users": {
@@ -396,6 +399,144 @@
       "confirmDelete": {
         "title": "Delete this listing?",
         "text": "“{{title}}”, its photos and favorites entries will be deleted for good"
+      }
+    },
+    "furniture": {
+      "title": "Furniture",
+      "subtitle": "Furniture and decor of the 3D showroom: 5 zones with 4 spots each. Active products are shown on the site.",
+      "add": "Add product",
+      "back": "Back to furniture",
+      "zoneLabel": "Zone",
+      "allZones": "All zones",
+      "search": "Search by name",
+      "slotFree": "Free",
+      "slotN": "Spot {{slot}}",
+      "slotTakenBy": "Taken: {{name}}",
+      "activeLabel": "“{{name}}” is live on the site",
+      "optional": "optional",
+      "notFound": "Product not found",
+      "emptyFiltered": "No products match this filter",
+      "empty": {
+        "title": "No products yet",
+        "text": "Add the first product with its 3D model, price and colours"
+      },
+      "cols": {
+        "product": "Product",
+        "zone": "Zone",
+        "slot": "Spot",
+        "price": "Price",
+        "active": "Active",
+        "actions": "Actions"
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "confirmDelete": {
+        "title": "Delete this product?",
+        "text": "“{{name}}” will be removed from the catalogue, and its 3D model and image from storage. This cannot be undone."
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "price": "Price",
+        "width": "Width, cm",
+        "depth": "Depth, cm",
+        "height": "Height, cm",
+        "material": "Material",
+        "zone": "Zone",
+        "slot": "Showroom spot",
+        "active": "Show on the site",
+        "thumbnail": "Thumbnail"
+      },
+      "placeholders": {
+        "name_uz": "Masalan, Chesterfield divani",
+        "name_ru": "Например, Диван Chesterfield",
+        "name_en": "e.g. Chesterfield sofa",
+        "cm": "cm"
+      },
+      "form": {
+        "newTitle": "New product",
+        "editTitle": "Edit product",
+        "subtitle": "Write the name and description in all three languages, upload the 3D model and pick its showroom spot",
+        "language": "Language",
+        "langMissing": "No name in this language",
+        "names": "Name and description",
+        "namesHint": "A name is required in all three languages; the description is optional",
+        "details": "Price and size",
+        "placement": "Showroom spot",
+        "placementHint": "Each zone has 4 spots. A spot holds one active product",
+        "activeHint": "A switched-off product is hidden from the site and does not hold a spot",
+        "model": "3D model and image",
+        "modelHint": "A GLB file up to {{mb}} MB. Rotate it with the mouse to check it",
+        "noModel": "No 3D model uploaded yet",
+        "dropModel": "Drop a GLB file here",
+        "modelSaved": "Saved model",
+        "modelRules": ".glb only, up to {{mb}} MB",
+        "fileSize": "{{mb}} MB",
+        "choose": "Choose file",
+        "replace": "Replace",
+        "rotateHint": "Drag to rotate",
+        "noThumb": "Take a shot of the 3D view or upload an image",
+        "snapshot": "Use the 3D view",
+        "uploadThumb": "Upload image",
+        "variants": "Colour variants",
+        "variantsHint": "Upholstery or wood colour: a name in all three languages and a colour code",
+        "noVariants": "No variants: the product comes in one colour",
+        "save": "Save changes",
+        "create": "Add product"
+      },
+      "variant": {
+        "add": "Add colour",
+        "color": "Colour",
+        "hex": "Colour code",
+        "name": "Colour name ({{lang}})",
+        "placeholder_uz": "Konyak",
+        "placeholder_ru": "Коньяк",
+        "placeholder_en": "Cognac",
+        "remove": "Remove colour"
+      },
+      "saving": {
+        "model": "Uploading model…",
+        "thumb": "Uploading image…",
+        "save": "Saving…"
+      },
+      "toast": {
+        "created": "Product added",
+        "updated": "Product saved",
+        "deleted": "Product deleted",
+        "activated": "Product is live on the site",
+        "deactivated": "Product hidden from the site",
+        "snapshot": "Image taken from the 3D view"
+      },
+      "errors": {
+        "fix": "Fill in the marked fields",
+        "generic": "Could not save. Please try again.",
+        "files": "The product was deleted, but its files could not be removed from storage",
+        "slotTaken": "Another active product already holds this spot. Pick another spot or switch that one off first.",
+        "slot": "Pick a spot",
+        "price": "Enter the price in UZS as a whole number",
+        "size": "A whole number from 1 to 1000 cm",
+        "modelRequired": "Upload a 3D model",
+        "modelBroken": "The model could not be opened. Check that the GLB file is not damaged.",
+        "modelType": ".glb 3D models only",
+        "modelSize": "The model must be {{mb}} MB or less",
+        "thumbRequired": "A thumbnail is needed: take one from the 3D view or upload an image",
+        "thumbType": "JPG, PNG or WebP images only",
+        "thumbSize": "The image must be {{mb}} MB or less",
+        "variant": "Fill in the colour code and the name in all three languages"
+      }
+    },
+    "orders": {
+      "title": "Orders",
+      "subtitle": "Furniture orders from the DREAMHOME Interior showroom",
+      "search": "Search by name, phone or product",
+      "qtyPrice": "{{qty}} × {{price}}",
+      "total": "Total, {{count}} pcs",
+      "emptyFiltered": "No orders match this filter",
+      "empty": {
+        "title": "No orders yet",
+        "text": "When a customer checks out in the showroom, the order appears here"
       }
     }
   },
@@ -1105,6 +1246,36 @@
       "title": "Have questions?",
       "text": "Write us your question or send a request to sell your property — our team will call you back.",
       "button": "Write to us"
+    }
+  },
+  "interior": {
+    "brand": "DREAMHOME Interior",
+    "price": "{{amount}} UZS",
+    "currency": "UZS",
+    "dimensions": "{{w}} × {{d}} × {{h}} cm",
+    "zones": {
+      "living": "Living room",
+      "bedroom": "Bedroom",
+      "kitchen": "Kitchen",
+      "office": "Study",
+      "decor": "Decor"
+    },
+    "materials": {
+      "oak": "Oak",
+      "walnut": "Walnut",
+      "leather": "Full-grain leather",
+      "eco_leather": "Eco-leather",
+      "velvet": "Velvet",
+      "linen": "Linen",
+      "boucle": "Bouclé",
+      "metal": "Metal",
+      "brass": "Brass",
+      "concrete": "Concrete",
+      "marble": "Marble",
+      "glass": "Glass",
+      "ceramic": "Ceramic",
+      "terracotta": "Terracotta",
+      "live_plant": "Live plant"
     }
   }
 }

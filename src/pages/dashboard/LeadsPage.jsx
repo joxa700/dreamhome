@@ -22,7 +22,7 @@ const STATUS_STYLES = {
 };
 const STATUS_DOTS = { new: 'bg-gold', contacted: 'bg-[#5c9a6b]', closed: 'bg-muted' };
 
-function LeadStatusBadge({ status }) {
+export function LeadStatusBadge({ status }) {
   const { t } = useTranslation();
   return (
     <span
@@ -34,7 +34,7 @@ function LeadStatusBadge({ status }) {
   );
 }
 
-function StatusSwitch({ value, onChange, busy }) {
+export function StatusSwitch({ value, onChange, busy }) {
   const { t } = useTranslation();
   return (
     <div role="radiogroup" aria-label={t('leads.dashboard.statusLabel')} className="inline-flex rounded-full border border-beige bg-ivory p-1">

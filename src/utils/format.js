@@ -4,6 +4,13 @@ const DATE_LOCALES = { ru: 'ru-RU', en: 'en-GB' };
 
 export const formatUsd = (value) => usd.format(Number(value) || 0);
 
+/** 12490000 → "12 490 000" (no-break spaces, the way prices in so'm are written). */
+export const groupDigits = (value) =>
+  String(Math.round(Number(value) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+
+/** "12 490 000 so'm" · "12 490 000 сум" · "12 490 000 UZS" */
+export const formatUzs = (value, t) => t('interior.price', { amount: groupDigits(value) });
+
 /** "$125,000" for sale, "$800/oy" (/мес, /mo) for rent. */
 export function formatPrice(price, listingType, t) {
   const amount = formatUsd(price);

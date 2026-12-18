@@ -3,7 +3,7 @@
  * /login?next=<where they were going>, and comes back there after logging in.
  */
 
-export const AUTH_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
+export const AUTH_PATHS = ['/login', '/register', '/forgot-password', '/reset-password', '/verify-email'];
 
 /** Only same-site paths: "/x?y#z" — never "//evil.com", "/\evil.com" or an auth page. */
 export function safeNext(raw) {

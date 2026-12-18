@@ -154,25 +154,41 @@
       "subtitle": "A buyer account lets you save homes and keep track of them",
       "submit": "Register",
       "haveAccount": "Already have an account?",
-      "loginLink": "Log in",
-      "checkEmailTitle": "Check your email",
-      "checkEmailText": "A confirmation link was sent to {{email}}. Click it, then log in."
+      "loginLink": "Log in"
     },
     "forgot": {
       "title": "Reset password",
-      "subtitle": "Enter your email and we will send you a reset link",
-      "submit": "Send link",
-      "sentTitle": "Link sent",
-      "sentText": "If {{email}} is registered, a password reset link has been sent to it",
-      "back": "Back to log in"
+      "subtitle": "Enter your email and we will send you a 6-digit code to reset your password",
+      "submit": "Send code",
+      "back": "Back to log in",
+      "codeTitle": "Enter the code",
+      "codeSubtitle": "If {{email}} is registered, we sent a 6-digit code to it."
     },
     "reset": {
       "title": "New password",
       "subtitle": "Set a new password for your account",
       "submit": "Save password",
-      "invalidTitle": "Invalid link",
-      "invalidText": "The reset link has expired or is invalid. Please request a new one.",
-      "requestNew": "Request a new link"
+      "invalidTitle": "Reset has expired",
+      "invalidText": "No password reset session was found, or it has expired. Request a new code.",
+      "requestNew": "Request a new code"
+    },
+    "google": "Continue with Google",
+    "or": "or",
+    "code": {
+      "label": "Verification code",
+      "digit": "Digit {{n}} of the code",
+      "submit": "Verify",
+      "resend": "Send the code again",
+      "resendIn": "Send the code again — {{seconds}} s",
+      "resent": "A new code has been sent",
+      "spamHint": "No email? Check your Spam folder."
+    },
+    "verify": {
+      "title": "Confirm your email",
+      "subtitle": "We sent a 6-digit code to {{email}}. Enter it below.",
+      "unverified": "Your account is not confirmed yet. We sent a new code to your email.",
+      "wrongEmail": "Wrong address?",
+      "changeEmail": "Register again"
     }
   },
   "validation": {
@@ -187,17 +203,21 @@
   },
   "errors": {
     "invalidCredentials": "Incorrect email or password",
-    "emailNotConfirmed": "Your email is not confirmed yet. Click the link in your inbox.",
+    "emailNotConfirmed": "Your email is not confirmed yet. Enter the code we emailed you.",
     "userExists": "An account with this email already exists",
     "weakPassword": "This password is too weak. Choose a stronger one.",
     "samePassword": "The new password must differ from the old one",
     "rateLimit": "Too many attempts. Please try again shortly.",
     "network": "Could not reach the server. Check your internet connection.",
-    "sessionMissing": "No session found. Open the reset link again.",
+    "sessionMissing": "No session found. Start the password reset again.",
     "config": "Supabase is not configured: check the keys in your .env file",
     "generic": "Something went wrong. Please try again.",
     "profileMissingTitle": "Profile not found",
-    "profileMissingText": "No profile exists for your account. Check the database setup or contact support."
+    "profileMissingText": "No profile exists for your account. Check the database setup or contact support.",
+    "codeInvalid": "The code is wrong or has expired. Check it and try again, or request a new one.",
+    "codeIncomplete": "Enter all 6 digits of the code",
+    "googleDisabled": "Google sign-in is not set up yet. Please use your email for now.",
+    "oauth": "Could not sign in with Google. Please try again."
   },
   "dashboard": {
     "panel": "Control panel",

@@ -18,6 +18,7 @@ import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
+import VerifyEmail from './pages/auth/VerifyEmail';
 // Dashboards load on demand: charts and image compression stay out of the public bundle.
 const named = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })));
 const DashboardSection = named(() => import('./pages/dashboard/DashboardPages'), 'DashboardSection');
@@ -105,6 +106,7 @@ export default function App() {
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
           <Route path="forgot-password" element={<ForgotPassword />} />
+          <Route path="verify-email" element={<VerifyEmail />} />
         </Route>
         <Route path="reset-password" element={<ResetPassword />} />
 

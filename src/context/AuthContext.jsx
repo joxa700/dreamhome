@@ -9,11 +9,7 @@ export const ROLE_HOME = { buyer: '/buyer', seller: '/seller', admin: '/admin' }
 export const roleHome = (role) => ROLE_HOME[role] || '/';
 
 async function fetchProfile(userId) {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select(PROFILE_COLUMNS)
-    .eq('id', userId)
-    .maybeSingle();
+  const { data, error } = await supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -35,6 +31,9 @@ export function AuthProvider({ children }) {
   // True after a deliberate logout: the guard then sends to a plain /login
   // instead of /login?next=<the page the user left>.
   const [signedOut, setSignedOut] = useState(false);
+  // True while a password-reset code is being turned into a session: the
+  // guest-only pages then send to /reset-password, not to the dashboard.
+  const [recovering, setRecovering] = useState(false);
   // Remember which user the loaded profile belongs to, so there is never a
   // render where a session exists but the profile is silently "missing".
   const [profileState, setProfileState] = useState({ userId: null, data: null });
@@ -138,16 +137,79 @@ export function AuthProvider({ children }) {
 
   const signOut = useCallback(async () => {
     setSignedOut(true);
+    setRecovering(false);
     await supabase.auth.signOut();
     setProfileState({ userId: null, data: null });
   }, []);
 
+  /**
+   * Sends the "Reset password" email. Its template shows {{ .Token }} (a
+   * 6-digit code); the link (if the template keeps one) still opens /reset-password.
+   */
   const resetPassword = useCallback(async (email) => {
     assertConfigured();
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     if (error) throw error;
+  }, []);
+
+  /** Sign-up code from the "Confirm signup" email → session (GuestRoute then follows ?next=). */
+  const verifySignupCode = useCallback(async (email, token) => {
+    assertConfigured();
+    setRememberMe(true);
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'signup' });
+    if (error) throw error;
+  }, []);
+
+  /** Sends the sign-up code again (Supabase allows one email per address per minute by default). */
+  const resendSignupCode = useCallback(async (email) => {
+    assertConfigured();
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/login` },
+    });
+    if (error) throw error;
+  }, []);
+
+  /** Password-reset code → a recovery session; the guest pages then open /reset-password. */
+  const verifyResetCode = useCallback(async (email, token) => {
+    assertConfigured();
+    setRememberMe(false); // a recovery session should not outlive the browser
+    setRecovering(true);
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'recovery' });
+    if (error) {
+      setRecovering(false);
+      throw error;
+    }
+  }, []);
+
+  /**
+   * Google sign-in. Checks first that the provider is switched on (otherwise
+   * Supabase would show a bare JSON error page), then leaves for Google.
+   * Back at /login?next=…, detectSessionInUrl exchanges the PKCE code.
+   */
+  const signInWithGoogle = useCallback(async (next) => {
+    assertConfigured();
+    const settings = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: import.meta.env.VITE_SUPABASE_KEY },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    if (settings && !settings.external?.google) {
+      const err = new Error('Google provider is not enabled');
+      err.code = 'google_disabled';
+      throw err;
+    }
+    setRememberMe(true);
+    const redirectTo = `${window.location.origin}/login${next ? `?next=${encodeURIComponent(next)}` : ''}`;
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
+    });
+    if (error) throw error;
+    window.location.assign(data.url);
   }, []);
 
   const updatePassword = useCallback(async (password) => {
@@ -164,14 +226,36 @@ export function AuthProvider({ children }) {
       role: profile?.role ?? null,
       loading: initializing || profileLoading,
       signedOut,
+      recovering,
       signIn,
       signUp,
       signOut,
+      signInWithGoogle,
+      verifySignupCode,
+      resendSignupCode,
       resetPassword,
+      verifyResetCode,
       updatePassword,
       refreshProfile,
     }),
-    [session, profile, initializing, profileLoading, signedOut, signIn, signUp, signOut, resetPassword, updatePassword, refreshProfile]
+    [
+      session,
+      profile,
+      initializing,
+      profileLoading,
+      signedOut,
+      recovering,
+      signIn,
+      signUp,
+      signOut,
+      signInWithGoogle,
+      verifySignupCode,
+      resendSignupCode,
+      resetPassword,
+      verifyResetCode,
+      updatePassword,
+      refreshProfile,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

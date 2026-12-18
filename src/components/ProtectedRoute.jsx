@@ -42,10 +42,12 @@ export default function ProtectedRoute({ roles, children }) {
 
 /** Only for visitors who are NOT logged in (login, register, forgot password): after login → ?next=, else the role's home. */
 export function GuestRoute() {
-  const { session, profile, loading } = useAuth();
+  const { session, profile, loading, recovering } = useAuth();
   const location = useLocation();
 
   if (loading) return <BrandLoader />;
+  // A password-reset code was just accepted: set the new password first.
+  if (session && recovering) return <Navigate to="/reset-password" replace />;
   if (session && profile) {
     return <Navigate to={nextFrom(location) || roleHome(profile.role)} replace />;
   }

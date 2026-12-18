@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import AuthLayout from './AuthLayout';
 import { withNext } from '../../lib/authRedirect';
+import CodeStep, { markCodeSent } from './CodeStep';
 import { Alert, SubmitButton, TextField } from '../../components/ui/FormControls';
 import { authErrorKey, tError, validateEmail } from '../../utils/validation';
 
 export default function ForgotPassword() {
   const { t } = useTranslation();
-  const { resetPassword } = useAuth();
+  const { resetPassword, verifyResetCode } = useAuth();
   const location = useLocation();
 
   const [email, setEmail] = useState('');
@@ -28,6 +29,7 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       await resetPassword(email);
+      markCodeSent('recovery', email);
       setSentTo(email.trim());
     } catch (e2) {
       setSubmitError(t(authErrorKey(e2)));
@@ -42,10 +44,21 @@ export default function ForgotPassword() {
     </Link>
   );
 
+  // Step 2: the code from the "Reset password" email. Success gives a recovery
+  // session and <GuestRoute> opens /reset-password for the new password.
   if (sentTo) {
     return (
-      <AuthLayout title={t('auth.forgot.sentTitle')} footer={backLink}>
-        <Alert type="success">{t('auth.forgot.sentText', { email: sentTo })}</Alert>
+      <AuthLayout
+        title={t('auth.forgot.codeTitle')}
+        subtitle={t('auth.forgot.codeSubtitle', { email: sentTo })}
+        footer={backLink}
+      >
+        <CodeStep
+          type="recovery"
+          email={sentTo}
+          onVerify={(code) => verifyResetCode(sentTo, code)}
+          onResend={() => resetPassword(sentTo)}
+        />
       </AuthLayout>
     );
   }

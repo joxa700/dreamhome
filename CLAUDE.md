@@ -10,7 +10,7 @@ Foydalanuvchi bilan muloqot tili — o'zbekcha.
 - Tailwind CSS 4 (`@tailwindcss/vite`, sozlamalar `src/index.css` dagi `@theme` ichida — `tailwind.config` fayli yo'q)
 - framer-motion (sahifa/modal animatsiyalari, `MotionConfig reducedMotion="user"`)
 - i18next + react-i18next + browser-languagedetector
-- Supabase: Postgres + RLS, Auth (PKCE), Storage, Edge Function (`create-staff`, Deno)
+- Supabase: Postgres + RLS, Auth (PKCE; email + parol 6 xonali kod bilan, Google OAuth), Storage, Edge Function (`create-staff`, Deno)
 - recharts (admin grafiklari), browser-image-compression (rasmlarni brauzerda WebP ga siqish) — ikkalasi ham faqat kerak bo'lganda yuklanadi
 - three + @react-three/fiber + @react-three/drei — faqat 3D chunk'larda (`TourCanvas`, `ShowroomCanvas`, `ModelPreview`), asosiy paketga tushmaydi
 - @react-three/postprocessing + postprocessing (N8AO, Bloom, ACES, Vignette, SMAA) — alohida `Effects` chunk'i, tur ekranga chiqqandan keyin yuklanadi
@@ -28,7 +28,7 @@ src/
   App.jsx                 marshrutlar; dashboard sahifalari React.lazy bilan
   main.jsx                provayderlar: Router > Auth > MotionConfig > Toast > Favorites > Cart
   index.css               dizayn tokenlari va .btn / .card-lux / .input-lux kabi klasslar
-  context/                AuthContext (session, profile, role), FavoritesContext, CartContext (Interior savati, localStorage `dh_cart`)
+  context/                AuthContext (session, profile, role; signInWithGoogle, verifySignupCode, resendSignupCode, verifyResetCode, `recovering`), FavoritesContext, CartContext (Interior savati, localStorage `dh_cart`)
   hooks/useCompare.js     taqqoslash ro'yxati + toastlar
   lib/
     supabase.js           klient; "Meni eslab qol" (localStorage / sessionStorage)
@@ -62,8 +62,10 @@ src/
                           quality.js (Yuqori/O'rta, three'siz), Effects (postprocessing, shourum ham ishlatadi),
                           TourCanvas (sahna, kamera, quyosh/HDRI/chiroqlar), TourLoader (three'siz)
     dashboard/DashboardUI.jsx   PageHeader, StatCard, StatusBadge, EmptyState, ConfirmModal, FilterTabs
-    ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, BrandLoader (sessiya tiklanguncha butun ekran), ImageWithFallback
+    ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, OtpInput (6 katak, paste), BrandLoader (sessiya tiklanguncha butun ekran), ImageWithFallback
   layouts/                MainLayout (Navbar + Footer + CompareBar), DashboardLayout (sidebar)
+  pages/auth/             Login, Register, VerifyEmail (`/verify-email`), ForgotPassword (pochta → kod), ResetPassword (yangi parol),
+                          CodeStep (kod + 60 s qayta yuborish, sessionStorage), GoogleButton, AuthLayout
   pages/                  Home, Properties, PropertyDetail, PropertyTour, Interior (lazy), Contact, Compare, About (lazy), auth/*,
                           dashboard/LeadsPage (seller + admin), dashboard/{buyer,seller,admin}/*
                           admin/AdminFurniture, admin/FurnitureForm, admin/AdminOrders — DREAMHOME Interior
@@ -77,7 +79,8 @@ public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
   schema.sql              to'liq sxema (idempotent)
-  migrations/             002, 004, 005, 006, 008, 009 (pastga qarang)
+  migrations/             002, 004, 005, 006, 008, 009, 010 (pastga qarang)
+  templates/              confirm-signup.html, reset-password.html — Supabase email shablonlari ({{ .Token }}, uz/ru/en), dashboard'ga qo'lda
   seed/003_demo_properties.sql   21 ta demo e'lon
   seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy), o'rindiqlarda `variant_material`
   functions/create-staff/ admin uchun xodimlarni boshqarish
@@ -86,14 +89,14 @@ supabase/
 
 ## Marshrutlar
 
-- **Butun sayt login talab qiladi.** Mehmon faqat `/login`, `/register`, `/forgot-password`, `/reset-password` ni ochadi; boshqa har qanday yo'l
+- **Butun sayt login talab qiladi.** Mehmon faqat `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` ni ochadi; boshqa har qanday yo'l
   (404 ham) → `/login?next=<yo'l+query+hash>`, kirgach (yoki ro'yxatdan o'tgach) o'sha yerga qaytadi (`next` bo'lmasa — rol sahifasi).
   Auth holati yuklanguncha `App` faqat `BrandLoader` ni chizadi (hech narsa miltillamaydi). Ataylab chiqishda (`signOut` → `signedOut`) — oddiy `/login`, `next`siz.
   Mehmon navbari: logo + til + Kirish / Ro'yxatdan o'tish (telefonda faqat logo + til — sahifaning o'zi forma); footer'da havolalar yo'q, CompareBar yo'q.
 - Kirgan foydalanuvchi uchun: `/`, `/properties`, `/properties/:id`, `/compare`, `/about` (`?price=` + `#mortgage` → kalkulyator shu narx bilan), `/contact` (`?type=sell` → sotish arizasi)
 - `/properties/:id/tour` — to'liq ekranli 3D tur, MainLayout'dan tashqarida, faqat `has_3d_tour = true` uchun
 - `/interior` — DREAMHOME Interior 3D shourumi (to'liq ekran, MainLayout'dan tashqarida), navbar'da "Interior"; savat va aqlli kassa shu sahifada
-- Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/forgot-password`. Kirgandan keyin `?next=` ga, bo'lmasa rol sahifasiga qaytaradi. Auth sahifalari orasidagi havolalar `next` ni saqlaydi (`withNext`).
+- Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/verify-email`, `/forgot-password`. `recovering` (parol kodi qabul qilindi) → `/reset-password`. Kirgandan keyin `?next=` ga, bo'lmasa rol sahifasiga qaytaradi. Auth sahifalari orasidagi havolalar `next` ni saqlaydi (`withNext`).
 - `/buyer` — overview, `favorites`, `recent`, `profile`
 - `/seller` — overview, `properties`, `properties/new`, `properties/:id/edit`, `leads?status=`, `profile`
 - `/admin` — overview, `properties?tab=pending|approved|rejected|all`, `users`, `leads?type=&status=`, `furniture?zone=`, `furniture/new`, `furniture/:id/edit`, `orders?status=`, `profile`
@@ -102,7 +105,12 @@ supabase/
 ## Rollar mantiqi
 
 - `profiles.role`: `buyer | seller | admin`.
-- **Ommaviy ro'yxatdan o'tish faqat `buyer` yaratadi.** `handle_new_user` triggeri metadata'dagi rolni e'tiborsiz qoldiradi (migratsiya 002).
+- **Ommaviy ro'yxatdan o'tish faqat `buyer` yaratadi** (email ham, Google ham). `handle_new_user` triggeri metadata'dagi rolni e'tiborsiz qoldiradi,
+  ism `full_name`/`name`, avatar `avatar_url`/`picture` (faqat https) dan (migratsiya 010; production'da 002 qo'llanmagan ekan — 010 tuzatdi).
+- **Auth oqimlari:** ro'yxatdan o'tish → `/verify-email` (6 xonali kod, `verifyOtp type 'signup'`, `resend`, 60 s taymer); tasdiqlanmagan login →
+  yangi kod + `/verify-email` (`notice: 'unverified'`); parolni tiklash → `/forgot-password` da kod (`type 'recovery'`) → `/reset-password`;
+  Google → `signInWithOAuth` (avval `/auth/v1/settings` da provider yoqilganini tekshiradi), qaytish `/login?next=...`, PKCE kodni `detectSessionInUrl` almashtiradi.
+  Pochta manzili URL'ga yozilmaydi (router state + sessionStorage `dh_verify_email`).
 - **Sotuvchini (xodimni) faqat admin ochadi** — Admin → Foydalanuvchilar → "Xodim qo'shish" → `create-staff` Edge Function (`list | create | deactivate | activate | delete`). Funksiya JWT'ni o'zi tekshiradi (gateway'da `verify_jwt` o'chiq, `supabase/config.jsonc`), chaqiruvchi `admin` bo'lishi shart, service role bilan ishlaydi. Deactivate — auth ban + sotuvchining barcha e'lonlari `is_hidden = true`.
 - **Admin faqat SQL orqali tayinlanadi:** `update public.profiles set role = 'admin' where id = (select id from auth.users where email = '...');`
 - `protect_profile_role` triggeri: foydalanuvchi o'z rolini o'zgartira olmaydi.
@@ -156,8 +164,9 @@ SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. T
 7. `supabase/migrations/008_interior_checkout.sql` — `furniture_products.variant_material`, `leads.address`, `protect_lead_fields` yangilanishi
 8. `supabase/seed/007_demo_furniture.sql` — 20 ta demo jihoz (qayta ishga tushirsa yangilaydi; 008 dan keyin — `variant_material` ustuni kerak)
 9. `supabase/migrations/009_auth_required.sql` — butun sayt login talab qiladi: anon katalog, rasm, `public_profiles`, jihozlarni o'qimaydi
+10. `supabase/migrations/010_oauth_signup.sql` — `handle_new_user`: har doim buyer, Google ismi/avatari
 
-Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (hozircha 004, 005, 006, 008, 009 schema.sql ga kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
+Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (010 schema.sql ga kiritilgan; 004, 005, 006, 008, 009 kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
 
 ## Deploy (Vercel)
 
@@ -307,6 +316,15 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Sinov: mehmon (13 ta yo'l → login, `next` saqlanadi, `//evil.com` rad etiladi), anon REST/Function → 401/42501, ro'yxatdan o'tish → `next`,
   login → `/interior`, logout → `/login`; 1440px va 390px (toshishsiz). Vaqtinchalik test akkaunt o'chirildi
 
+**Day 12 — Google + email kod (`Google + email code auth`)**
+- Login/Register: "Google bilan davom etish" (provider o'chiq bo'lsa — tushunarli xato), `?next=` saqlanadi; OAuth `?error=` → xabar
+- Ro'yxatdan o'tish va parolni tiklash havola o'rniga 6 xonali kod bilan: `OtpInput` (6 katak, paste/autofill, Backspace, strelkalar),
+  avtomatik yuborish, 60 s qayta yuborish taymeri (qayta yuklashda ham), noto'g'ri/eskirgan kod xabari; tasdiqlanmagan login → kod ekrani
+- Migratsiya 010 (production'ga qo'llandi): trigger har doim buyer + Google ismi/avatari — eski trigger metadata'dagi `seller` ni qabul qilardi
+- Email shablonlari `supabase/templates/` (uz/ru/en bitta xatda, katta kod)
+- Sinov: trigger (Google metadata + soxta `role: seller` → buyer), kod ekrani (paste, terish, xato, taymer, qayta yuborish), tiklash
+  oqimi (noto'g'ri kod), tasdiqlanmagan login → `/verify-email?next=`, 390px. To'g'ri kod bilan oxirigacha sinalmagan (pochtaga kirish yo'q)
+
 ## Ochiq ishlar
 
 - Bazada test buyurtma bor (Day 10, ism "TEST buyurtma (Claude)") — Admin → Buyurtmalar'da ko'rib, kerak bo'lmasa o'chiring
@@ -317,6 +335,9 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Shourum faqat Intel HD 530 va headless Chromium'da sinaldi — haqiqiy telefon (iOS Safari, Android) va o'rta noutbukda FPS tekshirilmagan
 - 3D tur hozircha bitta kvartira modeli (flagship rejasi) — har bir `has_3d_tour` e'lon shu modelni ko'rsatadi
 - 3D tur assetlarini qayta tayyorlash skripti repoda yo'q (gltf-transform simplify/meshopt/WebP, sharp bilan tekstura to'plamlari) — tartib `public/tour/CREDITS.md` da
+- Supabase dashboard sozlamalari kerak (kodda emas): Confirm email ON, Email OTP length 6, shablonlar, Google provider, Redirect URLs
+  (`https://<domen>/**`, `http://localhost:5173/**`), custom SMTP (standart SMTP faqat jamoa a'zolariga va soatiga 2 ta xat)
+- Google va to'g'ri kod bilan to'liq oqim haqiqiy pochta/Google akkaunt bilan sinalmagan
 - Storage bucketlari hali URL orqali ommaviy (rasm/GLB havolasini bilgan mehmon ochadi) — to'liq yopish uchun private bucket + signed URL kerak
 - Telegram oqimi migratsiya 005 va secretlar qo'yilgandan keyin haqiqiy bot bilan sinalishi kerak
 - Asosiy JS paket ~950 KB / 287 KB gzip (Vite ogohlantiradi); umumiy three chunk'i ~1.05 MB / 282 KB gzip + Effects ~380 KB / 185 KB gzip, faqat tur yoki shourum ochilganda.

@@ -56,6 +56,9 @@ export function authErrorKey(error) {
   const msg = (error.message || '').toLowerCase();
 
   if (code === 'config') return 'errors.config';
+  if (code === 'google_disabled') return 'errors.googleDisabled';
+  if (code === 'otp_expired' || code === 'otp_invalid' || msg.includes('token has expired or is invalid'))
+    return 'errors.codeInvalid';
   if (code === 'invalid_credentials' || msg.includes('invalid login credentials')) return 'errors.invalidCredentials';
   if (code === 'email_not_confirmed' || msg.includes('email not confirmed')) return 'errors.emailNotConfirmed';
   if (code === 'user_already_exists' || code === 'email_exists' || msg.includes('already registered'))

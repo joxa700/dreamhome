@@ -12,7 +12,12 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
         {/* Photo panel: a real home, text on the dark lower edge */}
         <div className="relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col lg:justify-end">
           <div aria-hidden className="absolute inset-0">
-            <ImageWithFallback src={sized(SITE_IMAGES.house, 1000)} alt="" showLabel={false} className="h-full w-full" />
+            <ImageWithFallback
+              src={sized(SITE_IMAGES.house, 1000)}
+              alt=""
+              showLabel={false}
+              className="h-full w-full"
+            />
           </div>
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
           <motion.div
@@ -29,7 +34,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
         {/* Form */}
         <div className="p-7 sm:p-12">
           <h1 className="text-3xl sm:text-4xl">{title}</h1>
-          {subtitle && <p className="mt-3 text-ink-soft">{subtitle}</p>}
+          {subtitle && <p className="mt-3 text-ink-soft [overflow-wrap:anywhere]">{subtitle}</p>}
           <div className="mt-8">{children}</div>
           {footer && <div className="mt-8 border-t border-beige pt-6 text-center text-sm text-ink-soft">{footer}</div>}
         </div>

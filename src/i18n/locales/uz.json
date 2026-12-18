@@ -154,25 +154,41 @@
       "subtitle": "Xaridor hisobi — yoqqan uylarni saqlash va kabinetdan kuzatib borish uchun",
       "submit": "Ro'yxatdan o'tish",
       "haveAccount": "Hisobingiz bormi?",
-      "loginLink": "Kirish",
-      "checkEmailTitle": "Pochtangizni tekshiring",
-      "checkEmailText": "{{email}} manziliga tasdiqlash havolasi yuborildi. Havolani bosing, so'ng tizimga kiring."
+      "loginLink": "Kirish"
     },
     "forgot": {
       "title": "Parolni tiklash",
-      "subtitle": "Elektron pochtangizni kiriting — sizga tiklash havolasini yuboramiz",
-      "submit": "Havolani yuborish",
-      "sentTitle": "Havola yuborildi",
-      "sentText": "Agar {{email}} ro'yxatdan o'tgan bo'lsa, unga parolni tiklash havolasi yuborildi",
-      "back": "Kirish sahifasiga qaytish"
+      "subtitle": "Elektron pochtangizni kiriting — parolni tiklash uchun 6 xonali kod yuboramiz",
+      "submit": "Kod yuborish",
+      "back": "Kirish sahifasiga qaytish",
+      "codeTitle": "Kodni kiriting",
+      "codeSubtitle": "Agar {{email}} ro'yxatdan o'tgan bo'lsa, unga 6 xonali kod yubordik."
     },
     "reset": {
       "title": "Yangi parol",
       "subtitle": "Hisobingiz uchun yangi parol o'rnating",
       "submit": "Parolni saqlash",
-      "invalidTitle": "Havola yaroqsiz",
-      "invalidText": "Tiklash havolasi eskirgan yoki noto'g'ri. Yangi havola so'rang.",
-      "requestNew": "Yangi havola so'rash"
+      "invalidTitle": "Tiklash muddati tugagan",
+      "invalidText": "Parolni tiklash sessiyasi topilmadi yoki eskirgan. Yangi kod so'rang.",
+      "requestNew": "Yangi kod so'rash"
+    },
+    "google": "Google bilan davom etish",
+    "or": "yoki",
+    "code": {
+      "label": "Tasdiqlash kodi",
+      "digit": "Kodning {{n}}-raqami",
+      "submit": "Tasdiqlash",
+      "resend": "Kodni qayta yuborish",
+      "resendIn": "Kodni qayta yuborish — {{seconds}} s",
+      "resent": "Yangi kod yuborildi",
+      "spamHint": "Xat kelmadimi? «Spam» papkasini tekshiring."
+    },
+    "verify": {
+      "title": "Pochtangizni tasdiqlang",
+      "subtitle": "{{email}} manziliga 6 xonali kod yubordik. Uni quyida kiriting.",
+      "unverified": "Hisobingiz hali tasdiqlanmagan. Pochtangizga yangi kod yubordik.",
+      "wrongEmail": "Pochta noto'g'rimi?",
+      "changeEmail": "Qaytadan ro'yxatdan o'ting"
     }
   },
   "validation": {
@@ -187,17 +203,21 @@
   },
   "errors": {
     "invalidCredentials": "Elektron pochta yoki parol noto'g'ri",
-    "emailNotConfirmed": "Elektron pochtangiz hali tasdiqlanmagan. Pochtangizdagi havolani bosing.",
+    "emailNotConfirmed": "Elektron pochtangiz hali tasdiqlanmagan. Pochtangizga yuborilgan kodni kiriting.",
     "userExists": "Bu elektron pochta bilan hisob allaqachon mavjud",
     "weakPassword": "Parol juda oddiy. Kuchliroq parol tanlang.",
     "samePassword": "Yangi parol eskisidan farq qilishi kerak",
     "rateLimit": "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring.",
     "network": "Serverga ulanib bo'lmadi. Internet aloqasini tekshiring.",
-    "sessionMissing": "Sessiya topilmadi. Tiklash havolasini qaytadan oching.",
+    "sessionMissing": "Sessiya topilmadi. Parolni tiklashni qaytadan boshlang.",
     "config": "Supabase sozlanmagan: .env faylidagi kalitlarni tekshiring",
     "generic": "Nimadir xato ketdi. Qayta urinib ko'ring.",
     "profileMissingTitle": "Profil topilmadi",
-    "profileMissingText": "Hisobingiz uchun profil yaratilmagan. Ma'lumotlar bazasi sozlanganini tekshiring yoki qo'llab-quvvatlash xizmatiga murojaat qiling."
+    "profileMissingText": "Hisobingiz uchun profil yaratilmagan. Ma'lumotlar bazasi sozlanganini tekshiring yoki qo'llab-quvvatlash xizmatiga murojaat qiling.",
+    "codeInvalid": "Kod noto'g'ri yoki muddati o'tgan. Tekshirib qayta kiriting yoki yangi kod so'rang.",
+    "codeIncomplete": "6 xonali kodni to'liq kiriting",
+    "googleDisabled": "Google orqali kirish hali sozlanmagan. Hozircha elektron pochta bilan kiring.",
+    "oauth": "Google orqali kirib bo'lmadi. Qayta urinib ko'ring."
   },
   "dashboard": {
     "panel": "Boshqaruv paneli",

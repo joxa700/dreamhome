@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import AuthLayout from './AuthLayout';
 import { withNext } from '../../lib/authRedirect';
+import GoogleButton from './GoogleButton';
+import { markCodeSent } from './CodeStep';
+import { rememberVerifyEmail } from './VerifyEmail';
 import { Alert, PasswordField, SubmitButton, TextField } from '../../components/ui/FormControls';
 import {
   authErrorKey,
@@ -18,13 +21,13 @@ import {
 export default function Register() {
   const { t } = useTranslation();
   const location = useLocation();
+  const navigate = useNavigate();
   const { signUp } = useAuth();
 
   const [form, setForm] = useState({ fullName: '', email: '', password: '', confirm: '' });
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [sentTo, setSentTo] = useState('');
 
   const update = (field) => (e) => {
     setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -46,28 +49,19 @@ export default function Register() {
     setLoading(true);
     try {
       const result = await signUp(form);
-      // If email confirmation is off, the user is now logged in and
-      // <GuestRoute> redirects to /buyer automatically.
+      // Confirm email is on: Supabase mailed a 6-digit code → the code screen.
+      // (If it were off, the user is logged in now and <GuestRoute> moves on.)
       if (result.needsConfirmation) {
-        setSentTo(form.email.trim());
-        setLoading(false);
+        const email = form.email.trim();
+        rememberVerifyEmail(email);
+        markCodeSent('signup', email);
+        navigate(withNext('/verify-email', location), { state: { email } });
       }
     } catch (err) {
       setSubmitError(t(authErrorKey(err)));
       setLoading(false);
     }
   };
-
-  if (sentTo) {
-    return (
-      <AuthLayout title={t('auth.register.checkEmailTitle')}>
-        <Alert type="success">{t('auth.register.checkEmailText', { email: sentTo })}</Alert>
-        <Link to={withNext('/login', location)} className="btn btn-primary mt-8 w-full">
-          {t('auth.register.loginLink')}
-        </Link>
-      </AuthLayout>
-    );
-  }
 
   return (
     <AuthLayout
@@ -82,9 +76,9 @@ export default function Register() {
         </>
       }
     >
+      <GoogleButton onError={setSubmitError} />
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <Alert>{submitError}</Alert>
-
 
         <TextField
           label={t('auth.fields.fullName')}

@@ -54,7 +54,8 @@ grant execute on function public.user_role() to anon, authenticated;
 --    Every signup is a 'buyer'; metadata role is ignored completely.
 --    Sellers (staff) are created by an admin via the "create-staff"
 --    Edge Function; admins are set manually in the DB.
---    (Same as supabase/migrations/002_buyer_only_signup.sql.)
+--    Google sign-in: full_name / name and avatar_url / picture are copied.
+--    (Same as supabase/migrations/010_oauth_signup.sql.)
 -- ---------------------------------------------------------------------
 create or replace function public.handle_new_user()
 returns trigger
@@ -62,12 +63,21 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+  avatar text := nullif(trim(coalesce(meta ->> 'avatar_url', meta ->> 'picture')), '');
 begin
-  insert into public.profiles (id, full_name, phone, role)
+  -- Only an https picture (Google's lh3.googleusercontent.com) becomes the avatar.
+  if avatar is not null and avatar !~ '^https://' then
+    avatar := null;
+  end if;
+
+  insert into public.profiles (id, full_name, phone, avatar_url, role)
   values (
     new.id,
-    nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
-    nullif(trim(new.raw_user_meta_data ->> 'phone'), ''),
+    left(nullif(trim(coalesce(meta ->> 'full_name', meta ->> 'name')), ''), 120),
+    nullif(trim(meta ->> 'phone'), ''),
+    avatar,
     'buyer'
   )
   on conflict (id) do nothing;

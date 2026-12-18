@@ -1,17 +1,14 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import AuthLayout from './AuthLayout';
 import { nextFrom, withNext } from '../../lib/authRedirect';
+import GoogleButton from './GoogleButton';
+import { markCodeSent } from './CodeStep';
+import { rememberVerifyEmail } from './VerifyEmail';
 import { Alert, PasswordField, SubmitButton, TextField } from '../../components/ui/FormControls';
-import {
-  authErrorKey,
-  compactErrors,
-  tError,
-  validateEmail,
-  validateLoginPassword,
-} from '../../utils/validation';
+import { authErrorKey, compactErrors, tError, validateEmail, validateLoginPassword } from '../../utils/validation';
 
 const NOTICES = {
   reset: 'auth.login.resetDone',
@@ -20,12 +17,16 @@ const NOTICES = {
 
 export default function Login() {
   const { t } = useTranslation();
-  const { signIn } = useAuth();
+  const { signIn, resendSignupCode } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const [form, setForm] = useState({ email: '', password: '', remember: true });
   const [errors, setErrors] = useState({});
-  const [submitError, setSubmitError] = useState('');
+  // Back from Google with ?error=… (denied consent, provider error).
+  const [submitError, setSubmitError] = useState(() =>
+    /[?&#]error=/.test(location.search + location.hash) ? t('errors.oauth') : '',
+  );
   const [loading, setLoading] = useState(false);
 
   const notice = NOTICES[location.state?.notice];
@@ -53,6 +54,19 @@ export default function Login() {
       // On success <GuestRoute> goes to ?next=, else by role: buyer → /buyer, seller → /seller, admin → /admin.
       await signIn(form);
     } catch (err) {
+      // Registered but never entered the code: send a fresh one and open the code screen.
+      if (authErrorKey(err) === 'errors.emailNotConfirmed') {
+        const email = form.email.trim();
+        try {
+          await resendSignupCode(email);
+          markCodeSent('signup', email);
+        } catch {
+          // Too soon after the last email: the code screen still works, with "send again" later.
+        }
+        rememberVerifyEmail(email);
+        navigate(withNext('/verify-email', location), { state: { email, notice: 'unverified' } });
+        return;
+      }
       setSubmitError(t(authErrorKey(err)));
       setLoading(false);
     }
@@ -65,12 +79,16 @@ export default function Login() {
       footer={
         <>
           {t('auth.login.noAccount')}{' '}
-          <Link to={withNext('/register', location)} className="font-medium text-ink underline-offset-4 hover:underline">
+          <Link
+            to={withNext('/register', location)}
+            className="font-medium text-ink underline-offset-4 hover:underline"
+          >
             {t('auth.login.registerLink')}
           </Link>
         </>
       }
     >
+      <GoogleButton onError={setSubmitError} />
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {notice && <Alert type="success">{t(notice)}</Alert>}
         {required && <Alert type="info">{t('auth.login.required')}</Alert>}
@@ -103,7 +121,10 @@ export default function Login() {
             />
             {t('auth.login.remember')}
           </label>
-          <Link to={withNext('/forgot-password', location)} className="text-ink-soft underline-offset-4 hover:text-ink hover:underline">
+          <Link
+            to={withNext('/forgot-password', location)}
+            className="text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+          >
             {t('auth.login.forgot')}
           </Link>
         </div>

@@ -5,13 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import AuthLayout from './AuthLayout';
 import Spinner from '../../components/ui/Spinner';
 import { Alert, PasswordField, SubmitButton } from '../../components/ui/FormControls';
-import {
-  authErrorKey,
-  compactErrors,
-  tError,
-  validateConfirm,
-  validateNewPassword,
-} from '../../utils/validation';
+import { authErrorKey, compactErrors, tError, validateConfirm, validateNewPassword } from '../../utils/validation';
 
 /**
  * Reached from the email link. Supabase exchanges the code in the URL for a

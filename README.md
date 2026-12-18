@@ -12,6 +12,10 @@ UI languages: Uzbek (default), Russian, English.
 
 ## Features
 
+**Accounts**
+- Sign up with email + password and confirm with a 6-digit code from the email (resend after 60 s), or continue with Google. Password reset also works with a 6-digit code. Every new account is a buyer.
+- Email templates for the codes are in `supabase/templates/` (uz/ru/en in one email).
+
 **Login required**
 - The whole site is for logged-in users. A guest only sees login, sign-up and password reset; any other page sends them to `/login?next=<page>` and back there after login.
 - Enforced in the database too (migration 009): the `anon` role cannot read listings, photos, staff profiles or furniture, and `send-lead` rejects calls without a user token.
@@ -95,7 +99,7 @@ Edge Functions ── create-staff (admin)
 - **Storage buckets** (`property-images`, `avatars`, `furniture`) are public to read by URL (the URLs are only found through the protected API). Writes are limited to the owner's own folder, or to admins only.
 - 3D code lives in lazy chunks, so the main bundle carries no three.js.
 
-The full schema is in `supabase/schema.sql`. Later changes are in `supabase/migrations/` (002, 004, 005, 006, 008, 009, run in that order). Demo data is in `supabase/seed/`.
+The full schema is in `supabase/schema.sql`. Later changes are in `supabase/migrations/` (002, 004, 005, 006, 008, 009, 010, run in that order). Demo data is in `supabase/seed/`.
 
 ---
 
@@ -122,6 +126,7 @@ Database (Supabase Dashboard → SQL Editor), in order:
 7. `supabase/migrations/008_interior_checkout.sql`
 8. `supabase/seed/007_demo_furniture.sql`
 9. `supabase/migrations/009_auth_required.sql`
+10. `supabase/migrations/010_oauth_signup.sql`
 
 Make yourself an admin:
 

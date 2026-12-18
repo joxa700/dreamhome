@@ -639,7 +639,14 @@ html.theme-fade *::after {
     fill 0.35s ease,
     stroke 0.35s ease !important;
 }
-/* "Dark mode wipe": the new snapshot is revealed through an ink-blob mask (ThemeContext animates --ink-mask). */
+/* While the theme flips: nothing may transition or animate, or hundreds of elements would animate twice. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+  animation-play-state: paused !important;
+}
+/* "Dark mode wipe": the old snapshot stays put, the new one is revealed by a clip-path animation (inkWipe.js). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -650,10 +657,8 @@ html.theme-fade *::after {
 }
 ::view-transition-new(root) {
   z-index: 2;
-  mask-image: var(--ink-mask, none);
-  -webkit-mask-image: var(--ink-mask, none);
-  mask-size: 100% 100%;
-  -webkit-mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-  -webkit-mask-repeat: no-repeat;
+}
+html.theme-switching::view-transition-new(root) {
+  clip-path: circle(0 at 50% 50%);
+  will-change: clip-path;
 }

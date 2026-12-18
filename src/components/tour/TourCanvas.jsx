@@ -1,4 +1,5 @@
 import { lazy, Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useThemeSwitching } from '../../lib/inkWipe';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Html, Lightformer, OrbitControls, PerformanceMonitor, useProgress } from '@react-three/drei';
 import {
@@ -618,6 +619,7 @@ function Progress({ ready, title }) {
 /* ---------------------------------------------------------------- scene */
 
 export default function TourCanvas({ mode, room, night, quality, reducedMotion, roomLabel, goLabel, onEnterRoom, onReady, onSlow, title }) {
+  const themeSwitching = useThemeSwitching();
   const [flying, setFlying] = useState(false);
   const [ready, setReady] = useState(false);
   const handleReady = useCallback(() => {
@@ -645,6 +647,7 @@ export default function TourCanvas({ mode, room, night, quality, reducedMotion, 
   return (
     <>
     <Canvas
+      frameloop={themeSwitching ? 'never' : 'always'}
       dpr={[1, dpr]}
       shadows={{ type: PCFShadowMap }}
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: ACESFilmicToneMapping, stencil: false }}

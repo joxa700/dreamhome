@@ -13,6 +13,7 @@ import { DRESSING_COLLIDERS, STAND_SIZE, aimPoints, featurePlacement, standPlace
 import { loadTextureSize } from '../tour/materials';
 import { HDR_URL, prepareHdr, skyUrl } from '../tour/sky';
 import { QUALITY } from '../tour/quality';
+import { useThemeSwitching } from '../../lib/inkWipe';
 
 /*
  * The DREAMHOME Interior showroom scene. Lazy-loaded with three.js; the
@@ -233,6 +234,7 @@ export default function ShowroomCanvas({
   onSlow,
   onCanvas,
 }) {
+  const themeSwitching = useThemeSwitching();
   const q = QUALITY[quality];
   const coarse = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches ?? false, []);
   const maxDpr = coarse ? Math.min(q.dpr, 1.25) : q.dpr;
@@ -342,7 +344,7 @@ export default function ShowroomCanvas({
 
   return (
     <Canvas
-      frameloop={paused ? 'never' : 'always'}
+      frameloop={paused || themeSwitching ? 'never' : 'always'}
       dpr={[1, dpr]}
       shadows={{ type: PCFShadowMap }}
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: ACESFilmicToneMapping, stencil: false }}

@@ -408,7 +408,7 @@ export default function AdminProperties() {
                     className="aspect-[4/3]"
                     imgClassName="transition-transform duration-700 group-hover:scale-[1.03]"
                   />
-                  <span className="absolute right-2 bottom-2 rounded-full bg-ink/75 px-2 py-0.5 text-[0.65rem] text-white">
+                  <span className="absolute right-2 bottom-2 rounded-full bg-black/75 px-2 py-0.5 text-[0.65rem] text-white">
                     {p.images.length}
                   </span>
                 </button>

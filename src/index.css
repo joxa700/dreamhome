@@ -9,11 +9,51 @@
   --color-muted: #77726a;
   --color-gold: #b8975a;
   --color-gold-dark: #977a44;
+  /* Theme-aware roles: cards/inputs, text on a solid ink fill, an always-dark band. */
+  --color-surface: #ffffff;
+  --color-on-ink: #ffffff;
+  --color-band: #1f1f1f;
+  --color-primary-hover: #000000;
 
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------------------------------------------------------- Dark theme
+   Every colour utility reads these variables, so flipping them re-themes the site.
+   Set by ThemeProvider (class on <html>); auth pages never get the class. */
+html.dark {
+  color-scheme: dark;
+  --color-ivory: #12100e;
+  --color-surface: #1b1815;
+  --color-beige: #2c2721;
+  --color-beige-dark: #3d362d;
+  --color-ink: #f3efe7;
+  --color-ink-soft: #cdc7bb;
+  --color-muted: #a09a8d;
+  --color-gold: #b8975a;
+  --color-gold-dark: #d0b37c;
+  --color-on-ink: #17140f;
+  --color-band: #25211b;
+  --color-primary-hover: #ffffff;
+}
+/* Re-lights a subtree (the paper receipt stays paper in the dark theme). */
+.theme-light,
+html.dark .theme-light {
+  color-scheme: light;
+  --color-ivory: #faf8f3;
+  --color-surface: #ffffff;
+  --color-beige: #e8dfd0;
+  --color-beige-dark: #d8ccb7;
+  --color-ink: #1f1f1f;
+  --color-ink-soft: #4a4844;
+  --color-muted: #77726a;
+  --color-gold: #b8975a;
+  --color-gold-dark: #977a44;
+  --color-on-ink: #ffffff;
+  color: var(--color-ink);
 }
 
 @layer base {
@@ -111,10 +151,10 @@
 
   .btn-primary {
     background-color: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink);
   }
   .btn-primary:not(:disabled):hover {
-    background-color: #000;
+    background-color: var(--color-primary-hover);
   }
 
   .btn-outline {
@@ -124,7 +164,7 @@
   }
   .btn-outline:not(:disabled):hover {
     background-color: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink);
   }
 
   .btn-gold {
@@ -144,8 +184,8 @@
   }
 
   .card-lux {
-    background-color: #fff;
-    border: 1px solid rgb(232 223 208 / 0.9);
+    background-color: var(--color-surface);
+    border: 1px solid color-mix(in srgb, var(--color-beige) 90%, transparent);
     border-radius: 1.25rem;
     box-shadow: 0 1px 2px rgb(31 31 31 / 0.03);
   }
@@ -154,7 +194,7 @@
     width: 100%;
     border-radius: 0.75rem;
     border: 1px solid var(--color-beige-dark);
-    background-color: #fff;
+    background-color: var(--color-surface);
     padding: 0.8rem 1rem;
     font-size: 0.95rem;
     color: var(--color-ink);
@@ -240,7 +280,7 @@
     min-height: 44px;
     padding: 0.45rem 0.95rem;
     border-radius: 9999px;
-    background-color: rgb(255 255 255 / 0.92);
+    background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
     border: 1px solid var(--color-beige);
     box-shadow: 0 10px 30px -14px rgb(31 31 31 / 0.35);
     backdrop-filter: blur(6px);
@@ -255,7 +295,7 @@
   .tour-label:hover {
     transform: translateY(-2px);
     background-color: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink);
   }
   .tour-label:active {
     transform: scale(0.97);
@@ -315,8 +355,8 @@
   }
 
   .tour-panel {
-    background-color: rgb(255 255 255 / 0.88);
-    border: 1px solid rgb(232 223 208 / 0.9);
+    background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-beige) 90%, transparent);
     box-shadow: 0 18px 40px -24px rgb(31 31 31 / 0.4);
     backdrop-filter: blur(10px);
   }
@@ -387,7 +427,7 @@
     height: 20px;
     width: 20px;
     border-radius: 9999px;
-    background: #fff;
+    background: var(--color-surface);
     border: 1.5px solid var(--color-gold-dark);
     box-shadow: 0 2px 6px rgb(31 31 31 / 0.15);
     transition: transform 0.25s var(--ease-lux);
@@ -396,7 +436,7 @@
     height: 18px;
     width: 18px;
     border-radius: 9999px;
-    background: #fff;
+    background: var(--color-surface);
     border: 1.5px solid var(--color-gold-dark);
   }
   .range-lux:hover::-webkit-slider-thumb,
@@ -415,6 +455,9 @@
     --color-beige: rgb(255 255 255 / 0.13);
     --color-beige-dark: rgb(255 255 255 / 0.2);
     --color-gold-dark: #c9a96b;
+    --color-ivory: #faf8f3;
+    --color-surface: #1b1815;
+    --color-on-ink: #17140f;
     color: var(--color-ink);
   }
   .auth-dark ::selection {
@@ -551,4 +594,66 @@
   .auth-dark .glass-card .btn.py-3\.5 {
     padding-block: 0.7rem;
   }
+}
+
+/* ---------------------------------------------------------- Dark theme: fixed-hex status colours
+   Alerts, badges and chips were written with light hex values; remap them (unlayered so they beat utilities). */
+html.dark [class~="bg-[#fbf1ef]"],
+html.dark [class~="bg-[#fbecea]"] { background-color: rgb(180 72 60 / 0.18); }
+html.dark [class~="hover:bg-[#fbf1ef]"]:hover { background-color: rgb(180 72 60 / 0.18); }
+html.dark [class~="bg-[#f6efe0]"],
+html.dark [class~="bg-[#f7f2e6]"],
+html.dark [class~="bg-[#f3ead8]"] { background-color: rgb(184 151 90 / 0.16); }
+html.dark [class~="bg-[#e9f1ea]"],
+html.dark [class~="bg-[#eef4ef]"] { background-color: rgb(92 154 107 / 0.18); }
+html.dark [class~="bg-[#ecebe8]"],
+html.dark [class~="bg-[#e9e4da]"] { background-color: var(--color-beige); }
+html.dark [class~="border-[#e7c3bd]"],
+html.dark [class~="border-[#d9a49c]"] { border-color: rgb(224 122 108 / 0.4); }
+html.dark [class~="border-[#d9cfb4]"] { border-color: rgb(184 151 90 / 0.4); }
+html.dark [class~="border-[#b4483c]"] { border-color: #d9776a; }
+html.dark [class~="text-[#b4483c]"],
+html.dark [class~="text-[#a2473c]"],
+html.dark [class~="text-[#9a3f34]"],
+html.dark [class~="text-[#8f3a30]"],
+html.dark [class~="hover:text-[#a2473c]"]:hover { color: #f0a094; }
+html.dark [class~="text-[#3f6b4a]"] { color: #86c796; }
+html.dark [class~="text-[#5e4d28]"],
+html.dark [class~="text-[#7a5f2b]"] { color: #e0c78f; }
+html.dark [class~="fill-[#b4483c]"] { fill: #f0a094; }
+html.dark input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-ink);
+  box-shadow: 0 0 0 1000px var(--color-surface) inset;
+}
+
+/* ---------------------------------------------------------- Theme switch */
+/* Fallback (no View Transitions): colours ease for a moment. */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease,
+    fill 0.35s ease,
+    stroke 0.35s ease !important;
+}
+/* "Dark mode wipe": the new snapshot is revealed through an ink-blob mask (ThemeContext animates --ink-mask). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+  mask-image: var(--ink-mask, none);
+  -webkit-mask-image: var(--ink-mask, none);
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
 }

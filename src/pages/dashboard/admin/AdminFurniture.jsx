@@ -74,7 +74,7 @@ function SlotMap({ items }) {
                   key={slot}
                   title={p ? localized(p, 'name', i18n.resolvedLanguage) : t('admin.furniture.slotFree')}
                   className={`flex h-8 items-center justify-center rounded-lg text-xs tabular-nums ${
-                    p ? 'bg-ink text-white' : 'border border-dashed border-beige-dark text-muted'
+                    p ? 'bg-ink text-on-ink' : 'border border-dashed border-beige-dark text-muted'
                   }`}
                 >
                   {slot}

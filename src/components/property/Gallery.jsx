@@ -166,7 +166,7 @@ export default function Gallery({ images, title }) {
           </AnimatePresence>
         </button>
         {images.length > 0 && (
-          <span className="pointer-events-none absolute right-4 bottom-4 inline-flex items-center gap-2 rounded-full bg-ink/75 px-4 py-2 text-xs text-white backdrop-blur">
+          <span className="pointer-events-none absolute right-4 bottom-4 inline-flex items-center gap-2 rounded-full bg-black/75 px-4 py-2 text-xs text-white backdrop-blur">
             <ExpandIcon className="h-4 w-4" />
             {t('detail.gallery.photos', { count: images.length })}
           </span>

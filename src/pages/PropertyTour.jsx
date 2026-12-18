@@ -64,7 +64,7 @@ function Segmented({ label, options, value, onChange, compact = false }) {
           aria-checked={value === key}
           onClick={() => onChange(key)}
           className={`flex min-h-10 items-center justify-center gap-2 rounded-full px-3.5 text-xs font-medium transition-colors duration-200 sm:px-4 ${
-            value === key ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'
+            value === key ? 'bg-ink text-on-ink' : 'text-ink-soft hover:text-ink'
           } ${compact ? '' : 'flex-1 sm:flex-none'}`}
         >
           {Icon && <Icon className="h-4 w-4" />}
@@ -217,7 +217,7 @@ export default function PropertyTour() {
           <Link
             to={`/properties/${id}`}
             aria-label={t('tour.back')}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-transform duration-300 hover:-translate-y-px active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink transition-transform duration-300 hover:-translate-y-px active:scale-95"
           >
             <ChevronLeftIcon className="h-5 w-5" />
           </Link>
@@ -296,8 +296,8 @@ export default function PropertyTour() {
                   onClick={() => enterRoom(r.id)}
                   className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs transition-colors duration-200 ${
                     active
-                      ? 'border-ink bg-ink text-white'
-                      : 'border-beige bg-white text-ink-soft hover:border-beige-dark hover:text-ink'
+                      ? 'border-ink bg-ink text-on-ink'
+                      : 'border-beige bg-surface text-ink-soft hover:border-beige-dark hover:text-ink'
                   }`}
                 >
                   {roomLabel(r.id)}

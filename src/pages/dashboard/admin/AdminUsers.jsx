@@ -14,7 +14,7 @@ import { formatDate } from '../../../utils/format';
 const FILTERS = ['all', 'buyer', 'seller', 'admin'];
 
 const ROLE_BADGE = {
-  admin: 'bg-ink text-white',
+  admin: 'bg-ink text-on-ink',
   seller: 'bg-[#f3ead8] text-gold-dark',
   buyer: 'bg-ivory text-ink-soft',
 };
@@ -166,7 +166,7 @@ export default function AdminUsers() {
               onClick={() => setFilter(f)}
               aria-pressed={filter === f}
               className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${
-                filter === f ? 'border-ink bg-ink text-white' : 'border-beige bg-white text-ink-soft hover:border-ink/40'
+                filter === f ? 'border-ink bg-ink text-on-ink' : 'border-beige bg-surface text-ink-soft hover:border-ink/40'
               }`}
             >
               {t(`admin.users.filters.${f}`)}

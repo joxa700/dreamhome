@@ -16,7 +16,7 @@ export default function LanguageSwitcher({ className = '', tone = 'light' }) {
       role="group"
       aria-label={t('nav.language')}
       className={`relative inline-flex items-center rounded-full border p-0.5 ${
-        dark ? 'border-white/20 bg-black/25 backdrop-blur-md' : 'border-beige bg-white/70'
+        dark ? 'border-white/20 bg-black/25 backdrop-blur-md' : 'border-beige bg-surface/70'
       } ${className}`}
     >
       {LANGUAGES.map((lng) => {
@@ -32,7 +32,7 @@ export default function LanguageSwitcher({ className = '', tone = 'light' }) {
               active
                 ? dark
                   ? 'text-[#17140f]'
-                  : 'text-white'
+                  : 'text-on-ink'
                 : dark
                   ? 'text-white/70 hover:text-white'
                   : 'text-ink-soft hover:text-ink'

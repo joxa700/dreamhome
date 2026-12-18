@@ -64,7 +64,7 @@ function Receipt({ order, lng }) {
   return (
     <div className="relative mx-auto w-full max-w-[21rem]">
       {/* the kiosk's slot */}
-      <div className="relative z-10 mx-auto h-4 w-[88%] rounded-full bg-ink shadow-[inset_0_2px_4px_rgb(0_0_0/0.6)]">
+      <div className="relative z-10 mx-auto h-4 w-[88%] rounded-full bg-band shadow-[inset_0_2px_4px_rgb(0_0_0/0.6)]">
         <span className="absolute inset-x-3 -top-1 h-[3px] rounded-full bg-gold" />
       </div>
       <div className="-mt-2 overflow-hidden px-[6%] pb-2 [filter:drop-shadow(0_10px_12px_rgb(31_31_31/0.16))]">
@@ -72,7 +72,7 @@ function Receipt({ order, lng }) {
           initial={reduced ? false : { y: '-100%' }}
           animate={{ y: 0 }}
           transition={{ duration: 2.2, ease: [0.45, 0, 0.2, 1] }}
-          className="receipt-paper relative bg-[#fffdf8] px-5 pt-6 font-mono text-[0.72rem] leading-relaxed text-ink"
+          className="receipt-paper theme-light relative bg-[#fffdf8] px-5 pt-6 font-mono text-[0.72rem] leading-relaxed text-ink"
         >
           <p className="text-center font-serif text-base tracking-wide">{t('interior.brand')}</p>
           <p className="text-center text-[0.65rem] text-muted">{t('interior.checkout.receipt.kiosk')}</p>

@@ -111,7 +111,7 @@ export default function PhotoUploader({ photos, onChange, error }) {
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
         className={`flex flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed px-6 py-10 text-center transition-colors duration-300 ${
-          over ? 'border-gold bg-[#f6efe0]' : error ? 'border-[#d9a49c] bg-white' : 'border-beige-dark bg-white'
+          over ? 'border-gold bg-[#f6efe0]' : error ? 'border-[#d9a49c] bg-surface' : 'border-beige-dark bg-surface'
         }`}
       >
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-ivory text-gold-dark">
@@ -194,7 +194,7 @@ export default function PhotoUploader({ photos, onChange, error }) {
                       {t('listingForm.photos.cover')}
                     </span>
                   ) : (
-                    <span className="absolute top-2 left-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-white/90 px-1.5 text-[0.7rem] font-medium text-ink">
+                    <span className="absolute top-2 left-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-surface/90 px-1.5 text-[0.7rem] font-medium text-ink">
                       {i + 1}
                     </span>
                   )}
@@ -203,7 +203,7 @@ export default function PhotoUploader({ photos, onChange, error }) {
                     type="button"
                     onClick={() => remove(photo.key)}
                     aria-label={t('listingForm.photos.remove', { n: i + 1 })}
-                    className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink transition-colors hover:bg-[#a2473c] hover:text-white"
+                    className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-ink transition-colors hover:bg-[#a2473c] hover:text-white"
                   >
                     <CloseIcon className="h-4 w-4" />
                   </button>
@@ -215,7 +215,7 @@ export default function PhotoUploader({ photos, onChange, error }) {
                         onClick={() => shift(i, -1)}
                         disabled={i === 0}
                         aria-label={t('listingForm.photos.left', { n: i + 1 })}
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink disabled:opacity-40"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-ink disabled:opacity-40"
                       >
                         <ChevronLeftIcon className="h-4 w-4" />
                       </button>
@@ -223,7 +223,7 @@ export default function PhotoUploader({ photos, onChange, error }) {
                         <button
                           type="button"
                           onClick={() => makeCover(i)}
-                          className="rounded-full bg-ink/85 px-3 py-1.5 text-[0.7rem] text-white backdrop-blur transition-colors hover:bg-ink"
+                          className="rounded-full bg-black/85 px-3 py-1.5 text-[0.7rem] text-on-ink backdrop-blur transition-colors hover:bg-ink"
                         >
                           {t('listingForm.photos.makeCover')}
                         </button>
@@ -233,7 +233,7 @@ export default function PhotoUploader({ photos, onChange, error }) {
                         onClick={() => shift(i, 1)}
                         disabled={i === photos.length - 1}
                         aria-label={t('listingForm.photos.right', { n: i + 1 })}
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink disabled:opacity-40"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-ink disabled:opacity-40"
                       >
                         <ChevronRightIcon className="h-4 w-4" />
                       </button>

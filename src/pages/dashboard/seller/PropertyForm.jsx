@@ -120,7 +120,7 @@ function Choice({ label, options, value, onChange, render, error }) {
             aria-checked={value === opt}
             onClick={() => onChange(opt)}
             className={`rounded-full border px-4 py-2.5 text-sm transition-colors duration-300 ${
-              value === opt ? 'border-ink bg-ink text-white' : 'border-beige-dark bg-white text-ink-soft hover:border-ink/50'
+              value === opt ? 'border-ink bg-ink text-on-ink' : 'border-beige-dark bg-surface text-ink-soft hover:border-ink/50'
             }`}
           >
             {render(opt)}
@@ -177,7 +177,7 @@ function Stepper({ step, maxReached, onGo }) {
               <span className="flex items-center gap-1.5 text-xs">
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.65rem] ${
-                    done ? 'bg-ink text-white' : active ? 'bg-gold text-white' : 'bg-beige text-ink-soft'
+                    done ? 'bg-ink text-on-ink' : active ? 'bg-gold text-on-ink' : 'bg-beige text-ink-soft'
                   }`}
                 >
                   {done ? <CheckIcon className="h-3 w-3" /> : i + 1}
@@ -561,7 +561,7 @@ export default function PropertyForm() {
                             set('amenities')(on ? form.amenities.filter((a) => a !== code) : [...form.amenities, code])
                           }
                           className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-left text-sm transition-colors duration-300 ${
-                            on ? 'border-ink bg-ink text-white' : 'border-beige bg-white text-ink-soft hover:border-ink/40 hover:text-ink'
+                            on ? 'border-ink bg-ink text-on-ink' : 'border-beige bg-surface text-ink-soft hover:border-ink/40 hover:text-ink'
                           }`}
                         >
                           <Icon className={`h-[1.1rem] w-[1.1rem] shrink-0 ${on ? 'text-gold' : 'text-gold-dark'}`} />
@@ -571,7 +571,7 @@ export default function PropertyForm() {
                     })}
                   </div>
                 </fieldset>
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-beige bg-white px-4 py-3.5 text-sm">
+                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-beige bg-surface px-4 py-3.5 text-sm">
                   <input
                     type="checkbox"
                     checked={form.has_3d_tour}

@@ -47,7 +47,7 @@ export function StatusSwitch({ value, onChange, busy }) {
           disabled={busy}
           onClick={() => value !== s && onChange(s)}
           className={`min-h-9 rounded-full px-3.5 text-xs font-medium transition-colors duration-300 ${
-            value === s ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'
+            value === s ? 'bg-ink text-on-ink' : 'text-ink-soft hover:text-ink'
           }`}
         >
           {t(`leads.status.${s}`)}
@@ -118,7 +118,7 @@ function LeadCard({ lead, busy, onStatus, showType }) {
                 <Link
                   to={`/properties/${p.id}`}
                   aria-label={t('leads.dashboard.openProperty')}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-white hover:text-ink"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-surface hover:text-ink"
                 >
                   <ArrowRightIcon className="h-4 w-4" />
                 </Link>

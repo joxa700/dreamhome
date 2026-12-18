@@ -103,7 +103,7 @@ export default function About() {
 
       {/* ------------------------------------------------ CTA */}
       <section className="container-lux py-20 sm:py-28">
-        <div className="flex flex-col items-start gap-8 rounded-3xl bg-ink px-8 py-14 text-white sm:px-14 sm:py-16 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col items-start gap-8 rounded-3xl bg-band px-8 py-14 text-white sm:px-14 sm:py-16 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <h2 className="text-3xl sm:text-5xl">{t('about.cta.title')}</h2>
             <p className="mt-4 leading-relaxed text-white/70">{t('about.cta.text')}</p>

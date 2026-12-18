@@ -78,7 +78,7 @@ export default function Home() {
               className="h-full w-full"
             />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-ink/55 via-ink/35 to-ink/70" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/70" />
 
           <div className="container-lux relative flex min-h-[40rem] flex-col justify-center pt-16 pb-56 sm:min-h-[44rem] sm:pb-48 lg:min-h-[46rem] lg:pb-40">
             <motion.p {...rise(0)} className="eyebrow text-gold">
@@ -131,7 +131,7 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------ Categories */}
-      <section className="border-y border-beige bg-white">
+      <section className="border-y border-beige bg-surface">
         <div className="container-lux py-20 sm:py-28">
           <SectionHeader eyebrow={t('home.categories.eyebrow')} title={t('home.categories.title')} />
           <div className="grid gap-5 md:grid-cols-3 lg:gap-8">
@@ -147,7 +147,7 @@ export default function Home() {
                     className="aspect-[4/5] sm:aspect-[3/4]"
                     imgClassName="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-white sm:p-8">
                     <div>
                       <h3 className="text-3xl">{t(`property.typesPlural.${type}`)}</h3>
@@ -155,7 +155,7 @@ export default function Home() {
                         {typeCounts ? t('common.listings', { count: typeCounts[type] ?? 0 }) : '…'}
                       </p>
                     </div>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 transition-colors duration-300 group-hover:border-white group-hover:bg-white group-hover:text-ink">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 transition-colors duration-300 group-hover:border-white group-hover:bg-surface group-hover:text-ink">
                       <ArrowRightIcon className="h-4 w-4" />
                     </span>
                   </div>
@@ -207,7 +207,7 @@ export default function Home() {
       )}
 
       {/* ------------------------------------------------ Why DREAMHOME */}
-      <section className="border-t border-beige bg-white">
+      <section className="border-t border-beige bg-surface">
         <div className="container-lux py-20 sm:py-28">
           <Reveal className="max-w-2xl">
             <p className="eyebrow">{t('home.why.eyebrow')}</p>
@@ -230,7 +230,7 @@ export default function Home() {
 
       {/* ------------------------------------------------ CTA */}
       <section className="container-lux py-20 sm:py-28">
-        <Reveal className="relative overflow-hidden rounded-3xl bg-ink px-8 py-16 text-center text-white sm:px-16 sm:py-20">
+        <Reveal className="relative overflow-hidden rounded-3xl bg-band px-8 py-16 text-center text-white sm:px-16 sm:py-20">
           <p className="eyebrow text-gold">{t('app.name')}</p>
           <h2 className="mt-4 text-3xl sm:text-5xl">{t('home.cta.title')}</h2>
           <p className="mx-auto mt-5 max-w-xl leading-relaxed text-white/70">{t('home.cta.text')}</p>

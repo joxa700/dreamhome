@@ -122,7 +122,7 @@ export function FilterTabs({ tabs, value, onChange, label }) {
           aria-selected={value === key}
           onClick={() => onChange(key)}
           className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${
-            value === key ? 'border-ink bg-ink text-white' : 'border-beige bg-white text-ink-soft hover:border-ink/40'
+            value === key ? 'border-ink bg-ink text-on-ink' : 'border-beige bg-surface text-ink-soft hover:border-ink/40'
           }`}
         >
           {text}

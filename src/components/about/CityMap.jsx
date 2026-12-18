@@ -104,7 +104,7 @@ export default function CityMap({ counts }) {
             role="img"
             aria-label={t('about.map.aria')}
           >
-            <path d={OUTLINE} fill="#fff" stroke="var(--color-beige-dark)" strokeWidth="2" strokeLinejoin="round" />
+            <path d={OUTLINE} fill="var(--color-surface)" stroke="var(--color-beige-dark)" strokeWidth="2" strokeLinejoin="round" />
             {MAP_CITIES.map(({ city, at, label }) => {
               const [x, y] = project(at);
               const on = hover === city;
@@ -137,7 +137,7 @@ export default function CityMap({ counts }) {
                     className="font-serif max-sm:hidden"
                     fontSize="18"
                     fill="var(--color-ink)"
-                    stroke="#fff"
+                    stroke="var(--color-surface)"
                     strokeWidth="5"
                     strokeLinejoin="round"
                     paintOrder="stroke"
@@ -157,7 +157,7 @@ export default function CityMap({ counts }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 4 }}
                 transition={{ duration: 0.25, ease: EASE_LUX }}
-                className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-xl bg-ink px-4 py-2.5 text-white shadow-lg"
+                className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-xl bg-band px-4 py-2.5 text-white shadow-lg"
                 style={(() => {
                   const [x, y] = project(MAP_CITIES.find((c) => c.city === hover).at);
                   return {

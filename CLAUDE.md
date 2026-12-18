@@ -336,6 +336,12 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Intro (`components/auth/AuthIntro.jsx`): tom chiziladi → harflar → oltin nuqta; sessiyada bir marta (`sessionStorage dh_intro_seen`), bosish/tugma o'tkazadi
 - Yangi logo: `components/brand/logoData.js` (skript bilan yaratilgan yo'llar) + `LogoSvg`; `public/brand/*.svg`, favicon, apple-touch-icon. Navbar/footer/BrandLoader shuni ishlatadi
 
+**Day 14 — yorug' / qorong'i mavzu (`Dark mode`)**
+- Tokenlar CSS o'zgaruvchi: `--color-ivory/beige/ink/muted/gold…` + yangi `surface` (karta/input, avval `bg-white`), `on-ink` (`bg-ink` ustidagi matn, avval `text-white`), `band` (ikkala mavzuda qorong'i blok). `html.dark` (index.css) ularni almashtiradi; `.theme-light` kichik qismni yorug' qoldiradi (chek qog'ozi). Qattiq hex holat ranglari `html.dark [class~="bg-[#…]"]` bilan qayta xaritalangan
+- `context/ThemeContext.jsx`: standart — tizim (`prefers-color-scheme`), tanlov `localStorage.dh_theme`; index.html'dagi inline skript birinchi chizishdan oldin klassni qo'yadi. Auth sahifalari (`AUTH_PATHS`) hech qachon `dark` klassini olmaydi (o'z `.auth-dark`i bor). 3D sahnalar o'z yoritishida, faqat UI qatlamlari mavzuga ergashadi; Recharts `var(--color-*)` ishlatadi
+- `components/layout/ThemeToggle.jsx` (quyosh ⇄ oy, navbar va mobil menyuda). `lib/inkWipe.js`: View Transitions + har kadrda chiziladigan SVG "siyoh dog'i" maskasi (`--ink-mask`, ~720 ms, tomchilar); View Transitions yo'q → qisqa fade; reduced-motion → darhol
+- Yangi bo'yoq kerak bo'lsa `bg-white` / `text-white` (bg-ink ustida) emas, `bg-surface` / `text-on-ink` ishlating
+
 ## Ochiq ishlar
 
 - Bazada test buyurtma bor (Day 10, ism "TEST buyurtma (Claude)") — Admin → Buyurtmalar'da ko'rib, kerak bo'lmasa o'chiring

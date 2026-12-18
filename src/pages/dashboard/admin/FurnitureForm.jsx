@@ -390,7 +390,7 @@ export default function FurnitureForm() {
                 aria-selected={lang === l}
                 onClick={() => setLang(l)}
                 className={`flex min-h-9 items-center gap-1.5 rounded-full px-4 text-sm transition-colors duration-300 ${
-                  lang === l ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'
+                  lang === l ? 'bg-ink text-on-ink' : 'text-ink-soft hover:text-ink'
                 }`}
               >
                 {t(`languages.${l}`)}
@@ -496,7 +496,7 @@ export default function FurnitureForm() {
                     aria-pressed={on}
                     onClick={() => set('materials')(on ? form.materials.filter((x) => x !== m) : [...form.materials, m])}
                     className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
-                      on ? 'border-ink bg-ink text-white' : 'border-beige-dark text-ink-soft hover:border-ink hover:text-ink'
+                      on ? 'border-ink bg-ink text-on-ink' : 'border-beige-dark text-ink-soft hover:border-ink hover:text-ink'
                     }`}
                   >
                     {t(`interior.materials.${m}`)}
@@ -511,7 +511,7 @@ export default function FurnitureForm() {
                     type="button"
                     aria-pressed
                     onClick={() => set('materials')(form.materials.filter((x) => x !== m))}
-                    className="rounded-full border border-ink bg-ink px-3.5 py-1.5 text-sm text-white"
+                    className="rounded-full border border-ink bg-ink px-3.5 py-1.5 text-sm text-on-ink"
                   >
                     {m}
                   </button>
@@ -532,7 +532,7 @@ export default function FurnitureForm() {
                   aria-pressed={form.zone === z}
                   onClick={() => setForm((f) => ({ ...f, zone: z, slot: f.zone === z ? f.slot : null }))}
                   className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-                    form.zone === z ? 'border-ink bg-ink text-white' : 'border-beige-dark text-ink-soft hover:border-ink hover:text-ink'
+                    form.zone === z ? 'border-ink bg-ink text-on-ink' : 'border-beige-dark text-ink-soft hover:border-ink hover:text-ink'
                   }`}
                 >
                   {t(`interior.zones.${z}`)}
@@ -557,10 +557,10 @@ export default function FurnitureForm() {
                     onClick={() => set('slot')(s)}
                     className={`flex min-h-24 flex-col items-start justify-between rounded-2xl border p-3.5 text-left transition-colors ${
                       selected
-                        ? 'border-ink bg-ink text-white'
+                        ? 'border-ink bg-ink text-on-ink'
                         : blocked
                           ? 'cursor-not-allowed border-beige bg-ivory text-muted'
-                          : 'border-beige-dark bg-white hover:border-ink'
+                          : 'border-beige-dark bg-surface hover:border-ink'
                     }`}
                   >
                     <span className="font-serif text-2xl leading-none tabular-nums">{s}</span>
@@ -586,7 +586,7 @@ export default function FurnitureForm() {
         <Section n="04" title={t('admin.furniture.form.model')} hint={t('admin.furniture.form.modelHint', { mb: MODEL_MAX_MB })}>
           <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
             <div id="f-model" data-field="model" className="scroll-mt-28 space-y-3">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-beige bg-gradient-to-b from-white to-ivory">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-beige bg-gradient-to-b from-surface to-ivory">
                 {modelUrl ? (
                   <>
                     <Suspense fallback={null}>
@@ -609,7 +609,7 @@ export default function FurnitureForm() {
                       </div>
                     )}
                     {modelState === 'ready' && (
-                      <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-white/85 px-3 py-1 text-xs text-ink-soft">
+                      <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-surface/85 px-3 py-1 text-xs text-ink-soft">
                         {t('admin.furniture.form.rotateHint')}
                       </p>
                     )}
@@ -734,7 +734,7 @@ export default function FurnitureForm() {
                       type="button"
                       onClick={() => setForm((f) => ({ ...f, variants: f.variants.filter((_, j) => j !== i) }))}
                       aria-label={t('admin.furniture.variant.remove')}
-                      className="flex h-10 w-10 items-center justify-center justify-self-end rounded-full text-muted transition-colors hover:bg-white hover:text-[#a2473c]"
+                      className="flex h-10 w-10 items-center justify-center justify-self-end rounded-full text-muted transition-colors hover:bg-surface hover:text-[#a2473c]"
                     >
                       <CloseIcon className="h-4 w-4" />
                     </button>
@@ -746,7 +746,7 @@ export default function FurnitureForm() {
           </ul>
           {form.variants.length === 0 && <p className="text-sm text-muted">{t('admin.furniture.form.noVariants')}</p>}
           {form.variants.length > 0 && (
-            <div className="mt-5 rounded-2xl border border-beige bg-white p-4">
+            <div className="mt-5 rounded-2xl border border-beige bg-surface p-4">
               <label htmlFor="f-variant-material" className="block text-sm font-medium text-ink-soft">
                 {t('admin.furniture.form.variantMaterial')}
               </label>
@@ -792,7 +792,7 @@ export default function FurnitureForm() {
 
         <Alert>{formError}</Alert>
 
-        <div className="sticky bottom-4 z-10 flex flex-col-reverse gap-3 rounded-3xl border border-beige bg-white/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-end">
+        <div className="sticky bottom-4 z-10 flex flex-col-reverse gap-3 rounded-3xl border border-beige bg-surface/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-end">
           <Link to="/admin/furniture" className="btn btn-ghost">
             {t('common.cancel')}
           </Link>

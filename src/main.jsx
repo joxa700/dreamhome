@@ -5,6 +5,7 @@ import { MotionConfig } from 'framer-motion';
 import './i18n';
 import './index.css';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './components/ui/Toast';
 import { FavoritesProvider } from './context/FavoritesContext';
 import { CartProvider } from './context/CartContext';
@@ -13,6 +14,7 @@ import App from './App';
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
+      <ThemeProvider>
       <AuthProvider>
         <MotionConfig reducedMotion="user">
           <ToastProvider>
@@ -24,6 +26,7 @@ createRoot(document.getElementById('root')).render(
           </ToastProvider>
         </MotionConfig>
       </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   </StrictMode>
 );

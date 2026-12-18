@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth, roleHome } from '../../context/AuthContext';
 import Logo from './Logo';
 import LanguageSwitcher from './LanguageSwitcher';
+import ThemeToggle from './ThemeToggle';
 import UserMenu, { Avatar } from './UserMenu';
 import { CloseIcon, CompareIcon, MenuIcon, PlusIcon } from '../ui/Icons';
 import { compareList } from '../../lib/localList';
@@ -125,6 +126,7 @@ export default function Navbar() {
         {/* Desktop actions */}
         <div className="hidden shrink-0 items-center gap-3 xl:flex">
           <LanguageSwitcher />
+          <ThemeToggle />
           <Link
             to="/compare"
             aria-label={t('compare.navLabel', { count: compareCount })}
@@ -240,6 +242,10 @@ export default function Navbar() {
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted">{t('nav.language')}</span>
                   <LanguageSwitcher />
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted">{t('nav.theme')}</span>
+                  <ThemeToggle />
                 </div>
                 {isSeller && (
                   <Link to={ADD_PROPERTY_PATH} className="btn btn-gold w-full">

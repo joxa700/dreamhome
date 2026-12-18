@@ -32,7 +32,7 @@ export function Drawer({ open, onClose, label, children, wide = false }) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="absolute inset-0 z-50 flex items-end justify-end bg-ink/25 backdrop-blur-[2px] sm:items-stretch"
+          className="absolute inset-0 z-50 flex items-end justify-end bg-black/25 backdrop-blur-[2px] sm:items-stretch"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -53,7 +53,7 @@ export function Drawer({ open, onClose, label, children, wide = false }) {
                 onClose();
               }
             }}
-            className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-beige bg-white shadow-2xl sm:m-3 sm:max-h-none sm:rounded-[1.5rem] ${
+            className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-beige bg-surface shadow-2xl sm:m-3 sm:max-h-none sm:rounded-[1.5rem] ${
               wide ? 'sm:max-w-[30rem]' : 'sm:max-w-[26rem]'
             }`}
           >
@@ -93,7 +93,7 @@ export function QtyStepper({ value, onChange, label, size = 'md' }) {
   const { t } = useTranslation();
   const h = size === 'sm' ? 'h-8 w-8' : 'h-10 w-10';
   return (
-    <div role="group" aria-label={label} className="inline-flex items-center rounded-full border border-beige bg-white">
+    <div role="group" aria-label={label} className="inline-flex items-center rounded-full border border-beige bg-surface">
       <button
         type="button"
         onClick={() => onChange(value - 1)}

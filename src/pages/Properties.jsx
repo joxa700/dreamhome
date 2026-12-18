@@ -30,7 +30,7 @@ function FilterDrawer({ open, onClose, children, footer }) {
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[90] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={onClose} aria-hidden />
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} aria-hidden />
           <motion.aside
             role="dialog"
             aria-modal="true"
@@ -52,7 +52,7 @@ function FilterDrawer({ open, onClose, children, footer }) {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-5 py-6">{children}</div>
-            <div className="border-t border-beige bg-white p-4">{footer}</div>
+            <div className="border-t border-beige bg-surface p-4">{footer}</div>
           </motion.aside>
         </motion.div>
       )}
@@ -135,7 +135,7 @@ export default function Properties() {
 
   return (
     <Page>
-      <section className="border-b border-beige bg-gradient-to-b from-white to-ivory">
+      <section className="border-b border-beige bg-gradient-to-b from-surface to-ivory">
         <div className="container-lux py-12 sm:py-16">
           <p className="eyebrow">{t('catalog.eyebrow')}</p>
           <h1 className="mt-4 text-4xl sm:text-5xl">{t('catalog.title')}</h1>

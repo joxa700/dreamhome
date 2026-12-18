@@ -63,7 +63,7 @@ export default function ProductModal({ product, zone, variant, onVariant, onAdd,
               </Suspense>
             )}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3">
-              <span className="rounded-full bg-white/85 px-3 py-1 text-[0.7rem] text-ink-soft backdrop-blur">
+              <span className="rounded-full bg-surface/85 px-3 py-1 text-[0.7rem] text-ink-soft backdrop-blur">
                 {t('interior.showroom.modal.drag')}
               </span>
               <button
@@ -71,7 +71,7 @@ export default function ProductModal({ product, zone, variant, onVariant, onAdd,
                 aria-pressed={dims}
                 onClick={() => setDims((v) => !v)}
                 className={`pointer-events-auto flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors duration-200 ${
-                  dims ? 'border-ink bg-ink text-white' : 'border-beige bg-white text-ink-soft hover:text-ink'
+                  dims ? 'border-ink bg-ink text-on-ink' : 'border-beige bg-surface text-ink-soft hover:text-ink'
                 }`}
               >
                 <RulerIcon className="h-4 w-4" />

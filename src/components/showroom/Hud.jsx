@@ -19,7 +19,7 @@ import { EASE_LUX } from '../Page';
 export function Key({ children, wide = false }) {
   return (
     <kbd
-      className={`inline-flex h-7 items-center justify-center rounded-md border border-beige-dark bg-white px-2 font-sans text-[0.7rem] font-medium text-ink shadow-[0_1px_0_#d8ccb7] ${
+      className={`inline-flex h-7 items-center justify-center rounded-md border border-beige-dark bg-surface px-2 font-sans text-[0.7rem] font-medium text-ink shadow-[0_1px_0_#d8ccb7] ${
         wide ? 'min-w-12' : 'min-w-7'
       }`}
     >
@@ -96,7 +96,7 @@ export function Minimap({ rig, items, zone, focusedId, onGo, onKiosk, compact = 
         role="img"
         aria-label={t('interior.showroom.map.title')}
       >
-        <rect x={0} y={0} width={HALL.w} height={HALL.d} rx={0.4} fill="#faf8f3" stroke="#d8ccb7" strokeWidth={0.12} />
+        <rect x={0} y={0} width={HALL.w} height={HALL.d} rx={0.4} fill="var(--color-ivory)" stroke="var(--color-beige-dark)" strokeWidth={0.12} />
         {ZONE_IDS.map((id) => {
           const z = ZONES[id];
           return (
@@ -116,7 +116,7 @@ export function Minimap({ rig, items, zone, focusedId, onGo, onKiosk, compact = 
           <line key={i} x1={p.x} x2={p.x} y1={p.z0} y2={p.z1} stroke="#77726a" strokeWidth={0.14} />
         ))}
         {/* the door and the smart kiosk */}
-        <line x1={DOOR.x0} x2={DOOR.x1} y1={HALL.d} y2={HALL.d} stroke="#faf8f3" strokeWidth={0.3} />
+        <line x1={DOOR.x0} x2={DOOR.x1} y1={HALL.d} y2={HALL.d} stroke="var(--color-ivory)" strokeWidth={0.3} />
         <g className={onKiosk ? 'cursor-pointer' : undefined} onClick={onKiosk}>
           <circle cx={KIOSK.x} cy={KIOSK.z} r={0.75} fill="#b8975a" opacity={0.25} />
           <rect x={KIOSK.x - 0.3} y={KIOSK.z - 0.3} width={0.6} height={0.6} rx={0.12} fill="#1f1f1f" stroke="#b8975a" strokeWidth={0.12} />
@@ -142,8 +142,8 @@ export function Minimap({ rig, items, zone, focusedId, onGo, onKiosk, compact = 
           )
         )}
         <g ref={arrow}>
-          <circle r={0.9} fill="#1f1f1f" opacity={0.08} />
-          <path d="M0 -0.85 L0.55 0.55 L0 0.25 L-0.55 0.55 Z" fill="#1f1f1f" stroke="#fff" strokeWidth={0.1} strokeLinejoin="round" />
+          <circle r={0.9} fill="var(--color-ink)" opacity={0.08} />
+          <path d="M0 -0.85 L0.55 0.55 L0 0.25 L-0.55 0.55 Z" fill="var(--color-ink)" stroke="var(--color-ivory)" strokeWidth={0.1} strokeLinejoin="round" />
         </g>
       </svg>
     </div>
@@ -249,7 +249,7 @@ export function KioskCard({ show, count, total, touch, onOpen }) {
           transition={{ duration: 0.3, ease: EASE_LUX }}
           className="tour-panel pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-[1.25rem] p-2.5 pr-3 sm:gap-4"
         >
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-ink text-gold sm:h-[4.5rem] sm:w-[4.5rem]">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-band text-gold sm:h-[4.5rem] sm:w-[4.5rem]">
             <ReceiptIcon className="h-7 w-7" />
           </span>
           <div className="min-w-0 flex-1">
@@ -301,7 +301,7 @@ export function SearchPanel({ open, items, onClose, onGo }) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="absolute inset-0 z-50 flex items-start justify-center bg-ink/25 p-3 pt-20 backdrop-blur-[2px] sm:pt-24"
+          className="absolute inset-0 z-50 flex items-start justify-center bg-black/25 p-3 pt-20 backdrop-blur-[2px] sm:pt-24"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -428,7 +428,7 @@ export function Joystick({ rig }) {
     >
       <span
         ref={knob}
-        className="h-14 w-14 rounded-full border border-beige bg-white shadow-[0_10px_24px_-12px_rgb(31_31_31/0.5)] transition-transform duration-75"
+        className="h-14 w-14 rounded-full border border-beige bg-surface shadow-[0_10px_24px_-12px_rgb(31_31_31/0.5)] transition-transform duration-75"
       />
     </div>
   );

@@ -22,7 +22,10 @@
     "closeMenu": "Menyuni yopish",
     "language": "Til",
     "account": "Hisob",
-    "interior": "Interior"
+    "interior": "Interior",
+    "theme": "Mavzu",
+    "themeToLight": "Yorug' mavzuga o'tish",
+    "themeToDark": "Qorong'i mavzuga o'tish"
   },
   "roles": {
     "buyer": "Xaridor",

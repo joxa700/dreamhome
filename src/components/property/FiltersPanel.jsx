@@ -61,7 +61,7 @@ function Chips({ options, value, onChange }) {
             aria-pressed={active}
             onClick={() => onChange(o.value)}
             className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors duration-300 ${
-              active ? 'border-ink bg-ink text-white' : 'border-beige-dark bg-white text-ink-soft hover:border-ink/50'
+              active ? 'border-ink bg-ink text-on-ink' : 'border-beige-dark bg-surface text-ink-soft hover:border-ink/50'
             }`}
           >
             {o.label}

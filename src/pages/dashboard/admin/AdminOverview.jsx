@@ -9,19 +9,19 @@ import { fetchAdminStats } from '../../../lib/listings';
 
 /*
  * Chart colours: one series for the city bars, three categories for the
- * type donut. Checked with the dataviz palette validator on white:
+ * type donut. Checked with the dataviz palette validator on white (mid-tone, so they hold on the dark surface too):
  * lightness band, chroma, CVD separation (worst ΔE 14.7) and 3:1 contrast all pass.
  */
 const BAR_COLOR = '#a87d2c';
 const TYPE_COLORS = { apartment: '#a87d2c', house: '#2a6a9a', villa: '#b4573c' };
-const INK = '#1f1f1f';
-const MUTED = '#77726a';
-const GRID = '#efe9de';
+const INK = 'var(--color-ink)';
+const MUTED = 'var(--color-muted)';
+const GRID = 'var(--color-beige)';
 
 function ChartTooltip({ active, payload, label, render }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-beige bg-white px-3.5 py-2.5 text-sm shadow-lg shadow-ink/5">
+    <div className="rounded-xl border border-beige bg-surface px-3.5 py-2.5 text-sm shadow-lg shadow-ink/5">
       {render(payload[0], label)}
     </div>
   );
@@ -70,7 +70,7 @@ function CityChart({ data }) {
           tickLine={false}
         />
         <Tooltip
-          cursor={{ fill: 'rgba(232,223,208,0.35)' }}
+          cursor={{ fill: 'var(--color-beige)', fillOpacity: 0.45 }}
           content={
             <ChartTooltip
               render={(p, label) => (
@@ -106,7 +106,7 @@ function TypeChart({ data }) {
               innerRadius="62%"
               outerRadius="92%"
               paddingAngle={0}
-              stroke="#ffffff"
+              stroke="var(--color-surface)"
               strokeWidth={2}
               startAngle={90}
               endAngle={-270}

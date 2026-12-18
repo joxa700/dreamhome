@@ -12,7 +12,7 @@ export default function Logo({ className = '', onClick, to = '/', tone = 'dark',
       aria-label={t('app.name')}
       className={`inline-flex shrink-0 transition-opacity hover:opacity-80 ${className}`}
     >
-      <LogoSvg className={`${size} w-auto ${tone === 'light' ? 'text-ivory' : 'text-[#1c1b19]'}`} />
+      <LogoSvg className={`${size} w-auto ${tone === 'light' ? 'text-[#faf8f3]' : 'text-ink'}`} />
     </Link>
   );
 }

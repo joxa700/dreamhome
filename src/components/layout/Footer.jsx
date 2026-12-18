@@ -28,7 +28,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="mt-auto border-t border-beige bg-white">
+    <footer className="mt-auto border-t border-beige bg-surface">
       {/* Guests only see the auth pages: the site map would lead them back to login. */}
       {session && (
         <div className="container-lux grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:py-20">

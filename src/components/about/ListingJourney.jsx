@@ -32,7 +32,7 @@ const STEPS = [
 
 function MockShell({ children }) {
   return (
-    <div className="w-full max-w-sm rounded-2xl border border-beige bg-white p-5 shadow-[0_24px_50px_-30px_rgb(31_31_31/0.35)]">
+    <div className="w-full max-w-sm rounded-2xl border border-beige bg-surface p-5 shadow-[0_24px_50px_-30px_rgb(31_31_31/0.35)]">
       {children}
     </div>
   );
@@ -70,7 +70,7 @@ function MockSubmit() {
           </div>
         ))}
       </div>
-      <div className="mt-5 rounded-full bg-ink py-2.5 text-center text-xs font-medium text-white">
+      <div className="mt-5 rounded-full bg-ink py-2.5 text-center text-xs font-medium text-on-ink">
         {t('about.journey.mock.send')}
       </div>
     </MockShell>
@@ -116,9 +116,9 @@ function MockReview() {
 function MockCatalog() {
   const { t } = useTranslation();
   return (
-    <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-beige bg-white shadow-[0_24px_50px_-30px_rgb(31_31_31/0.35)]">
+    <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-beige bg-surface shadow-[0_24px_50px_-30px_rgb(31_31_31/0.35)]">
       <div className="relative aspect-[16/10] bg-gradient-to-br from-beige to-beige-dark">
-        <span className="absolute top-3 left-3 rounded-full bg-ink px-2.5 py-1 text-[0.7rem] font-medium text-white">
+        <span className="absolute top-3 left-3 rounded-full bg-ink px-2.5 py-1 text-[0.7rem] font-medium text-on-ink">
           {t('property.listing.sale')}
         </span>
         <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-[#eef4ef] px-2.5 py-1 text-[0.7rem] font-medium text-[#3f6b4a]">
@@ -147,7 +147,7 @@ function MockLead() {
         <MockField label={t('about.journey.mock.name')} value={t('about.journey.mock.nameValue')} />
         <MockField label={t('about.journey.mock.phone')} value="+998 90 ___ __ __" />
       </div>
-      <div className="mt-5 rounded-full bg-ink py-2.5 text-center text-xs font-medium text-white">
+      <div className="mt-5 rounded-full bg-ink py-2.5 text-center text-xs font-medium text-on-ink">
         {t('about.journey.mock.sendLead')}
       </div>
     </MockShell>
@@ -158,8 +158,8 @@ function MockTelegram() {
   const { t } = useTranslation();
   return (
     <div className="w-full max-w-sm rounded-2xl bg-[#e9e4da] p-4 shadow-[0_24px_50px_-30px_rgb(31_31_31/0.35)]">
-      <div className="flex items-center gap-3 rounded-xl bg-white/70 px-3 py-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-white">
+      <div className="flex items-center gap-3 rounded-xl bg-surface/70 px-3 py-2">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-on-ink">
           <SendIcon className="h-4 w-4" />
         </span>
         <div>
@@ -167,13 +167,13 @@ function MockTelegram() {
           <p className="text-[0.7rem] text-muted">{t('about.journey.mock.bot')}</p>
         </div>
       </div>
-      <div className="mt-4 mr-6 rounded-2xl rounded-tl-md bg-white p-4 text-xs leading-relaxed text-ink-soft">
+      <div className="mt-4 mr-6 rounded-2xl rounded-tl-md bg-surface p-4 text-xs leading-relaxed text-ink-soft">
         <p className="font-medium text-ink">{t('about.journey.mock.newLead')}</p>
         <p className="mt-2">{t('about.journey.mock.listingTitle')}</p>
         <p>{t('about.journey.mock.nameValue')} · +998 90 ••• •• ••</p>
         <p className="mt-2 text-right text-[0.65rem] text-muted tabular-nums">14:05</p>
       </div>
-      <div className="mt-2 ml-auto w-fit rounded-full bg-white/70 px-3 py-1.5 text-[0.7rem] text-ink-soft">
+      <div className="mt-2 ml-auto w-fit rounded-full bg-surface/70 px-3 py-1.5 text-[0.7rem] text-ink-soft">
         <ClipboardCheckIcon className="mr-1 inline h-3.5 w-3.5 align-[-3px] text-gold-dark" />
         {t('about.journey.mock.inCabinet')}
       </div>
@@ -236,7 +236,7 @@ export default function ListingJourney() {
   const ActiveMock = MOCKS[STEPS[active].key];
 
   return (
-    <section className="border-y border-beige bg-white">
+    <section className="border-y border-beige bg-surface">
       <div className="container-lux py-20 sm:py-28">
         <div className="max-w-2xl">
           <p className="eyebrow">{t('about.journey.eyebrow')}</p>

@@ -38,7 +38,7 @@ export default function CompareBar() {
             transition={{ duration: 0.45, ease: EASE_LUX }}
             className="fixed inset-x-0 bottom-0 z-[90] px-3 pb-3 sm:px-6 sm:pb-5"
           >
-            <div className="mx-auto flex max-w-3xl items-center gap-3 rounded-full border border-white/10 bg-ink py-2 pr-2 pl-3 text-white shadow-2xl shadow-ink/30 sm:gap-4 sm:pl-4">
+            <div className="mx-auto flex max-w-3xl items-center gap-3 rounded-full border border-white/10 bg-band py-2 pr-2 pl-3 text-white shadow-2xl shadow-ink/30 sm:gap-4 sm:pl-4">
               <ul className="flex shrink-0 -space-x-2.5">
                 {items.map((item) => (
                   <li key={item.id} className="group relative">
@@ -51,7 +51,7 @@ export default function CompareBar() {
                       type="button"
                       onClick={() => remove(item.id)}
                       aria-label={t('compare.removeNamed', { title: item.title })}
-                      className="absolute inset-0 flex items-center justify-center rounded-full bg-ink/70 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                      className="absolute inset-0 flex items-center justify-center rounded-full bg-black/70 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
                     >
                       <CloseIcon className="h-4 w-4" />
                     </button>
@@ -61,7 +61,7 @@ export default function CompareBar() {
                   <li
                     key={`empty-${i}`}
                     aria-hidden
-                    className="hidden h-10 w-10 rounded-full border-2 border-dashed border-white/25 bg-ink sm:block"
+                    className="hidden h-10 w-10 rounded-full border-2 border-dashed border-white/25 bg-band sm:block"
                   />
                 ))}
               </ul>

@@ -18,7 +18,7 @@ function Field({ label, htmlFor, children, className = '' }) {
 }
 
 const control =
-  'w-full rounded-xl border border-beige-dark bg-white px-3.5 py-3 text-sm text-ink transition-colors focus:border-gold focus:outline-none focus:ring-4 focus:ring-gold/15';
+  'w-full rounded-xl border border-beige-dark bg-surface px-3.5 py-3 text-sm text-ink transition-colors focus:border-gold focus:outline-none focus:ring-4 focus:ring-gold/15';
 
 /** Hero search → /properties?<filters> */
 export default function SearchPanel({ locations }) {
@@ -40,7 +40,7 @@ export default function SearchPanel({ locations }) {
   return (
     <form
       onSubmit={submit}
-      className="rounded-3xl border border-beige bg-white p-4 shadow-[0_24px_60px_-36px_rgba(31,31,31,0.4)] sm:p-6"
+      className="rounded-3xl border border-beige bg-surface p-4 shadow-[0_24px_60px_-36px_rgba(31,31,31,0.4)] sm:p-6"
     >
       {/* Sale / rent */}
       <div role="radiogroup" aria-label={t('search.listing')} className="mb-4 inline-flex rounded-full bg-ivory p-1">
@@ -52,7 +52,7 @@ export default function SearchPanel({ locations }) {
             aria-checked={form.listing === v}
             onClick={() => setForm((f) => ({ ...f, listing: v }))}
             className={`rounded-full px-4 py-1.5 text-sm transition-colors duration-300 ${
-              form.listing === v ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'
+              form.listing === v ? 'bg-ink text-on-ink' : 'text-ink-soft hover:text-ink'
             }`}
           >
             {v ? t(`property.listing.${v}`) : t('search.any')}

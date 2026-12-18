@@ -39,7 +39,7 @@ export function ToastProvider({ children }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={{ duration: 0.3 }}
-              className="pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-ink px-5 py-3 text-sm text-white shadow-xl shadow-ink/20"
+              className="pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-ink px-5 py-3 text-sm text-on-ink shadow-xl shadow-ink/20"
               role="status"
               onClick={() => dismiss(t.id)}
             >

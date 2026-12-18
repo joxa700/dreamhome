@@ -32,7 +32,7 @@ export default function Modal({ open, onClose, title, subtitle, children, size =
           exit={{ opacity: 0 }}
         >
           <div
-            className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
             onClick={() => dismissible && onClose()}
             aria-hidden
           />
@@ -44,7 +44,7 @@ export default function Modal({ open, onClose, title, subtitle, children, size =
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 32 }}
             transition={{ duration: 0.4, ease: EASE_LUX }}
-            className={`relative max-h-[92dvh] w-full ${size} overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl sm:p-9`}
+            className={`relative max-h-[92dvh] w-full ${size} overflow-y-auto rounded-t-3xl bg-surface p-6 shadow-2xl sm:rounded-3xl sm:p-9`}
           >
             {dismissible && (
               <button

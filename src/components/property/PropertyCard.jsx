@@ -26,7 +26,7 @@ export function PropertyCardSkeleton() {
 }
 
 /** Heart toggle used on cards and the details page. */
-export function FavoriteButton({ liked, onClick, className = 'h-10 w-10 bg-white/90 backdrop-blur hover:bg-white' }) {
+export function FavoriteButton({ liked, onClick, className = 'h-10 w-10 bg-surface/90 backdrop-blur hover:bg-surface' }) {
   const { t } = useTranslation();
   return (
     <motion.button
@@ -72,11 +72,11 @@ export default function PropertyCard({ property, priority = false }) {
           />
         </Link>
         <div className="pointer-events-none absolute top-4 left-4 flex flex-wrap gap-2">
-          <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-ink backdrop-blur">
+          <span className="rounded-full bg-surface/90 px-3 py-1 text-xs font-medium text-ink backdrop-blur">
             {t(`property.listing.${property.listing_type}`)}
           </span>
           {property.has_3d_tour && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-ink/85 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/85 px-3 py-1 text-xs font-medium text-white backdrop-blur">
               <CubeIcon className="h-3 w-3" />
               {t('property.tour3d')}
             </span>
@@ -92,7 +92,7 @@ export default function PropertyCard({ property, priority = false }) {
             aria-label={compared ? t('compare.remove') : t('compare.add')}
             title={compared ? t('compare.remove') : t('compare.add')}
             className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur transition-colors duration-300 ${
-              compared ? 'bg-ink text-white' : 'bg-white/90 text-ink hover:bg-white'
+              compared ? 'bg-ink text-on-ink' : 'bg-surface/90 text-ink hover:bg-surface'
             }`}
           >
             <CompareIcon className="h-[1.05rem] w-[1.05rem]" />

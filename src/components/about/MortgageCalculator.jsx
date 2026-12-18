@@ -150,7 +150,7 @@ export default function MortgageCalculator({ initialPrice }) {
           </Field>
         </form>
 
-        <div className="flex flex-col rounded-[1.25rem] bg-ink p-6 text-white sm:p-8" aria-live="polite">
+        <div className="flex flex-col rounded-[1.25rem] bg-band p-6 text-white sm:p-8" aria-live="polite">
           <p className="text-sm text-white/60">{t('about.mortgage.monthly')}</p>
           <p className="mt-2 font-serif text-5xl tabular-nums sm:text-6xl">
             {result ? formatUsd(result.monthly) : '—'}

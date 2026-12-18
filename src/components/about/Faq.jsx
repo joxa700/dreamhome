@@ -24,7 +24,7 @@ function Item({ k, open, onToggle }) {
           </span>
           <span
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all duration-400 ${
-              open ? 'rotate-45 border-ink bg-ink text-white' : 'border-beige-dark text-ink group-hover:border-ink'
+              open ? 'rotate-45 border-ink bg-ink text-on-ink' : 'border-beige-dark text-ink group-hover:border-ink'
             }`}
           >
             <PlusIcon className="h-4 w-4" />
@@ -53,7 +53,7 @@ export default function Faq() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(FAQ_KEYS[0]);
   return (
-    <section className="border-t border-beige bg-white">
+    <section className="border-t border-beige bg-surface">
       <div className="container-lux grid gap-10 py-20 sm:py-28 lg:grid-cols-[1fr_2fr] lg:gap-16">
         <div>
           <p className="eyebrow">{t('about.faq.eyebrow')}</p>

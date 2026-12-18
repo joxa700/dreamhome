@@ -92,7 +92,7 @@ export default function ProfilePage({ role }) {
                 {initials(form.full_name, user?.email)}
               </span>
             )}
-            <span className="absolute inset-0 flex items-center justify-center bg-ink/45 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
               <CameraIcon className="h-7 w-7" />
             </span>
           </button>

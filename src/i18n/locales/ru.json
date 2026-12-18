@@ -22,7 +22,10 @@
     "closeMenu": "Закрыть меню",
     "language": "Язык",
     "account": "Аккаунт",
-    "interior": "Interior"
+    "interior": "Interior",
+    "theme": "Тема",
+    "themeToLight": "Включить светлую тему",
+    "themeToDark": "Включить тёмную тему"
   },
   "roles": {
     "buyer": "Покупатель",

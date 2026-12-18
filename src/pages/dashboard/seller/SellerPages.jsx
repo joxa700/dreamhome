@@ -297,7 +297,7 @@ export function SellerProperties() {
       ) : loading ? (
         <div className="space-y-4" aria-hidden>
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="card-lux h-44 animate-pulse bg-white" />
+            <div key={i} className="card-lux h-44 animate-pulse bg-surface" />
           ))}
         </div>
       ) : visible.length === 0 ? (

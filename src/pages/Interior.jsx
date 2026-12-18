@@ -71,7 +71,7 @@ function FlyToCart({ flights, onLanded }) {
       {flights.map((f) => (
         <motion.div
           key={f.id}
-          className="absolute top-0 left-0 h-16 w-16 overflow-hidden rounded-2xl border border-beige bg-white shadow-xl"
+          className="absolute top-0 left-0 h-16 w-16 overflow-hidden rounded-2xl border border-beige bg-surface shadow-xl"
           initial={{ x: f.from.x - 32, y: f.from.y - 32, scale: 1, opacity: 1 }}
           animate={{
             x: [f.from.x - 32, (f.from.x + f.to.x) / 2 - 32, f.to.x - 32],
@@ -454,7 +454,7 @@ export default function Interior() {
                 <Link
                   to="/"
                   aria-label={t('interior.showroom.exit')}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-transform duration-300 hover:-translate-y-px active:scale-95"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink transition-transform duration-300 hover:-translate-y-px active:scale-95"
                 >
                   <ChevronLeftIcon className="h-5 w-5" />
                 </Link>
@@ -500,7 +500,7 @@ export default function Interior() {
                       saveQuality(k);
                     }}
                     className={`flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors duration-200 ${
-                      quality === k ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'
+                      quality === k ? 'bg-ink text-on-ink' : 'text-ink-soft hover:text-ink'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -543,7 +543,7 @@ export default function Interior() {
                   aria-label={t('interior.showroom.controls.map')}
                   title={`${t('interior.showroom.controls.map')} (M)`}
                   className={`flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-300 hover:-translate-y-px ${
-                    mapOpen ? 'bg-ink text-white' : 'tour-panel text-ink'
+                    mapOpen ? 'bg-ink text-on-ink' : 'tour-panel text-ink'
                   }`}
                 >
                   <MapIcon className="h-5 w-5" />

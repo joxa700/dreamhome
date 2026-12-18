@@ -53,7 +53,7 @@ export default function LiveStats({ stats, failed }) {
   const salePct = total ? Math.round((s.sale / total) * 100) : 0;
 
   return (
-    <section className="border-y border-beige bg-white">
+    <section className="border-y border-beige bg-surface">
       <div className="container-lux py-20 sm:py-28">
         <div className="max-w-2xl">
           <p className="eyebrow">{t('about.stats.eyebrow')}</p>

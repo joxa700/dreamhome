@@ -30,7 +30,7 @@ export default function Contact() {
 
   return (
     <Page>
-      <section className="border-b border-beige bg-gradient-to-b from-white to-ivory">
+      <section className="border-b border-beige bg-gradient-to-b from-surface to-ivory">
         <div className="container-lux py-16 sm:py-20">
           <p className="eyebrow">{t('pages.contact.eyebrow')}</p>
           <h1 className="mt-5 max-w-3xl text-4xl leading-tight sm:text-5xl lg:text-6xl">{t('pages.contact.title')}</h1>
@@ -54,8 +54,8 @@ export default function Contact() {
                   onClick={() => choose(opt)}
                   className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition-colors duration-200 ${
                     active
-                      ? 'border-ink bg-ink text-white'
-                      : 'border-beige bg-white text-ink hover:border-beige-dark'
+                      ? 'border-ink bg-ink text-on-ink'
+                      : 'border-beige bg-surface text-ink hover:border-beige-dark'
                   }`}
                 >
                   <span

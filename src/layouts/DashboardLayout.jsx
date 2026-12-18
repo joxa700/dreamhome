@@ -116,7 +116,7 @@ export default function DashboardLayout({ role }) {
                 end={end}
                 className={({ isActive }) =>
                   `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-200 ${
-                    isActive ? 'bg-ink text-white' : 'text-ink-soft hover:bg-ivory hover:text-ink'
+                    isActive ? 'bg-ink text-on-ink' : 'text-ink-soft hover:bg-ivory hover:text-ink'
                   }`
                 }
               >
@@ -142,7 +142,7 @@ export default function DashboardLayout({ role }) {
             end={end}
             className={({ isActive }) =>
               `flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${
-                isActive ? 'border-ink bg-ink text-white' : 'border-beige bg-white text-ink-soft'
+                isActive ? 'border-ink bg-ink text-on-ink' : 'border-beige bg-surface text-ink-soft'
               }`
             }
           >

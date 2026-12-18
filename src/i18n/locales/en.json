@@ -22,7 +22,10 @@
     "closeMenu": "Close menu",
     "language": "Language",
     "account": "Account",
-    "interior": "Interior"
+    "interior": "Interior",
+    "theme": "Theme",
+    "themeToLight": "Switch to light theme",
+    "themeToDark": "Switch to dark theme"
   },
   "roles": {
     "buyer": "Buyer",

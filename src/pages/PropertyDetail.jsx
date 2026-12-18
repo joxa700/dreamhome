@@ -46,7 +46,7 @@ function DetailSkeleton() {
 function Fact({ icon: Icon, label, value }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-gold-dark">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-gold-dark">
         <Icon className="h-5 w-5" />
       </span>
       <div>
@@ -202,7 +202,7 @@ export default function PropertyDetail() {
         <header className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="flex flex-wrap gap-2">
-              <span className="rounded-full bg-ink px-3 py-1 text-xs font-medium text-white">
+              <span className="rounded-full bg-ink px-3 py-1 text-xs font-medium text-on-ink">
                 {t(`property.listing.${p.listing_type}`)}
               </span>
               <span className="rounded-full border border-beige-dark px-3 py-1 text-xs font-medium text-ink-soft">
@@ -276,7 +276,7 @@ export default function PropertyDetail() {
                     return (
                       <li
                         key={code}
-                        className="flex items-center gap-3 rounded-2xl border border-beige bg-white px-4 py-3.5 text-sm text-ink"
+                        className="flex items-center gap-3 rounded-2xl border border-beige bg-surface px-4 py-3.5 text-sm text-ink"
                       >
                         <Icon className="h-5 w-5 shrink-0 text-gold-dark" />
                         {t(`amenities.${code}`, { defaultValue: code.replace(/_/g, ' ') })}

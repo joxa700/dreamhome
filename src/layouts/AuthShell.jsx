@@ -55,7 +55,7 @@ export default function AuthShell() {
 
   return (
     <ShellContext.Provider value={{ introDone }}>
-      <div className="auth-dark relative isolate flex min-h-dvh flex-col bg-[#0b0a09] text-ivory">
+      <div className="auth-dark relative isolate flex min-h-dvh flex-col bg-[#0b0a09] text-[#faf8f3]">
         <AuthBackdrop play={introDone} reduced={reduced} />
         <AuthIntro show={!introDone} onDone={finish} />
         <Navbar />

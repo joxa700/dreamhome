@@ -200,7 +200,7 @@ export default function Compare() {
     <Page className="container-lux space-y-8 py-10 lg:py-14">
       {header}
 
-      {!sameListing && <p className="rounded-xl border border-beige bg-white px-4 py-3 text-sm text-ink-soft">{t('compare.mixedListing')}</p>}
+      {!sameListing && <p className="rounded-xl border border-beige bg-surface px-4 py-3 text-sm text-ink-soft">{t('compare.mixedListing')}</p>}
 
       <div className="card-lux overflow-x-auto">
         <table
@@ -209,7 +209,7 @@ export default function Compare() {
         >
           <thead className="contents">
             <tr className="contents">
-              <th scope="col" className="sticky left-0 z-10 border-b border-beige bg-white p-4 text-left align-bottom sm:p-5">
+              <th scope="col" className="sticky left-0 z-10 border-b border-beige bg-surface p-4 text-left align-bottom sm:p-5">
                 <span className="sr-only">{t('compare.columnLabel')}</span>
               </th>
               {list.map((p) => (
@@ -227,7 +227,7 @@ export default function Compare() {
                       type="button"
                       onClick={() => remove(p.id)}
                       aria-label={t('compare.removeNamed', { title: p.title })}
-                      className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-ink backdrop-blur transition-colors hover:bg-ink hover:text-white"
+                      className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-surface/90 text-ink backdrop-blur transition-colors hover:bg-ink hover:text-on-ink"
                     >
                       <CloseIcon className="h-4 w-4" />
                     </button>
@@ -259,7 +259,7 @@ export default function Compare() {
               <tr key={row.key} className="contents">
                 <th
                   scope="row"
-                  className="sticky left-0 z-10 border-b border-beige bg-white p-3 text-left text-xs font-medium text-muted sm:p-5 sm:text-xs"
+                  className="sticky left-0 z-10 border-b border-beige bg-surface p-3 text-left text-xs font-medium text-muted sm:p-5 sm:text-xs"
                 >
                   {t(`compare.rows.${row.key}`)}
                 </th>

@@ -45,7 +45,7 @@ function Measure({ from, to, tick, label }) {
       <Line points={t1} color="#977a44" lineWidth={1.5} />
       <Line points={t2} color="#977a44" lineWidth={1.5} />
       <Html position={mid} center zIndexRange={[10, 0]}>
-        <span className="pointer-events-none rounded-full border border-beige bg-white/95 px-2 py-0.5 text-[0.7rem] whitespace-nowrap text-ink tabular-nums shadow-sm">
+        <span className="pointer-events-none rounded-full border border-beige bg-surface/95 px-2 py-0.5 text-[0.7rem] whitespace-nowrap text-ink tabular-nums shadow-sm">
           {label}
         </span>
       </Html>

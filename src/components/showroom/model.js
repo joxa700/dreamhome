@@ -4,54 +4,96 @@ import { Box3, Color, Group, Vector3 } from 'three';
  * Turning a catalogue GLB into a showroom piece: a private copy (its own
  * materials, so a colour variant or the focus glow never leaks into the
  * cached original), sitting on the floor, centred, resized to the real
- * size from the catalogue, plus recolouring of its "main" material.
+ * size from the catalogue, plus recolouring of one material: the one the
+ * product's variant_material names (admin form), or the largest one.
  */
 
 const box = new Box3();
 const size = new Vector3();
 const centre = new Vector3();
 
-/** The material that covers the most geometry: the one a colour variant changes. */
-function mainMaterial(root) {
-  const weight = new Map();
+// glass, bulbs, leaves and pictures are never "the colour" of a product
+const NOT_PAINTABLE = /glass|bulb|light|leaves|artwork/i;
+const paintable = (m) => !(m.transparent || m.transmission > 0 || NOT_PAINTABLE.test(m.name));
+
+/**
+ * The materials of a model by name, heaviest first: [{ name, weight, paintable }].
+ * weight = indices (or vertices) drawn with it. Several meshes may share
+ * one material name (a split model, a cloned material): they count as one.
+ */
+export function materialWeights(root) {
+  const byName = new Map();
   root.traverse((o) => {
     if (!o.isMesh) return;
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     const count = o.geometry.index?.count ?? o.geometry.attributes.position?.count ?? 0;
     for (const m of mats) {
-      // glass, bulbs and leaves are never "the colour" of a product
-      if (m.transparent || m.transmission > 0 || /glass|bulb|light|leaves|artwork/i.test(m.name)) continue;
-      weight.set(m, (weight.get(m) ?? 0) + count / mats.length);
+      const name = m.name || '';
+      const e = byName.get(name) ?? { name, weight: 0, paintable: paintable(m) };
+      e.weight += count / mats.length;
+      byName.set(name, e);
     }
   });
-  let best = null;
-  let max = -1;
-  for (const [m, w] of weight) if (w > max) [best, max] = [m, w];
-  return best;
+  return [...byName.values()].sort((a, b) => b.weight - a.weight);
 }
 
-/** Average colour of a texture, linear RGB (a tiny canvas read; white when unreadable). */
-function averageColor(texture) {
+/** The name a colour variant paints: `target` when the model has it, else the heaviest paintable material. */
+export function variantTarget(root, target) {
+  const list = materialWeights(root);
+  if (target && list.some((e) => e.name === target)) return target;
+  return list.find((e) => e.paintable)?.name ?? null;
+}
+
+const SIZE = 64;
+const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+
+/**
+ * Average colour (linear RGB) of a texture where `meshes` actually use it:
+ * sampled at their vertices' UVs, so a texture atlas shared by leather and
+ * wooden legs averages the leather only. The whole image when there are no
+ * UVs; white when the image cannot be read.
+ */
+function averageColor(texture, meshes) {
   const out = new Color(1, 1, 1);
   const img = texture?.image;
   if (!img || !(img.width > 0)) return out;
   try {
     const c = document.createElement('canvas');
-    c.width = 16;
-    c.height = 16;
+    c.width = SIZE;
+    c.height = SIZE;
     const g = c.getContext('2d', { willReadFrequently: true });
-    g.drawImage(img, 0, 0, 16, 16);
-    const d = g.getImageData(0, 0, 16, 16).data;
-    let r = 0;
-    let gr = 0;
-    let b = 0;
-    for (let i = 0; i < d.length; i += 4) {
-      r += d[i];
-      gr += d[i + 1];
-      b += d[i + 2];
+    g.drawImage(img, 0, 0, SIZE, SIZE);
+    const d = g.getImageData(0, 0, SIZE, SIZE).data;
+    const sum = [0, 0, 0];
+    let n = 0;
+    const add = (o) => {
+      // average in linear light: a dark leather must not read lighter than it is
+      sum[0] += srgbToLinear(d[o] / 255);
+      sum[1] += srgbToLinear(d[o + 1] / 255);
+      sum[2] += srgbToLinear(d[o + 2] / 255);
+      n += 1;
+    };
+    const { offset, repeat, flipY } = texture;
+    for (const mesh of meshes) {
+      const uv = mesh.geometry.attributes.uv;
+      if (!uv) continue;
+      // through the index: a split model's parts share one vertex buffer
+      const index = mesh.geometry.index;
+      const count = index ? index.count : uv.count;
+      const step = Math.max(1, Math.floor(count / 4000));
+      for (let j = 0; j < count; j += step) {
+        const i = index ? index.getX(j) : j;
+        let u = uv.getX(i) * repeat.x + offset.x;
+        let v = uv.getY(i) * repeat.y + offset.y;
+        u -= Math.floor(u);
+        v -= Math.floor(v);
+        const x = Math.min(SIZE - 1, Math.floor(u * SIZE));
+        const y = Math.min(SIZE - 1, Math.floor((flipY ? 1 - v : v) * SIZE));
+        add((y * SIZE + x) * 4);
+      }
     }
-    const n = d.length / 4;
-    out.setRGB(r / n / 255, gr / n / 255, b / n / 255, 'srgb'); // converted to linear
+    if (!n) for (let o = 0; o < d.length; o += 4) add(o);
+    out.setRGB(sum[0] / n, sum[1] / n, sum[2] / n); // already linear
   } catch {
     // tainted canvas (cross-origin without CORS): keep white
   }
@@ -60,9 +102,10 @@ function averageColor(texture) {
 
 /**
  * Prepares a fresh copy of `scene` for a product of `w × d × h` metres.
+ * `target`: the material name colour variants paint (null = the largest).
  * Returns { object, recolor(hex|null), setGlow(0..1), dispose() }.
  */
-export function prepareModel(scene, { w, d, h }, { shadows = true } = {}) {
+export function prepareModel(scene, { w, d, h }, { shadows = true, target = null } = {}) {
   const model = scene.clone(true);
   const materials = new Set();
   model.traverse((o) => {
@@ -90,29 +133,43 @@ export function prepareModel(scene, { w, d, h }, { shadows = true } = {}) {
   wrapper.add(model);
   wrapper.scale.set(clamp(w / Math.max(size.x, 1e-4)), sy, clamp(d / Math.max(size.z, 1e-4)));
 
-  const main = mainMaterial(model);
-  const base = main
-    ? { color: main.color.clone(), avg: averageColor(main.map), hasMap: Boolean(main.map) }
-    : null;
+  // every clone of the target material (meshes sharing it got one each)
+  const targetName = variantTarget(model, target);
+  const painted = targetName == null ? [] : [...materials].filter((m) => m.name === targetName && m.color);
+  // the meshes drawn with the target, for the texture average under them
+  const paintedMeshes = [];
+  model.traverse((o) => {
+    if (o.isMesh && (Array.isArray(o.material) ? o.material : [o.material]).some((m) => m.name === targetName)) paintedMeshes.push(o);
+  });
+  const avg = new Map(); // texture → its average colour, read once
+  const base = new Map(
+    painted.map((m) => {
+      if (m.map && !avg.has(m.map)) avg.set(m.map, averageColor(m.map, paintedMeshes));
+      return [m, { color: m.color.clone(), avg: m.map ? avg.get(m.map) : null }];
+    })
+  );
 
   const tint = new Color();
   function recolor(hex) {
-    if (!main) return;
-    if (!hex) {
-      main.color.copy(base.color);
-      return;
+    for (const m of painted) {
+      const b = base.get(m);
+      if (!hex) {
+        m.color.copy(b.color);
+        continue;
+      }
+      tint.set(hex); // linear
+      if (b.avg) {
+        // texture × colour: divide out the texture's own average so the
+        // surface averages to the swatch while keeping grain and seams.
+        // A near-black leather needs a strong lift to reach "cognac".
+        tint.r /= Math.max(b.avg.r, 0.004);
+        tint.g /= Math.max(b.avg.g, 0.004);
+        tint.b /= Math.max(b.avg.b, 0.004);
+        const k = Math.max(tint.r, tint.g, tint.b);
+        if (k > 40) tint.multiplyScalar(40 / k);
+      }
+      m.color.copy(tint);
     }
-    tint.set(hex); // linear
-    if (base.hasMap) {
-      // texture × colour: divide out the texture's own average so the
-      // surface averages to the swatch while keeping grain and seams
-      tint.r /= Math.max(base.avg.r, 0.04);
-      tint.g /= Math.max(base.avg.g, 0.04);
-      tint.b /= Math.max(base.avg.b, 0.04);
-      const k = Math.max(tint.r, tint.g, tint.b);
-      if (k > 3) tint.multiplyScalar(3 / k);
-    }
-    main.color.copy(tint);
   }
 
   const gold = new Color('#b8975a');
@@ -137,5 +194,5 @@ export function prepareModel(scene, { w, d, h }, { shadows = true } = {}) {
     materials.forEach((m) => m.dispose());
   }
 
-  return { object: wrapper, recolor, setGlow, dispose, hasVariantTarget: Boolean(main) };
+  return { object: wrapper, recolor, setGlow, dispose, hasVariantTarget: painted.length > 0 };
 }

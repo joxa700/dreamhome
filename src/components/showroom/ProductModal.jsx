@@ -1,27 +1,31 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Modal from '../ui/Modal';
 import Spinner from '../ui/Spinner';
 import { BagIcon, CubeIcon, RulerIcon } from '../ui/Icons';
-import { useToast } from '../ui/Toast';
 import { localized, variantName } from '../../lib/furniture';
+import { formatUzs } from '../../utils/format';
 import { productFacts } from './Hud';
+import { QtyStepper } from './CartPanel';
 
 /*
  * Product card of the showroom: a 360° viewer (its own small canvas, in the
  * showroom chunk), colour variants that recolour the piece live — here and
- * on the showroom floor — dimension lines, the description and "Savatga"
- * (the cart arrives in phase 3; for now it says "coming soon").
+ * on the showroom floor — dimension lines, the description, a quantity and "Savatga": the
+ * page adds the line to the cart and flies the thumbnail to the cart button.
  */
 
 const ProductViewer = lazy(() => import('./ProductViewer'));
 
-export default function ProductModal({ product, zone, variant, onVariant, onClose }) {
+export default function ProductModal({ product, zone, variant, onVariant, onAdd, onClose }) {
   const { t, i18n } = useTranslation();
-  const { show } = useToast();
   const lng = i18n.resolvedLanguage;
   const [dims, setDims] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [qty, setQty] = useState(1);
+  const addButton = useRef(null);
+  // every product opens with one piece
+  useEffect(() => setQty(1), [product?.id]);
   const open = Boolean(product);
   const f = product ? productFacts(product, t, lng) : null;
   const variants = Array.isArray(product?.variants) ? product.variants : [];
@@ -118,14 +122,19 @@ export default function ProductModal({ product, zone, variant, onVariant, onClos
             )}
 
             <div className="mt-auto pt-7">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm text-muted">{t('interior.cart.qty')}</span>
+                <QtyStepper value={qty} onChange={setQty} label={t('interior.cart.qty')} />
+              </div>
               <button
+                ref={addButton}
                 type="button"
-                onClick={() => show(t('interior.showroom.modal.cartSoon'))}
-                className="btn btn-primary w-full justify-center"
+                onClick={() => onAdd(product, variant, qty, addButton.current)}
+                className="btn btn-primary mt-4 w-full justify-center py-3.5"
               >
                 <BagIcon className="h-4 w-4" />
                 {t('interior.showroom.modal.addToCart')}
-                <span className="rounded-full bg-white/15 px-2 py-0.5 text-[0.65rem] font-normal">{t('interior.showroom.soon')}</span>
+                <span className="font-normal opacity-75 tabular-nums">· {formatUzs(product.price_uzs * qty, t)}</span>
               </button>
             </div>
           </div>

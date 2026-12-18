@@ -10,7 +10,6 @@ import {
   PARTITION_T,
   PARTITIONS,
   SIDE_WINDOW,
-  TILL,
   WALL_T,
   ZONE_IDS,
   ZONES,
@@ -20,8 +19,8 @@ import {
  * The showroom hall: microcement floor, white plaster walls, a clerestory
  * band of glass along the north and south walls and full-height glass at
  * both ends of the aisle, black track lights, low partitions between the
- * vignettes, rugs, accent walls, hanging zone signs and the smart-till
- * counter by the door. Static boxes are merged per material into a handful
+ * vignettes, rugs, accent walls and hanging zone signs (the smart kiosk by
+ * the door is Kiosk.jsx). Static boxes are merged per material into a handful
  * of draw calls; UVs are in world metres (worldUV), so textures keep their
  * real scale.
  */
@@ -142,16 +141,6 @@ function shellGeometry() {
     part.push(box(p.x - PARTITION_T / 2, p.x + PARTITION_T / 2, 0, PARTITION_H, p.z0, p.z1));
     cap.push(box(p.x - PARTITION_T / 2 - 0.02, p.x + PARTITION_T / 2 + 0.02, PARTITION_H, PARTITION_H + 0.04, p.z0, p.z1));
   }
-  // the till: a lacquered counter with an oak top
-  part.push(box(-TILL.w / 2, TILL.w / 2, 0, TILL.h - 0.04, -TILL.d / 2, TILL.d / 2, 0));
-  cap.push(box(-TILL.w / 2 - 0.03, TILL.w / 2 + 0.03, TILL.h - 0.04, TILL.h, -TILL.d / 2 - 0.03, TILL.d / 2 + 0.03, 0));
-  const tillParts = [part.pop(), cap.pop()];
-  for (const g of tillParts) {
-    g.rotateY(TILL.rot);
-    g.translate(TILL.x, 0, TILL.z);
-  }
-  part.push(tillParts[0]);
-  cap.push(tillParts[1]);
 
   return {
     floor: worldUV(box(0, W, -0.1, 0, 0, D), 3),
@@ -341,42 +330,9 @@ function ZoneSign({ zone, eyebrow, title }) {
   );
 }
 
-/** The phase-3 smart till: a counter, a dark screen and a "coming soon" card. */
-function Till({ title, soon }) {
-  const mats = hallMaterials();
-  const tex = useLabelTexture(soon, title, 768, 300);
-  return (
-    <group position={[TILL.x, 0, TILL.z]} rotation-y={TILL.rot}>
-      {/* the screen, leaning back on a brass stand */}
-      <group position={[0.35, TILL.h, -0.1]} rotation-x={-0.35}>
-        <mesh position-y={0.2} material={mats.screen} castShadow>
-          <boxGeometry args={[0.46, 0.32, 0.02]} />
-        </mesh>
-        <mesh position={[0, 0.2, 0.011]}>
-          <planeGeometry args={[0.42, 0.28]} />
-          <meshBasicMaterial color="#20262a" toneMapped={false} />
-        </mesh>
-        <mesh position={[0, 0.02, -0.03]} material={mats.brass}>
-          <boxGeometry args={[0.06, 0.08, 0.06]} />
-        </mesh>
-      </group>
-      {/* the card */}
-      <group position={[-0.4, TILL.h + 0.17, 0]}>
-        <mesh material={mats.plinth} castShadow>
-          <boxGeometry args={[0.72, 0.3, 0.02]} />
-        </mesh>
-        <mesh position-z={0.011}>
-          <planeGeometry args={[0.7, 0.273]} />
-          <meshBasicMaterial map={tex} transparent toneMapped={false} />
-        </mesh>
-      </group>
-    </group>
-  );
-}
-
 /* ------------------------------------------------------------------ hall */
 
-export default function Hall({ zoneTitles, brand, tillTitle, tillSoon, aims }) {
+export default function Hall({ zoneTitles, brand, aims }) {
   const mats = hallMaterials();
   const shell = useMemo(shellGeometry, []);
   const zones = useMemo(zoneGeometry, []);
@@ -415,7 +371,6 @@ export default function Hall({ zoneTitles, brand, tillTitle, tillSoon, aims }) {
       {ZONE_IDS.map((id) => (
         <ZoneSign key={id} zone={ZONES[id]} eyebrow={brand} title={zoneTitles[id]} />
       ))}
-      <Till title={tillTitle} soon={tillSoon} />
     </>
   );
 }

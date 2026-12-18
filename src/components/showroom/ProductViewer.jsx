@@ -7,7 +7,7 @@ import { prepareModel } from './model';
 /*
  * 360° viewer of the product modal: drag to turn, pinch / wheel to zoom.
  * The model is shown at its real catalogue size; a colour variant recolours
- * its main material live; dimension lines (width, depth, height) can be
+ * its variant material (upholstery, not legs) live; dimension lines (width, depth, height) can be
  * switched on. Lives in the showroom chunk, so it adds no three.js to the
  * page. A studio of light formers, no HDRI download; dpr ≤ 1.5.
  */
@@ -26,9 +26,9 @@ function Studio() {
   );
 }
 
-function Model({ url, size, hex }) {
+function Model({ url, size, hex, target }) {
   const { scene } = useGLTF(url);
-  const piece = useMemo(() => prepareModel(scene, size, { shadows: false }), [scene, size]);
+  const piece = useMemo(() => prepareModel(scene, size, { shadows: false, target }), [scene, size, target]);
   useEffect(() => () => piece.dispose(), [piece]);
   useEffect(() => piece.recolor(hex ?? null), [piece, hex]);
   return <primitive object={piece.object} />;
@@ -107,7 +107,7 @@ export default function ProductViewer({ product, hex, dims, dimLabels, onError }
       <Studio />
       <Boundary onError={onError}>
         <Suspense fallback={null}>
-          <Model url={product.model_url} size={size} hex={hex} />
+          <Model url={product.model_url} size={size} hex={hex} target={product.variant_material ?? null} />
           {dims && <Dimensions size={size} labels={dimLabels} />}
           <ContactShadows position={[0, 0, 0]} opacity={0.45} scale={span * 3} blur={2.4} far={size.h + 0.2} frames={6} resolution={512} />
         </Suspense>

@@ -2,12 +2,16 @@ import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, use
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
-import { buildItems, viewpoint } from '../components/showroom/layout';
+import { buildItems, KIOSK_ID, kioskViewpoint, viewpoint } from '../components/showroom/layout';
 import { createRig, resetKeys } from '../components/showroom/rig';
-import { ControlsHint, FocusCard, Joystick, Minimap, SearchPanel, ZoneBadge } from '../components/showroom/Hud';
+import { ControlsHint, FocusCard, Joystick, KioskCard, Minimap, SearchPanel, ZoneBadge } from '../components/showroom/Hud';
 import ProductModal from '../components/showroom/ProductModal';
+import CartPanel from '../components/showroom/CartPanel';
+import CheckoutPanel from '../components/showroom/CheckoutPanel';
 import { initialQuality, saveQuality, savedQuality } from '../components/tour/quality';
-import { BoltIcon, ChevronLeftIcon, CubeIcon, DiamondIcon, MapIcon, SearchIcon } from '../components/ui/Icons';
+import { BagIcon, BoltIcon, ChevronLeftIcon, CubeIcon, DiamondIcon, MapIcon, SearchIcon } from '../components/ui/Icons';
+import { useToast } from '../components/ui/Toast';
+import { useCart } from '../context/CartContext';
 import { fetchShowroomProducts, localized } from '../lib/furniture';
 import { formatUzs } from '../utils/format';
 import { EASE_LUX } from '../components/Page';
@@ -17,7 +21,8 @@ import { EASE_LUX } from '../components/Page';
  * holds no three.js: the scene is a lazy chunk (components/showroom/
  * ShowroomCanvas), loaded behind the entry screen, which doubles as the
  * loading screen. Everything on top of the canvas — entry, pause card,
- * minimap, focus card, search, product modal, joystick — lives here.
+ * minimap, focus card, search, product modal, joystick, cart and the smart
+ * kiosk's checkout — lives here.
  */
 
 const loadScene = () => import('../components/showroom/ShowroomCanvas');
@@ -59,6 +64,31 @@ function Message({ title, text, children }) {
 
 const isTouch = () => window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
+/** The product's thumbnail flying from "Savatga" into the cart button. */
+function FlyToCart({ flights, onLanded }) {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[130]" aria-hidden>
+      {flights.map((f) => (
+        <motion.div
+          key={f.id}
+          className="absolute top-0 left-0 h-16 w-16 overflow-hidden rounded-2xl border border-beige bg-white shadow-xl"
+          initial={{ x: f.from.x - 32, y: f.from.y - 32, scale: 1, opacity: 1 }}
+          animate={{
+            x: [f.from.x - 32, (f.from.x + f.to.x) / 2 - 32, f.to.x - 32],
+            y: [f.from.y - 32, Math.min(f.from.y, f.to.y) - 110, f.to.y - 32],
+            scale: [1, 0.85, 0.3],
+            opacity: [1, 1, 0.5],
+          }}
+          transition={{ duration: 0.85, ease: [0.45, 0, 0.25, 1] }}
+          onAnimationComplete={() => onLanded(f.id)}
+        >
+          {f.img ? <img src={f.img} alt="" className="h-full w-full object-contain p-1" /> : <BagIcon className="m-auto mt-4 h-8 w-8 text-gold-dark" />}
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 export default function Interior() {
   const { t, i18n } = useTranslation();
   const lng = i18n.resolvedLanguage;
@@ -82,17 +112,31 @@ export default function Interior() {
   const [inspectId, setInspectId] = useState(null);
   const [variants, setVariants] = useState({});
   const [hint, setHint] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [printing, setPrinting] = useState(false);
+  const [flights, setFlights] = useState([]);
+  const [bump, setBump] = useState(0);
   const canvas = useRef(null);
+  const cartButton = useRef(null);
+  const checkoutOnArrival = useRef(false);
+  const cart = useCart();
+  const toast = useToast();
+  const { sync: syncCart } = cart;
 
   useEffect(() => {
     let alive = true;
     fetchShowroomProducts()
-      .then((list) => alive && setProducts(list))
+      .then((list) => {
+        if (!alive) return;
+        setProducts(list);
+        syncCart(list); // fresh prices; products no longer on sale leave the cart
+      })
       .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [syncCart]);
 
   useEffect(() => {
     const prev = document.title;
@@ -104,11 +148,12 @@ export default function Interior() {
 
   const items = useMemo(() => (products ? buildItems(products) : []), [products]);
   const byId = useMemo(() => new Map(items.filter((i) => i.product).map((i) => [i.product.id, i])), [items]);
-  const focused = focusedId ? byId.get(focusedId)?.product : null;
+  const atKiosk = focusedId === KIOSK_ID;
+  const focused = focusedId && !atKiosk ? byId.get(focusedId)?.product : null;
   const inspected = inspectId ? byId.get(inspectId) : null;
 
   const paused = Boolean(inspectId); // the 3D canvas stops while the product modal is open
-  const panel = searchOpen || Boolean(inspectId);
+  const panel = searchOpen || Boolean(inspectId) || cartOpen || checkoutOpen;
   const walking = entered && !panel && (touch || locked);
   useEffect(() => {
     rig.enabled = walking;
@@ -154,14 +199,22 @@ export default function Interior() {
 
   /* --------------------------------------------------------------- actions */
 
+  const openCheckout = useCallback(() => {
+    unlock();
+    setSearchOpen(false);
+    setCartOpen(false);
+    setCheckoutOpen(true);
+  }, []);
+
   const inspect = useCallback(
     (id) => {
+      if (id === KIOSK_ID) return openCheckout();
       if (!id || !byId.has(id)) return;
       unlock();
       setSearchOpen(false);
       setInspectId(id);
     },
-    [byId]
+    [byId, openCheckout]
   );
 
   const closeInspect = () => {
@@ -181,6 +234,71 @@ export default function Interior() {
     [byId, rig, entered, lock]
   );
 
+  /** Walks to the kiosk; with `checkout` the checkout opens on arrival. */
+  const goToKiosk = useCallback(
+    (checkout = true) => {
+      rig.goTo = kioskViewpoint();
+      checkoutOnArrival.current = checkout;
+      setCartOpen(false);
+      setSearchOpen(false);
+      if (!entered) setEntered(true);
+      lock();
+    },
+    [rig, entered, lock]
+  );
+  const onArrive = useCallback(() => {
+    if (!checkoutOnArrival.current) return;
+    checkoutOnArrival.current = false;
+    openCheckout();
+  }, [openCheckout]);
+
+  const openCart = () => {
+    unlock();
+    setSearchOpen(false);
+    setCartOpen(true);
+  };
+  const closeCart = () => {
+    setCartOpen(false);
+    lock();
+  };
+  const closeCheckout = () => {
+    setCheckoutOpen(false);
+    lock();
+  };
+
+  const addToCart = (product, variant, qty, from) => {
+    if (!cart.add(product, variant, qty)) {
+      toast.show(t('interior.cart.full'));
+      return;
+    }
+    toast.show(t('interior.cart.added', { name: localized(product, 'name', lng), count: qty }));
+    const a = from?.getBoundingClientRect();
+    const b = cartButton.current?.getBoundingClientRect();
+    if (a && b && !reducedMotion) {
+      setFlights((list) => [
+        ...list,
+        {
+          id: `${product.id}-${Date.now()}`,
+          img: product.thumbnail_url,
+          from: { x: a.left + a.width / 2, y: a.top + a.height / 2 },
+          to: { x: b.left + b.width / 2, y: b.top + b.height / 2 },
+        },
+      ]);
+    } else setBump((n) => n + 1);
+    closeInspect();
+  };
+  const onLanded = useCallback((id) => {
+    setFlights((list) => list.filter((f) => f.id !== id));
+    setBump((n) => n + 1);
+  }, []);
+
+  const onOrdered = useCallback(() => setPrinting(true), []);
+  useEffect(() => {
+    if (!printing) return undefined;
+    const id = setTimeout(() => setPrinting(false), 9000);
+    return () => clearTimeout(id);
+  }, [printing]);
+
   const openSearch = () => {
     unlock();
     setSearchOpen(true);
@@ -190,12 +308,19 @@ export default function Interior() {
     lock();
   };
 
-  // E — inspect, F — search, M — map (by physical key: works in any layout)
+  // E — inspect (or the kiosk), B — cart, F — search, M — map (by physical key: works in any layout)
   useEffect(() => {
     const onKey = (e) => {
       if (!entered || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       if (e.target?.closest?.('input, textarea, select')) return;
-      if (inspectId) return;
+      if (inspectId || checkoutOpen) return;
+      if (e.code === 'KeyB') {
+        e.preventDefault();
+        if (cartOpen) closeCart();
+        else openCart();
+        return;
+      }
+      if (cartOpen) return;
       if (e.code === 'KeyE' && focusedId && !searchOpen) {
         e.preventDefault();
         inspect(focusedId);
@@ -211,7 +336,7 @@ export default function Interior() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entered, inspectId, focusedId, searchOpen, inspect]);
+  }, [entered, inspectId, focusedId, searchOpen, cartOpen, checkoutOpen, inspect]);
 
   const onProgress = useCallback((pct, { loaded, total }) => setProgress({ pct, loaded, total }), []);
   const onReady = useCallback(() => setReady(true), []);
@@ -227,8 +352,6 @@ export default function Interior() {
     () => ({
       zones: Object.fromEntries(['living', 'bedroom', 'kitchen', 'office', 'decor'].map((z) => [z, t(`interior.zones.${z}`)])),
       brand: t('interior.brand'),
-      tillTitle: t('interior.showroom.till.title'),
-      tillSoon: t('interior.showroom.soon'),
       empty: t('interior.showroom.empty'),
       tagline: t('interior.showroom.dressing.tagline'),
       newCollection: t('interior.showroom.dressing.newCollection'),
@@ -241,6 +364,18 @@ export default function Interior() {
       ),
     }),
     [t, lng, items]
+  );
+
+  // the kiosk's floating screen
+  const kioskLabels = useMemo(
+    () => ({
+      eyebrow: t('interior.brand'),
+      title: t('interior.kiosk.title'),
+      line: cart.count ? t('interior.kiosk.cartLine', { count: cart.count, total: formatUzs(cart.total, t) }) : t('interior.kiosk.cartEmpty'),
+      hint: touch ? t('interior.kiosk.hintTouch') : t('interior.kiosk.hint'),
+      count: cart.count,
+    }),
+    [t, cart.count, cart.total, touch]
   );
 
   const home = (
@@ -293,11 +428,14 @@ export default function Interior() {
               paused={paused}
               reducedMotion={reducedMotion}
               labels={labels}
+              kioskLabels={kioskLabels}
               variants={variants}
+              printing={printing}
               focusedId={walking || touch ? focusedId : null}
               onFocus={onFocus}
               onZone={setZone}
               onPick={inspect}
+              onArrive={onArrive}
               onProgress={onProgress}
               onReady={onReady}
               onSlow={onSlow}
@@ -330,7 +468,15 @@ export default function Interior() {
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.25, ease: EASE_LUX }}
                   >
-                    <Minimap rig={rig} items={items} zone={zone} focusedId={focusedId} onGo={goTo} compact={touch} />
+                    <Minimap
+                      rig={rig}
+                      items={items}
+                      zone={zone}
+                      focusedId={focusedId}
+                      onGo={goTo}
+                      onKiosk={() => goToKiosk(false)}
+                      compact={touch}
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -364,6 +510,24 @@ export default function Interior() {
               </div>
               <div className="flex gap-2">
                 <button
+                  ref={cartButton}
+                  type="button"
+                  onClick={openCart}
+                  aria-label={t('interior.cart.open', { count: cart.count })}
+                  title={`${t('interior.cart.title')} (B)`}
+                  className="tour-panel relative flex h-11 w-11 items-center justify-center rounded-full text-ink transition-transform duration-300 hover:-translate-y-px"
+                >
+                  <BagIcon className="h-5 w-5" />
+                  {cart.count > 0 && (
+                    <span
+                      key={bump}
+                      className="cart-bump absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[0.65rem] font-semibold text-white tabular-nums shadow"
+                    >
+                      {cart.count}
+                    </span>
+                  )}
+                </button>
+                <button
                   type="button"
                   onClick={openSearch}
                   aria-label={t('interior.showroom.controls.search')}
@@ -393,7 +557,7 @@ export default function Interior() {
             <div className="pointer-events-none absolute top-1/2 left-1/2 z-20 -translate-x-1/2 -translate-y-1/2" aria-hidden>
               <span
                 className={`block rounded-full border transition-all duration-200 ${
-                  focused ? 'h-5 w-5 border-gold bg-gold/15' : 'h-1.5 w-1.5 border-white/90 bg-white/80'
+                  focusedId ? 'h-5 w-5 border-gold bg-gold/15' : 'h-1.5 w-1.5 border-white/90 bg-white/80'
                 }`}
               />
             </div>
@@ -406,6 +570,7 @@ export default function Interior() {
             }`}
           >
             <FocusCard product={focused} touch={touch} onInspect={() => inspect(focusedId)} />
+            <KioskCard show={atKiosk} count={cart.count} total={cart.total} touch={touch} onOpen={openCheckout} />
             <AnimatePresence>
               {streaming && (
                 <motion.p
@@ -417,7 +582,7 @@ export default function Interior() {
                   {t('interior.showroom.streaming', { loaded: progress.loaded, total: progress.total })}
                 </motion.p>
               )}
-              {hint && !focused && (
+              {hint && !focusedId && (
                 <motion.div
                   key="hint"
                   initial={{ opacity: 0, y: 8 }}
@@ -446,8 +611,13 @@ export default function Interior() {
         zone={inspected?.zone}
         variant={inspected ? variants[inspected.product.id] ?? null : null}
         onVariant={(v) => inspected && setVariants((m) => ({ ...m, [inspected.product.id]: v }))}
+        onAdd={addToCart}
         onClose={closeInspect}
       />
+
+      <CartPanel open={cartOpen} onClose={closeCart} onCheckout={() => goToKiosk(true)} />
+      <CheckoutPanel open={checkoutOpen} onClose={closeCheckout} onOrdered={onOrdered} />
+      <FlyToCart flights={flights} onLanded={onLanded} />
 
       {/* ------------------------------------------------- entry and pause */}
       <AnimatePresence>

@@ -485,7 +485,14 @@
         "variantsHint": "Qoplama yoki yog'och rangi: nomi uchala tilda va rang kodi",
         "noVariants": "Variantlar yo'q — mahsulot bitta rangda sotiladi",
         "save": "O'zgarishlarni saqlash",
-        "create": "Jihozni qo'shish"
+        "create": "Jihozni qo'shish",
+        "variantMaterial": "Rang qaysi materialga tushadi",
+        "variantMaterialAuto": "Avtomatik — eng katta material ({{name}})",
+        "variantMaterialAutoBare": "Avtomatik — eng katta material",
+        "variantMaterialUnnamed": "(nomsiz material)",
+        "variantMaterialGlass": "shisha / chiroq",
+        "variantMaterialHint": "Masalan, divan uchun faqat qoplama (mato yoki teri) — oyoqlar va karkas o'z rangida qoladi.",
+        "variantMaterialNoModel": "Ro'yxat 3D model yuklangandan keyin chiqadi."
       },
       "variant": {
         "add": "Rang qo'shish",
@@ -538,7 +545,9 @@
       "empty": {
         "title": "Hozircha buyurtmalar yo'q",
         "text": "Mijoz shourumda savatni rasmiylashtirganda buyurtma shu yerda paydo bo'ladi"
-      }
+      },
+      "address": "Manzil",
+      "comment": "Izoh"
     }
   },
   "search": {
@@ -1293,10 +1302,6 @@
       "inspect": "Ko'rish",
       "aisle": "Asosiy yo'lak",
       "empty": "Bo'sh joy",
-      "soon": "Tez kunda",
-      "till": {
-        "title": "Aqlli kassa"
-      },
       "controls": {
         "walk": "yurish",
         "run": "tezroq",
@@ -1304,7 +1309,8 @@
         "look": "qarash",
         "inspect": "ko'rish",
         "search": "qidirish",
-        "map": "xarita"
+        "map": "xarita",
+        "cart": "savat"
       },
       "map": {
         "title": "Salon xaritasi"
@@ -1325,7 +1331,6 @@
         "color": "Rang",
         "original": "Asl rang",
         "addToCart": "Savatga",
-        "cartSoon": "Savat tez kunda ishga tushadi",
         "noModel": "3D modelni yuklab bo'lmadi"
       },
       "noWebgl": {
@@ -1340,6 +1345,72 @@
         "tagline": "Mebel va interyer saloni",
         "newCollection": "Yangi kolleksiya",
         "reception": "Ma'lumot"
+      }
+    },
+    "cart": {
+      "title": "Savat",
+      "open": "Savat, {{count}} ta jihoz",
+      "close": "Yopish",
+      "count": "{{count}} ta",
+      "qty": "Soni",
+      "decrease": "Kamaytirish",
+      "increase": "Ko'paytirish",
+      "remove": "{{name}} — savatdan olib tashlash",
+      "each": "har biri {{price}}",
+      "total": "Jami",
+      "priceNote": "Narxlar buyurtma paytida katalog bo'yicha qayta tekshiriladi",
+      "toKiosk": "Kassaga borish",
+      "back": "Shourumga qaytish",
+      "added": "Savatga qo'shildi: {{name}} × {{count}}",
+      "full": "Savatga 20 xildan ortiq jihoz qo'shib bo'lmaydi",
+      "empty": {
+        "title": "Savat bo'sh",
+        "text": "Jihozga yaqinlashing, E bosing va ko'rish oynasida «Savatga»ni tanlang"
+      }
+    },
+    "kiosk": {
+      "title": "Aqlli kassa",
+      "subtitle": "Kassirsiz: buyurtmani o'zingiz rasmiylashtirasiz",
+      "cartLine": "Savatda {{count}} ta · {{total}}",
+      "cartEmpty": "Savat hozircha bo'sh",
+      "hint": "E — buyurtma berish",
+      "hintTouch": "Bosing — buyurtma berish",
+      "open": "Buyurtma berish"
+    },
+    "checkout": {
+      "title": "Buyurtmani rasmiylashtirish",
+      "summary": "Buyurtma, {{count}} ta jihoz",
+      "address": "Yetkazib berish manzili",
+      "addressPlaceholder": "Shahar, tuman, ko'cha, uy, xonadon",
+      "comment": "Izoh",
+      "optional": "(ixtiyoriy)",
+      "commentPlaceholder": "Qulay vaqt, qavat, lift bor-yo'qligi…",
+      "demo": "Demo: to'lov olinmaydi.",
+      "demoText": "Buyurtmadan so'ng menejer qo'ng'iroq qilib, yetkazib berish va to'lovni kelishib oladi.",
+      "submit": "Buyurtma berish",
+      "toast": "Buyurtma qabul qilindi",
+      "errors": {
+        "addressShort": "Manzilni to'liqroq yozing (kamida 5 ta belgi)",
+        "addressLong": "Manzil 300 ta belgidan oshmasin",
+        "items": "Savatdagi ma'lumotlar noto'g'ri. Savatni yangilab, qayta urinib ko'ring.",
+        "unavailable": "Ayrim jihozlar sotuvdan olingan yoki rangi o'zgargan — ular savatdan olib tashlandi. Savatni tekshirib, qayta yuboring."
+      },
+      "empty": {
+        "title": "Savat bo'sh",
+        "text": "Avval shourumdan jihoz tanlang: jihoz oldida E bosing va «Savatga»ni bosing."
+      },
+      "done": {
+        "title": "Buyurtma qabul qilindi",
+        "thanks": "Rahmat! Tez orada qo'ng'iroq qilamiz",
+        "text": "Menejer yetkazib berish vaqti va to'lovni kelishish uchun siz bilan bog'lanadi.",
+        "back": "Shourumga qaytish"
+      },
+      "receipt": {
+        "kiosk": "Aqlli kassa · Toshkent",
+        "number": "Buyurtma",
+        "date": "Sana",
+        "total": "Jami, {{count}} dona",
+        "thanks": "Xaridingiz uchun rahmat!"
       }
     }
   }

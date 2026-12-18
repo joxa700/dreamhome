@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Page from '../../../components/Page';
 import { EmptyState, FilterTabs, LoadError, PageHeader } from '../../../components/dashboard/DashboardUI';
-import { BagIcon, PhoneIcon, SearchIcon } from '../../../components/ui/Icons';
+import { BagIcon, PhoneIcon, PinIcon, SearchIcon } from '../../../components/ui/Icons';
 import { useToast } from '../../../components/ui/Toast';
 import { LeadStatusBadge, StatusSwitch } from '../LeadsPage';
 import { fetchFurnitureOrders } from '../../../lib/furniture';
@@ -40,7 +40,21 @@ function OrderCard({ order, busy, onStatus }) {
             </a>
           </div>
 
-          {order.message && <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-ink-soft">{order.message}</p>}
+          {order.address && (
+            <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-ink">
+              <PinIcon className="mt-0.5 h-4 w-4 shrink-0 text-gold-dark" />
+              <span>
+                <span className="sr-only">{t('admin.orders.address')}: </span>
+                {order.address}
+              </span>
+            </p>
+          )}
+          {order.message && (
+            <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-ink-soft">
+              <span className="text-muted">{t('admin.orders.comment')}: </span>
+              {order.message}
+            </p>
+          )}
 
           <div className="mt-4 overflow-hidden rounded-2xl border border-beige">
             <ul className="divide-y divide-beige">
@@ -51,7 +65,10 @@ function OrderCard({ order, busy, onStatus }) {
                   <li key={`${it.product_id}-${i}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-4 py-3 text-sm">
                     <p className="min-w-0 font-medium text-ink">{it.name || '—'}</p>
                     <p className="text-right whitespace-nowrap tabular-nums">{formatUzs(price * n, t)}</p>
-                    <p className="text-xs text-muted">
+                    <p className="flex items-center gap-1.5 text-xs text-muted">
+                      {it.variant_hex && (
+                        <span className="h-3 w-3 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: it.variant_hex }} aria-hidden />
+                      )}
                       {[it.variant, t('admin.orders.qtyPrice', { qty: n, price: formatUzs(price, t) })].filter(Boolean).join(' · ')}
                     </p>
                   </li>
@@ -116,6 +133,7 @@ export default function AdminOrders() {
         (status === 'all' || o.status === status) &&
         (!q ||
           o.name?.toLowerCase().includes(q) ||
+          o.address?.toLowerCase().includes(q) ||
           (Array.isArray(o.items) && o.items.some((it) => it.name?.toLowerCase().includes(q))) ||
           (qDigits.length >= 3 && o.phone.includes(qDigits)))
     );

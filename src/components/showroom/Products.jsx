@@ -72,10 +72,10 @@ export function disposeModels() {
   loaded.clear();
 }
 
-function Model({ url, place, variant, focus, shadows }) {
+function Model({ url, place, variant, target, focus, shadows }) {
   const { scene } = useGLTF(url);
   loaded.set(url, scene);
-  const piece = useMemo(() => prepareModel(scene, place, { shadows }), [scene, place, shadows]);
+  const piece = useMemo(() => prepareModel(scene, place, { shadows, target }), [scene, place, shadows, target]);
   useEffect(() => () => piece.dispose(), [piece]);
   useEffect(() => piece.recolor(variant?.hex ?? null), [piece, variant]);
   const last = useRef(0);
@@ -132,7 +132,14 @@ function Piece({ product, place, variant, focused, active, onSettled }) {
         <group position-y={place.y}>
           <PieceBoundary fallback={<Fallback place={place} />} onFail={settle}>
             <Suspense fallback={null}>
-              <Model url={product.model_url} place={place} variant={variant} focus={focus} shadows />
+              <Model
+                url={product.model_url}
+                place={place}
+                variant={variant}
+                target={product.variant_material ?? null}
+                focus={focus}
+                shadows
+              />
               {!place.hang && (
                 <ContactShadows
                   position-y={0.004}

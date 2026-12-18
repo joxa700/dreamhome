@@ -6,8 +6,9 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import Hall from './Hall';
 import Products, { disposeModels } from './Products';
 import Player from './Player';
+import Kiosk from './Kiosk';
 import Dressing, { DressingModels, disposeDressing } from './Dressing';
-import { HALL, SPAWN, STATIC_COLLIDERS, ZONE_IDS, ZONES } from './layout';
+import { HALL, KIOSK_ID, KIOSK_TARGET, SPAWN, STATIC_COLLIDERS, ZONE_IDS, ZONES } from './layout';
 import { DRESSING_COLLIDERS, STAND_SIZE, aimPoints, featurePlacement, standPlace } from './dressingPlan';
 import { loadTextureSize } from '../tour/materials';
 import { HDR_URL, prepareHdr, skyUrl } from '../tour/sky';
@@ -206,8 +207,10 @@ function CanvasHandle({ onCanvas }) {
 /* ---------------------------------------------------------------- scene */
 
 /**
- * items: buildItems(products) — every slot with its product and placement. labels: { zones, brand, tillTitle,
- * tillSoon, empty, tagline, newCollection, reception, stands: { [productId]: { name, price } } }. onProgress(0…100, { loaded, total }) and onReady (the
+ * items: buildItems(products) — every slot with its product and placement. labels: { zones, brand,
+ * empty, tagline, newCollection, reception, stands: { [productId]: { name, price } } }.
+ * kioskLabels: { eyebrow, title, line, hint, count } — the kiosk's screen; the kiosk is a focus target too (id KIOSK_ID);
+ * `printing` runs its receipt. onProgress(0…100, { loaded, total }) and onReady (the
  * hall and the nearest zone are on screen) drive the page's loading UI.
  */
 export default function ShowroomCanvas({
@@ -217,8 +220,10 @@ export default function ShowroomCanvas({
   paused,
   reducedMotion,
   labels,
+  kioskLabels,
   variants,
   focusedId,
+  printing,
   onFocus,
   onZone,
   onPick,
@@ -287,7 +292,8 @@ export default function ShowroomCanvas({
           const w = Math.max(p.w, p.plinth?.size ?? 0);
           const d = Math.max(p.d, p.plinth?.size ?? 0);
           return { id: product.id, x: p.x, z: p.z, rot: p.rot, w, d, h: y1 - y0, cy: (y0 + y1) / 2 };
-        }),
+        })
+        .concat(KIOSK_TARGET),
     [shown]
   );
 
@@ -367,7 +373,8 @@ export default function ShowroomCanvas({
 
       <Suspense fallback={null}>
         <PreviewTextures />
-        <Hall zoneTitles={labels.zones} brand={labels.brand} tillTitle={labels.tillTitle} tillSoon={labels.tillSoon} aims={aims} />
+        <Hall zoneTitles={labels.zones} brand={labels.brand} aims={aims} />
+        <Kiosk labels={kioskLabels} focused={focusedId === KIOSK_ID} printing={printing} />
         <Dressing labels={dressLabels} stands={stands} />
         <HallReady onReady={handleHallReady} />
       </Suspense>

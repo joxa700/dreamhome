@@ -37,16 +37,41 @@ export async function sendLead(payload) {
       body = null;
     }
   }
-  if (body?.error) throw new LeadError(body.error, body.fields ?? null);
+  if (body?.error) {
+    const err = new LeadError(body.error, body.fields ?? null);
+    err.products = Array.isArray(body.products) ? body.products : [];
+    throw err;
+  }
   if (response?.status === 404 || error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') {
     throw new LeadError('network');
   }
   throw new LeadError('generic');
 }
 
+/**
+ * A furniture order from the showroom cart. Only ids, variants and
+ * quantities go out: the function prices everything itself.
+ * → { ok, id, items: [{ product_id, name, variant, variant_hex, qty, price }], total_uzs, created_at }
+ */
+export function sendOrder({ name, phone, address, message, lines, website }) {
+  return sendLead({
+    type: ORDER_TYPE,
+    name,
+    phone,
+    address,
+    message,
+    website,
+    items: lines.map((l) => ({ product_id: l.product_id, variant: l.variant?.hex ?? null, qty: l.qty })),
+  });
+}
+
+export const ADDRESS_MIN = 5;
+export const ADDRESS_MAX = 300;
+
 const ERROR_KEYS = {
   rate_limited: 'leads.errors.rateLimited',
   property_unavailable: 'leads.errors.propertyUnavailable',
+  product_unavailable: 'interior.checkout.errors.unavailable',
   invalid_input: 'leads.errors.invalidInput',
   network: 'leads.errors.network',
 };
@@ -57,6 +82,9 @@ const FIELD_KEYS = {
   name_long: 'leads.errors.nameLong',
   phone_invalid: 'validation.phoneUz',
   message_long: 'leads.errors.messageLong',
+  address_short: 'interior.checkout.errors.addressShort',
+  address_long: 'interior.checkout.errors.addressLong',
+  items_invalid: 'interior.checkout.errors.items',
 };
 export const leadFieldKey = (code) => FIELD_KEYS[code] ?? 'leads.errors.invalidInput';
 

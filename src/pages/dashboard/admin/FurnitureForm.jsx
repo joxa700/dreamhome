@@ -49,6 +49,7 @@ const EMPTY = {
   zone: 'living',
   slot: null,
   variants: [],
+  variantMaterial: null, // GLB material the variants paint; null = the largest
   is_active: true,
 };
 
@@ -67,6 +68,7 @@ const fromProduct = (p) => ({
   zone: p.zone,
   slot: p.slot,
   variants: (p.variants ?? []).map((v) => ({ ...v, key: crypto.randomUUID?.() ?? Math.random() })),
+  variantMaterial: p.variant_material ?? null,
   is_active: p.is_active,
 });
 
@@ -198,6 +200,7 @@ export default function FurnitureForm() {
   const [modelUrl, setModelUrl] = useState(null);
   const [modelState, setModelState] = useState('idle'); // idle | loading | ready | broken
   const [modelPickError, setModelPickError] = useState('');
+  const [modelMaterials, setModelMaterials] = useState([]); // [{ name, weight, paintable }] of the previewed GLB
   const [thumbFile, setThumbFile] = useState(null);
   const [thumbPreview, setThumbPreview] = useState(null);
   const [thumbPickError, setThumbPickError] = useState('');
@@ -258,6 +261,7 @@ export default function FurnitureForm() {
     setModelFile(file);
     setModelUrl(URL.createObjectURL(file));
     setModelState('loading');
+    setModelMaterials([]);
   };
 
   const pickThumb = (file) => {
@@ -280,6 +284,12 @@ export default function FurnitureForm() {
 
   const onModelLoaded = useCallback(() => setModelState('ready'), []);
   const onModelError = useCallback(() => setModelState('broken'), []);
+  const onModelMaterials = useCallback((list) => {
+    setModelMaterials(list);
+    // a new model without the chosen material: back to "the largest"
+    setForm((f) => (f.variantMaterial && !list.some((m) => m.name === f.variantMaterial) ? { ...f, variantMaterial: null } : f));
+  }, []);
+  const largestMaterial = modelMaterials.find((m) => m.paintable)?.name ?? modelMaterials[0]?.name ?? null;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -316,6 +326,7 @@ export default function FurnitureForm() {
         name_en: name_en.trim(),
         hex: hex.toLowerCase(),
       })),
+      variant_material: form.variants.length ? form.variantMaterial : null,
       is_active: form.is_active,
     };
 
@@ -579,7 +590,13 @@ export default function FurnitureForm() {
                 {modelUrl ? (
                   <>
                     <Suspense fallback={null}>
-                      <ModelPreview ref={previewRef} url={modelUrl} onLoaded={onModelLoaded} onError={onModelError} />
+                      <ModelPreview
+                        ref={previewRef}
+                        url={modelUrl}
+                        onLoaded={onModelLoaded}
+                        onError={onModelError}
+                        onMaterials={onModelMaterials}
+                      />
                     </Suspense>
                     {modelState === 'loading' && (
                       <div className="absolute inset-0 flex items-center justify-center">
@@ -728,6 +745,39 @@ export default function FurnitureForm() {
             </AnimatePresence>
           </ul>
           {form.variants.length === 0 && <p className="text-sm text-muted">{t('admin.furniture.form.noVariants')}</p>}
+          {form.variants.length > 0 && (
+            <div className="mt-5 rounded-2xl border border-beige bg-white p-4">
+              <label htmlFor="f-variant-material" className="block text-sm font-medium text-ink-soft">
+                {t('admin.furniture.form.variantMaterial')}
+              </label>
+              <select
+                id="f-variant-material"
+                value={form.variantMaterial ?? ''}
+                onChange={(e) => set('variantMaterial')(e.target.value || null)}
+                disabled={!modelMaterials.length && !form.variantMaterial}
+                className="input-lux mt-2"
+              >
+                <option value="">
+                  {largestMaterial
+                    ? t('admin.furniture.form.variantMaterialAuto', { name: largestMaterial })
+                    : t('admin.furniture.form.variantMaterialAutoBare')}
+                </option>
+                {/* the saved choice stays listed while the model loads */}
+                {form.variantMaterial && !modelMaterials.some((m) => m.name === form.variantMaterial) && (
+                  <option value={form.variantMaterial}>{form.variantMaterial}</option>
+                )}
+                {modelMaterials.map((m) => (
+                  <option key={m.name} value={m.name}>
+                    {m.name || t('admin.furniture.form.variantMaterialUnnamed')}
+                    {m.paintable ? '' : ` — ${t('admin.furniture.form.variantMaterialGlass')}`}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                {modelMaterials.length ? t('admin.furniture.form.variantMaterialHint') : t('admin.furniture.form.variantMaterialNoModel')}
+              </p>
+            </div>
+          )}
           {form.variants.length < MAX_VARIANTS && (
             <button
               type="button"

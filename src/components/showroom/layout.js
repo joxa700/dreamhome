@@ -12,7 +12,7 @@
  *        │            aisle (glass ends W/E)
  *   z=12 │          ·          ·          │
  *        │  office  │ entrance │  decor   │
- *   z=20 └──────────┴───door───┴──────────┘  smart till near the door
+ *   z=20 └──────────┴───door───┴──────────┘  smart kiosk (checkout) near the door
  */
 
 export const HALL = { w: 30, d: 20, h: 4.2 };
@@ -27,8 +27,13 @@ export const SIDE_WINDOW = { z0: 8.2, z1: 11.8 }; // floor-to-ceiling glass at b
 
 export const SPAWN = { x: 15, z: 17.4, yaw: 0 };
 
-/** Where the smart till of phase 3 will stand: a counter by the door. */
-export const TILL = { x: 18.2, z: 17.4, rot: -Math.PI / 2, w: 1.8, d: 0.7, h: 1.05 };
+/**
+ * The smart kiosk ("aqlli kassa"): a slim pillar by the door with a floating
+ * screen; walking up to it and pressing E opens the checkout. Faces west,
+ * towards the entrance. w / d: the collision footprint; h: to the top of the screen.
+ */
+export const KIOSK = { x: 18.2, z: 17.4, rot: -Math.PI / 2, w: 0.7, d: 0.56, h: 1.85 };
+export const KIOSK_ID = 'kiosk';
 
 const ZONE_BASE = {
   living: { x0: 0, x1: 10, side: 'north', accent: '#b5bca7', rug: '#c7b79c' },
@@ -233,8 +238,19 @@ export const PARTITIONS = [
 export const STATIC_COLLIDERS = [
   ...wallBoxes(),
   ...PARTITIONS.map((p) => ({ x: p.x, z: (p.z0 + p.z1) / 2, rot: 0, w: PARTITION_T, d: p.z1 - p.z0 })),
-  { x: TILL.x, z: TILL.z, rot: TILL.rot, w: TILL.w, d: TILL.d },
+  { x: KIOSK.x, z: KIOSK.z, rot: KIOSK.rot, w: KIOSK.w, d: KIOSK.d },
 ];
+
+/** Where to stand at the kiosk: 2.5 m in front of it (pillar and screen in view), facing it. */
+export function kioskViewpoint() {
+  const dist = 2.5;
+  const x = KIOSK.x + Math.sin(KIOSK.rot) * dist;
+  const z = KIOSK.z + Math.cos(KIOSK.rot) * dist;
+  return { x, z, yaw: Math.atan2(-(KIOSK.x - x), -(KIOSK.z - z)), pitch: -0.06 };
+}
+
+/** The kiosk as a focus / tap target for the player's view ray. */
+export const KIOSK_TARGET = { id: KIOSK_ID, x: KIOSK.x, z: KIOSK.z, rot: KIOSK.rot, w: KIOSK.w, d: KIOSK.d, h: KIOSK.h, cy: KIOSK.h / 2 };
 
 /**
  * Pushes a circle (the player) out of every oriented box it overlaps.

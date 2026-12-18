@@ -26,9 +26,9 @@ Service role kaliti hech qachon frontendga yoki gitga tushmasligi kerak — u fa
 ```
 src/
   App.jsx                 marshrutlar; dashboard sahifalari React.lazy bilan
-  main.jsx                provayderlar: Router > Auth > MotionConfig > Toast > Favorites
+  main.jsx                provayderlar: Router > Auth > MotionConfig > Toast > Favorites > Cart
   index.css               dizayn tokenlari va .btn / .card-lux / .input-lux kabi klasslar
-  context/                AuthContext (session, profile, role), FavoritesContext
+  context/                AuthContext (session, profile, role), FavoritesContext, CartContext (Interior savati, localStorage `dh_cart`)
   hooks/useCompare.js     taqqoslash ro'yxati + toastlar
   lib/
     supabase.js           klient; "Meni eslab qol" (localStorage / sessionStorage)
@@ -36,7 +36,7 @@ src/
     listings.js           sotuvchi/admin: CRUD, rasm yuklash, moderatsiya, statistika, profil/avatar
     localList.js          localStorage ro'yxatlari: compare (max 3), recent (oxirgi 10)
     staffApi.js           create-staff Edge Function klienti
-    leads.js              send-lead klienti, +998 telefon maskasi, zayavkalar ro'yxati/holati, badge hisoblagichi (furniture_order'siz)
+    leads.js              send-lead klienti (`sendOrder` — furniture_order), +998 telefon maskasi, zayavkalar ro'yxati/holati, badge hisoblagichi (furniture_order'siz)
     furniture.js          DREAMHOME Interior: jihozlar CRUD, GLB/rasm yuklash (furniture bucket), buyurtmalar, yangi buyurtmalar soni
     images.js             Unsplash o'lcham yordamchisi, marketing rasmlari
   components/
@@ -51,7 +51,9 @@ src/
                           three'siz), ProductModal (three'siz) + ProductViewer (360°, lazy), ShowroomCanvas, Hall, Products,
                           Player (WASD/pointer lock/touch, OBB to'qnashuv, nur bilan fokus), model.js (GLB nusxa, real o'lcham, rang),
                           dressingPlan.js (bezaklar rejasi, kolliderlar, orolcha, narx stendi joyi — three'siz),
-                          Dressing (bezaklar: tour Built.js bilan qurilgan, rasm/yozuv atlaslari, instanced GLB o'simliklar)
+                          Dressing (bezaklar: tour Built.js bilan qurilgan, rasm/yozuv atlaslari, instanced GLB o'simliklar),
+                          Kiosk (aqlli kassa: ustun + suzuvchi golografik ekran, chek chiqishi), CartPanel (Drawer, QtyStepper,
+                          VariantTag, savat — three'siz), CheckoutPanel (forma → chek + konfetti — three'siz)
     tour/                 floorplan.js (xonalar, devorlar, hammom qoplamasi, mebel joylashuvi — toza ma'lumot),
                           Apartment (qobiq, `shell.grow`), Furniture (Poly Haven GLB + Built), Built.js (o'zimiz modellagan
                           mebel: yumaloq qirrali, material bo'yicha birlashtirilgan), materials.js (PBR to'plamlar, progressiv
@@ -67,15 +69,16 @@ src/
 public/furniture/         demo jihozlar: models/*.glb (meshopt + WebP), thumbs/*.webp, CREDITS.md (Poly Haven, CC0)
 scripts/furniture-assets.mjs  demo GLB'larni Poly Haven'dan yuklab optimallashtiradi (deps package.json'da yo'q, fayl boshida yozilgan)
 scripts/furniture-built.mjs   o'zimiz modellagan 3 ta demo jihoz (karavot, tumba, oyna) → GLB (deps xuddi shunday)
+scripts/furniture-split.mjs   bitta materialli o'rindiqlarni (divan, pufik, stul, kreslo) "qoplama" + "karkas" materiallariga ajratadi
 public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (ambientCG PBR, 128/512/1024 WebP),
                           env/ (HDRI + deraza ortidagi panorama), CREDITS.md — har bir asset manbasi (hammasi CC0)
   utils/                  format.js, validation.js (i18n kalit qaytaradi), propertyFilters.js
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
   schema.sql              to'liq sxema (idempotent)
-  migrations/             002, 004, 005, 006 (pastga qarang)
+  migrations/             002, 004, 005, 006, 008 (pastga qarang)
   seed/003_demo_properties.sql   21 ta demo e'lon
-  seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy)
+  seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy), o'rindiqlarda `variant_material`
   functions/create-staff/ admin uchun xodimlarni boshqarish
   functions/send-lead/    ommaviy zayavka: validatsiya, spam himoyasi, insert, Telegram xabari
 ```
@@ -84,7 +87,7 @@ supabase/
 
 - Ommaviy: `/`, `/properties`, `/properties/:id`, `/compare`, `/about` (`?price=` + `#mortgage` → kalkulyator shu narx bilan), `/contact` (`?type=sell` → sotish arizasi)
 - `/properties/:id/tour` — to'liq ekranli 3D tur, MainLayout'dan tashqarida, faqat `has_3d_tour = true` uchun
-- `/interior` — DREAMHOME Interior 3D shourumi (to'liq ekran, MainLayout'dan tashqarida), navbar'da "Interior"
+- `/interior` — DREAMHOME Interior 3D shourumi (to'liq ekran, MainLayout'dan tashqarida), navbar'da "Interior"; savat va aqlli kassa shu sahifada
 - Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/forgot-password`. Kirgandan keyin `location.state.from` ga, bo'lmasa rol sahifasiga qaytaradi.
 - `/buyer` — overview, `favorites`, `recent`, `profile`
 - `/seller` — overview, `properties`, `properties/new`, `properties/:id/edit`, `leads?status=`, `profile`
@@ -108,8 +111,8 @@ supabase/
 | `property_images` | property_id, url, sort_order (0 = muqova) |
 | `favorites` | (user_id, property_id) PK |
 | `leads` | property_id, property_title (snapshot), type (property_inquiry/contact/sell_request), status (new/contacted/closed), name, phone (`+998XXXXXXXXX`), message (≤ 1000), created_at, updated_at |
-| `furniture_products` | name_uz/ru/en, description_uz/ru/en, price_uzs (int, so'm), material (vergul bilan kodlar: `oak,leather`), width_cm, depth_cm, height_cm, zone (living/bedroom/kitchen/office/decor), slot (1–4), model_url, thumbnail_url, variants jsonb `[{name_uz,name_ru,name_en,hex}]` (≤ 8), is_active, created_at, updated_at. Faol mahsulotlar orasida (zone, slot) unikal (`furniture_active_slot_key`) |
-| `leads` (006) | + type `furniture_order`, items jsonb `[{product_id,name,variant,qty,price}]` (price — bir dona, so'm), total_uzs bigint. Buyurtmada items (1–50) va total majburiy |
+| `furniture_products` | name_uz/ru/en, description_uz/ru/en, price_uzs (int, so'm), material (vergul bilan kodlar: `oak,leather`), width_cm, depth_cm, height_cm, zone (living/bedroom/kitchen/office/decor), slot (1–4), model_url, thumbnail_url, variants jsonb `[{name_uz,name_ru,name_en,hex}]` (≤ 8), variant_material (008: GLB material nomi — rang faqat shunga tushadi; null = eng katta material), is_active, created_at, updated_at. Faol mahsulotlar orasida (zone, slot) unikal (`furniture_active_slot_key`) |
+| `leads` (006, 008) | + type `furniture_order`, items jsonb `[{product_id,name,variant,variant_hex,qty,price}]` (name/variant — o'zbekcha, price — bir dona, so'm, serverda qayta o'qilgan), total_uzs bigint, address (008, ≤ 300). Buyurtmada items (1–50), total va address (≥ 5) majburiy |
 | `public_profiles` (view) | sotuvchi/admin ismi va avatari — telefonsiz |
 
 Yordamchi funksiyalar: `is_admin()`, `user_role()` (SECURITY DEFINER, RLS rekursiyasiz).
@@ -129,7 +132,7 @@ Storage bucketlari (public read):
 - **favorites:** faqat o'zinikini o'qish/qo'shish/o'chirish; faqat ko'rinadigan e'longa qo'shiladi.
 - **profiles:** o'zinikini o'qish/tahrirlash; admin hammasini.
 - **leads (005):** brauzerdan INSERT yo'q — faqat `send-lead` (service role). Sotuvchi o'z e'lonlarinikini, admin hammasini o'qiydi va **faqat `status`** ni o'zgartiradi (column grant + `protect_lead_fields` triggeri). O'chirish — admin.
-- **furniture_products (006):** hamma `is_active` ni o'qiydi, admin hammasini o'qiydi/yozadi. Furniture buyurtmalari (`leads`) property'siz — faqat admin ko'radi; `items`/`total_uzs` ni hech kim o'zgartira olmaydi (column grant + `protect_lead_fields`).
+- **furniture_products (006):** hamma `is_active` ni o'qiydi, admin hammasini o'qiydi/yozadi. Furniture buyurtmalari (`leads`) property'siz — faqat admin ko'radi; `items`/`total_uzs`/`address` ni hech kim o'zgartira olmaydi (column grant + `protect_lead_fields`).
 - **Storage:** `property-images` ga faqat `<o'z id>/<o'z e'loni id>/` ichiga yuklash; o'chirish — egasi yoki admin. `avatars` — faqat o'z papkasi.
 
 Frontend RLS'ga tayanadi, lekin ommaviy so'rovlar baribir `approved` + `!is_hidden` ni aniq filtrlaydi (`lib/properties.js`), chunki sotuvchi/admin RLS bo'yicha ko'proq ko'radi.
@@ -144,9 +147,10 @@ SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. T
 4. `supabase/migrations/004_day3.sql` — `rejection_reason`, `updated_at`, qayta tasdiqlash triggerlari, RLS yangilanishi, `avatars` bucket
 5. `supabase/migrations/005_leads.sql` — leads: type/status/property_title, brauzerdan insert yopiladi, seller/admin status yangilaydi
 6. `supabase/migrations/006_furniture.sql` — `furniture_products`, leads `furniture_order` + items/total_uzs, `furniture` bucket
-7. `supabase/seed/007_demo_furniture.sql` — 20 ta demo jihoz (qayta ishga tushirsa yangilaydi)
+7. `supabase/migrations/008_interior_checkout.sql` — `furniture_products.variant_material`, `leads.address`, `protect_lead_fields` yangilanishi
+8. `supabase/seed/007_demo_furniture.sql` — 20 ta demo jihoz (qayta ishga tushirsa yangilaydi; 008 dan keyin — `variant_material` ustuni kerak)
 
-Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (hozircha 004, 005, 006 schema.sql ga kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati qaytadi).
+Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (hozircha 004, 005, 006, 008 schema.sql ga kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati qaytadi).
 
 ## Deploy (Vercel)
 
@@ -159,7 +163,8 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
 
 - Deploy: `npx supabase functions deploy <nom> --remote=dkseutvhviwhfcptcegl --no-verify-jwt --use-api` (ikkala funksiyada `verify_jwt` o'chiq, `supabase/config.jsonc`).
 - `send-lead` secretlari: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `SITE_URL` — faqat `supabase secrets set` orqali, hech qachon frontend yoki gitga emas.
-- `send-lead` qoidalari: honeypot maydoni `website` (to'lsa — soxta muvaffaqiyat, hech narsa saqlanmaydi); bitta telefondan 10 daqiqada ko'pi bilan 3 ta; Telegram xatosi foydalanuvchiga ko'rsatilmaydi (zayavka baribir saqlanadi). Xato kodlari: `invalid_input` (+`fields`), `rate_limited`, `property_unavailable`, `server_error`.
+- `send-lead` qoidalari: honeypot maydoni `website` (to'lsa — soxta muvaffaqiyat, hech narsa saqlanmaydi); bitta telefondan 10 daqiqada ko'pi bilan 3 ta (buyurtmalar ham shu hisobda); Telegram xatosi foydalanuvchiga ko'rsatilmaydi (zayavka baribir saqlanadi). Xato kodlari: `invalid_input` (+`fields`), `rate_limited`, `property_unavailable`, `product_unavailable` (+`products`: id'lar), `server_error`.
+- `furniture_order`: brauzer faqat `items: [{product_id, variant: hex|null, qty}]` (1–20 qator, qty 1–10, bir xil qatorlar qo'shiladi), `address` (5–300), `message` (izoh) yuboradi. Funksiya narxni **har doim** `furniture_products` dan qayta o'qiydi (faol bo'lishi shart), variant hex mahsulotnikida bo'lishi shart, `total_uzs` ni o'zi hisoblaydi va `{ ok, id, items, total_uzs, created_at }` qaytaradi — chek shu javobdan chiziladi. Telegram: «🛋 Yangi buyurtma», qatorlar (nom, rang, soni × narx), jami so'mda, ism, telefon, manzil, izoh, Toshkent vaqti.
 
 ## Dizayn tizimi
 
@@ -182,7 +187,7 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
 - Sonli shakllar: `_one` / `_other` (ru da `_few`, `_many` ham). Ko'pligi kerak bo'lmasa, base kalit + `{{count}}` yetadi.
 - Validatorlar matn emas, i18n kalit qaytaradi (`utils/validation.js`, `tError`).
 - Kalit nomlari bo'lim bo'yicha: `nav`, `auth`, `catalog`, `detail`, `property`, `amenities`, `compare`, `favorites`, `recent`, `profile`, `listing.status`, `listingForm`, `seller`, `admin.users`, `admin.properties`, `admin.overview`, `dashboard.<role>`.
-- Jihoz narxi: so'm, `formatUzs(value, t)` → `12 490 000 so'm` / `сум` / `UZS` (`interior.price`). Kalitlar: `interior.*` (zonalar, materiallar), `interior.showroom.*` (shourum UI), `admin.furniture.*`, `admin.orders.*`.
+- Jihoz narxi: so'm, `formatUzs(value, t)` → `12 490 000 so'm` / `сум` / `UZS` (`interior.price`). Kalitlar: `interior.*` (zonalar, materiallar), `interior.showroom.*` (shourum UI), `interior.cart.*`, `interior.kiosk.*`, `interior.checkout.*`, `admin.furniture.*`, `admin.orders.*`.
 - Narx: USD, `formatPrice` (ijara uchun `/oy`). Sana: `formatDate(value, i18n.resolvedLanguage)` → uz `16-dekabr, 2026` (oy nomlari qo'lda, brauzerlarda uz CLDR yo'q), ru `16 декабря 2026 г.`, en `16 December 2026`; vaqt bilan — `formatDateTime`. `Intl.DateTimeFormat` ni `uz` uchun to'g'ridan-to'g'ri ishlatmang.
 
 ## Bajarilgan ishlar
@@ -268,14 +273,29 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
   komod (drawer_cabinet), bufet (modern_wooden_cabinet), qandil → shar osma chiroq. Id, zona, joy va narxlar o'sha; demo modellar 7.7 → 6.7 MB
 - O'lchov (GTX 950M, vsync'siz): 1440px O'rta 139–222 fps, Yuqori 75–111 fps; 390px O'rta 269–434 fps
 
+**Day 10 — DREAMHOME Interior, 3-bosqich (`Interior phase 3`)**
+- Savat (`CartContext`, localStorage `dh_cart`): mahsulot id, rang varianti, soni (1–10, ≤ 20 qator), narx/nom/rasm nusxasi; shourum
+  ochilganda katalogdan narxlar yangilanadi, sotuvdan olinganlar savatdan tushadi
+- Mahsulot oynasi: rang + soni, "Savatga" → toast + rasm savat tugmasiga uchib boradi (badge sakraydi)
+- B / yuqori o'ngdagi savat tugmasi (telefonda ham): o'ng panel (telefonda pastki varaq) — rang belgisi, +/−, o'chirish, jami,
+  "Kassaga borish" → o'yinchi kioskka yuradi va kassa o'zi ochiladi
+- Aqlli kassa (eshik yonida, `KIOSK` — layout.js): qora lak ustun, oltin qirralar, chek tirqishi, tepada suzuvchi golografik ekran
+  (savat soni va summasi, "E — buyurtma berish"), poldagi oltin nur; real chiroq yo'q (unumdorlik). Fokus (2.5 m) → kiosk kartasi,
+  E / bosish → kassa paneli. Minixaritada kiosk belgisi — bosilsa o'sha yerga yuradi
+- Kassa: buyurtma ro'yxati, ism, +998 telefon, manzil, izoh, honeypot, "Demo: to'lov olinmaydi"; muvaffaqiyatda chek tirqishdan
+  chiqadi (HTML chek + 3D kioskdagi qog'oz), konfetti, "Rahmat! Tez orada qo'ng'iroq qilamiz", savat tozalanadi
+- `send-lead`: `furniture_order` (narxlar serverda, variant va soni tekshiriladi, Telegram xabari); Admin → Buyurtmalar manzil va rang belgisini ko'rsatadi
+- Rang faqat qoplamaga: `variant_material` (migratsiya 008), admin formasida GLB materiallari ro'yxati (standart — eng katta);
+  `furniture-split.mjs` divan, pufik, ovqat stuli va aylanuvchi kreslo GLB'larini qoplama/karkasga ajratdi; tekstura o'rtachasi faqat
+  qoplama UV'laridan olinadi (to'q teri ham "Konyak" bo'ladi)
+
 ## Ochiq ishlar
 
-- **Seed 007 ni qayta ishga tushirish kerak** (Day 9): eski `bedroom-bed-carved`, `bedroom-nightstand-classic`, `decor-chandelier` fayllari
-  o'chirilgan — seed yangilanmaguncha bu 3 jihoz shourumda kulrang quti bo'lib ko'rinadi
+- Bazada test buyurtma bor (Day 10, ism "TEST buyurtma (Claude)") — Admin → Buyurtmalar'da ko'rib, kerak bo'lmasa o'chiring
+- Admin formasidagi material tanlovi va Admin → Buyurtmalar sahifasi admin akkaunti bilan brauzerda sinalmagan
 - Bezaklar faqat GTX 950M va headless Chromium'da o'lchandi (Intel HD 530 da qayta tekshirilmagan)
 
 - Sotuvchi va admin oqimlari haqiqiy akkauntlar bilan to'liq sinalmagan (migratsiya 004 ishga tushirilgandan keyin)
-- Interior 3-bosqich: savat, "aqlli kassa", `send-lead` da `furniture_order` qabul qilish
 - Shourum faqat Intel HD 530 va headless Chromium'da sinaldi — haqiqiy telefon (iOS Safari, Android) va o'rta noutbukda FPS tekshirilmagan
 - 3D tur hozircha bitta kvartira modeli (flagship rejasi) — har bir `has_3d_tour` e'lon shu modelni ko'rsatadi
 - 3D tur assetlarini qayta tayyorlash skripti repoda yo'q (gltf-transform simplify/meshopt/WebP, sharp bilan tekstura to'plamlari) — tartib `public/tour/CREDITS.md` da

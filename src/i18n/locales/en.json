@@ -485,7 +485,14 @@
         "variantsHint": "Upholstery or wood colour: a name in all three languages and a colour code",
         "noVariants": "No variants: the product comes in one colour",
         "save": "Save changes",
-        "create": "Add product"
+        "create": "Add product",
+        "variantMaterial": "Material the colours repaint",
+        "variantMaterialAuto": "Automatic — the largest material ({{name}})",
+        "variantMaterialAutoBare": "Automatic — the largest material",
+        "variantMaterialUnnamed": "(unnamed material)",
+        "variantMaterialGlass": "glass / light",
+        "variantMaterialHint": "For a sofa, for example, only the upholstery (fabric or leather): the legs and frame keep their own colour.",
+        "variantMaterialNoModel": "The list appears once the 3D model has loaded."
       },
       "variant": {
         "add": "Add colour",
@@ -538,7 +545,9 @@
       "empty": {
         "title": "No orders yet",
         "text": "When a customer checks out in the showroom, the order appears here"
-      }
+      },
+      "address": "Address",
+      "comment": "Comment"
     }
   },
   "search": {
@@ -1293,10 +1302,6 @@
       "inspect": "View",
       "aisle": "Main aisle",
       "empty": "Empty spot",
-      "soon": "Coming soon",
-      "till": {
-        "title": "Smart till"
-      },
       "controls": {
         "walk": "walk",
         "run": "faster",
@@ -1304,7 +1309,8 @@
         "look": "look",
         "inspect": "view",
         "search": "search",
-        "map": "map"
+        "map": "map",
+        "cart": "cart"
       },
       "map": {
         "title": "Showroom map"
@@ -1325,7 +1331,6 @@
         "color": "Colour",
         "original": "Original",
         "addToCart": "Add to cart",
-        "cartSoon": "The cart is coming soon",
         "noModel": "The 3D model could not be loaded"
       },
       "noWebgl": {
@@ -1340,6 +1345,76 @@
         "tagline": "Furniture and interior showroom",
         "newCollection": "New collection",
         "reception": "Information"
+      }
+    },
+    "cart": {
+      "title": "Cart",
+      "open_one": "Cart, {{count}} item",
+      "open_other": "Cart, {{count}} items",
+      "close": "Close",
+      "count": "{{count}} pcs",
+      "qty": "Quantity",
+      "decrease": "Decrease",
+      "increase": "Increase",
+      "remove": "Remove {{name}} from the cart",
+      "each": "{{price}} each",
+      "total": "Total",
+      "priceNote": "Prices are checked against the catalogue when you order",
+      "toKiosk": "Go to the kiosk",
+      "back": "Back to the showroom",
+      "added": "Added to cart: {{name}} × {{count}}",
+      "full": "The cart holds up to 20 different items",
+      "empty": {
+        "title": "Your cart is empty",
+        "text": "Walk up to a piece, press E and choose “Add to cart” in its card"
+      }
+    },
+    "kiosk": {
+      "title": "Smart kiosk",
+      "subtitle": "No cashier: you place the order yourself",
+      "cartLine_one": "{{count}} item in the cart · {{total}}",
+      "cartLine_other": "{{count}} items in the cart · {{total}}",
+      "cartEmpty": "The cart is empty for now",
+      "hint": "E — place the order",
+      "hintTouch": "Tap — place the order",
+      "open": "Place the order"
+    },
+    "checkout": {
+      "title": "Checkout",
+      "summary_one": "Order, {{count}} item",
+      "summary_other": "Order, {{count}} items",
+      "address": "Delivery address",
+      "addressPlaceholder": "City, district, street, building, flat",
+      "comment": "Comment",
+      "optional": "(optional)",
+      "commentPlaceholder": "Best time, floor, is there a lift…",
+      "demo": "Demo: no payment is taken.",
+      "demoText": "After you order, a manager calls you to arrange delivery and payment.",
+      "submit": "Place the order",
+      "toast": "Order received",
+      "errors": {
+        "addressShort": "Please give a fuller address (at least 5 characters)",
+        "addressLong": "The address must be under 300 characters",
+        "items": "The cart data is invalid. Refresh the cart and try again.",
+        "unavailable": "Some items are no longer on sale or changed colour — we removed them from the cart. Check the cart and send again."
+      },
+      "empty": {
+        "title": "Your cart is empty",
+        "text": "Pick furniture in the showroom first: press E at a piece, then “Add to cart”."
+      },
+      "done": {
+        "title": "Order received",
+        "thanks": "Thank you! We will call you soon",
+        "text": "A manager will contact you to arrange the delivery time and payment.",
+        "back": "Back to the showroom"
+      },
+      "receipt": {
+        "kiosk": "Smart kiosk · Tashkent",
+        "number": "Order",
+        "date": "Date",
+        "total_one": "Total, {{count}} pc",
+        "total_other": "Total, {{count}} pcs",
+        "thanks": "Thank you for your purchase!"
       }
     }
   }

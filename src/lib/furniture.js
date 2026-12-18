@@ -82,7 +82,8 @@ export async function fetchShowroomProducts() {
   const { data, error } = await supabase
     .from('furniture_products')
     .select(
-      'id, zone, slot, name_uz, name_ru, name_en, description_uz, description_ru, description_en, price_uzs, material, width_cm, depth_cm, height_cm, model_url, thumbnail_url, variants'
+      // '*' rather than a column list: a database without migration 008 (variant_material) still opens the showroom
+      '*'
     )
     .eq('is_active', true)
     .order('zone')
@@ -208,7 +209,8 @@ export async function deleteFurniture(product) {
 export async function fetchFurnitureOrders() {
   const { data, error } = await supabase
     .from('leads')
-    .select('id, status, name, phone, message, items, total_uzs, created_at, updated_at')
+    // '*': address arrives with migration 008; older databases still list their orders
+    .select('*')
     .eq('type', ORDER_TYPE)
     .order('created_at', { ascending: false });
   if (error) throw error;

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import ImageWithFallback from '../ui/ImageWithFallback';
-import { CloseIcon, MouseIcon, SearchIcon } from '../ui/Icons';
-import { DOOR, HALL, PARTITIONS, TILL, ZONE_IDS, ZONES } from './layout';
+import { CloseIcon, MouseIcon, ReceiptIcon, SearchIcon } from '../ui/Icons';
+import { DOOR, HALL, KIOSK, PARTITIONS, ZONE_IDS, ZONES } from './layout';
 import { localized, parseMaterials } from '../../lib/furniture';
 import { formatUzs } from '../../utils/format';
 import { EASE_LUX } from '../Page';
@@ -28,7 +28,7 @@ export function Key({ children, wide = false }) {
   );
 }
 
-/** WASD — yurish · Sichqoncha — qarash · E — ko'rish · F — qidirish · M — xarita */
+/** WASD — yurish · Sichqoncha — qarash · E — ko'rish · B — savat · F — qidirish · M — xarita */
 export function ControlsHint({ className = '' }) {
   const { t } = useTranslation();
   const items = [
@@ -49,6 +49,7 @@ export function ControlsHint({ className = '' }) {
       t('interior.showroom.controls.look'),
     ],
     [<Key key="k">E</Key>, t('interior.showroom.controls.inspect')],
+    [<Key key="k">B</Key>, t('interior.showroom.controls.cart')],
     [<Key key="k">F</Key>, t('interior.showroom.controls.search')],
     [<Key key="k">M</Key>, t('interior.showroom.controls.map')],
   ];
@@ -69,7 +70,7 @@ export function ControlsHint({ className = '' }) {
 const PAD = 0.6;
 const VIEW = `${-PAD} ${-PAD} ${HALL.w + PAD * 2} ${HALL.d + PAD * 2}`;
 
-export function Minimap({ rig, items, zone, focusedId, onGo, compact = false }) {
+export function Minimap({ rig, items, zone, focusedId, onGo, onKiosk, compact = false }) {
   const { t, i18n } = useTranslation();
   const lng = i18n.resolvedLanguage;
   const arrow = useRef(null);
@@ -114,9 +115,13 @@ export function Minimap({ rig, items, zone, focusedId, onGo, compact = false }) 
         {PARTITIONS.map((p, i) => (
           <line key={i} x1={p.x} x2={p.x} y1={p.z0} y2={p.z1} stroke="#77726a" strokeWidth={0.14} />
         ))}
-        {/* the door and the till */}
+        {/* the door and the smart kiosk */}
         <line x1={DOOR.x0} x2={DOOR.x1} y1={HALL.d} y2={HALL.d} stroke="#faf8f3" strokeWidth={0.3} />
-        <rect x={TILL.x - TILL.d / 2} y={TILL.z - TILL.w / 2} width={TILL.d} height={TILL.w} rx={0.1} fill="#1f1f1f" opacity={0.7} />
+        <g className={onKiosk ? 'cursor-pointer' : undefined} onClick={onKiosk}>
+          <circle cx={KIOSK.x} cy={KIOSK.z} r={0.75} fill="#b8975a" opacity={0.25} />
+          <rect x={KIOSK.x - 0.3} y={KIOSK.z - 0.3} width={0.6} height={0.6} rx={0.12} fill="#1f1f1f" stroke="#b8975a" strokeWidth={0.12} />
+          <title>{t('interior.kiosk.title')}</title>
+        </g>
         {items.map(({ key, product, place }) =>
           product ? (
             <circle
@@ -222,6 +227,46 @@ export function FocusCard({ product, touch, onInspect }) {
             <span className="flex shrink-0 items-center gap-1.5 text-xs text-ink-soft">
               <Key>E</Key>
               {t('interior.showroom.inspect')}
+            </span>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/** What the focus card says when the visitor looks at the smart kiosk. */
+export function KioskCard({ show, count, total, touch, onOpen }) {
+  const { t } = useTranslation();
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          key="kiosk"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 10 }}
+          transition={{ duration: 0.3, ease: EASE_LUX }}
+          className="tour-panel pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-[1.25rem] p-2.5 pr-3 sm:gap-4"
+        >
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-ink text-gold sm:h-[4.5rem] sm:w-[4.5rem]">
+            <ReceiptIcon className="h-7 w-7" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-serif text-base leading-tight text-ink sm:text-lg">{t('interior.kiosk.title')}</p>
+            <p className="mt-0.5 text-[0.7rem] leading-snug text-muted">{t('interior.kiosk.subtitle')}</p>
+            <p className="mt-1 text-sm font-medium text-ink tabular-nums">
+              {count ? t('interior.kiosk.cartLine', { count, total: formatUzs(total, t) }) : t('interior.kiosk.cartEmpty')}
+            </p>
+          </div>
+          {touch ? (
+            <button type="button" onClick={onOpen} className="btn btn-primary shrink-0 px-4 py-2 text-xs">
+              {t('interior.kiosk.open')}
+            </button>
+          ) : (
+            <span className="flex shrink-0 items-center gap-1.5 text-xs text-ink-soft">
+              <Key>E</Key>
+              {t('interior.kiosk.open')}
             </span>
           )}
         </motion.div>

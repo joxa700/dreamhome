@@ -1,10 +1,14 @@
 // DREAMHOME — "send-lead" Edge Function (public, no login needed)
 //
-// POST { type, name, phone, message?, property_id?, website? }
-//   type         'property_inquiry' | 'contact' | 'sell_request'
+// POST { type, name, phone, message?, property_id?, address?, items?, website? }
+//   type         'property_inquiry' | 'contact' | 'sell_request' | 'furniture_order'
 //   phone        Uzbek mobile number, +998 and 9 digits (spaces/dashes are fine)
-//   message      up to 1000 characters
+//   message      up to 1000 characters (the comment of an order)
 //   property_id  required for 'property_inquiry' (an approved, visible listing)
+//   address      required for 'furniture_order': delivery address, 5–300 characters
+//   items        required for 'furniture_order': [{ product_id, variant: hex | null, qty: 1–10 }],
+//                1–20 lines. Prices sent by the browser are ignored: every price
+//                is read again from furniture_products and the total is computed here.
 //   website      honeypot: real people never fill it in
 //
 // 1. validates the input and rate-limits (3 leads per phone per 10 minutes),
@@ -12,6 +16,8 @@
 //    migration 005),
 // 3. sends a Telegram message to the team chat. If Telegram fails the lead is
 //    still saved and the visitor still gets { ok: true }.
+// An order answers { ok, id, items, total_uzs, created_at } — the receipt the
+// showroom prints is the server's, not the cart's.
 //
 // Secrets (Dashboard → Edge Functions → Secrets, or `supabase secrets set`):
 //   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SITE_URL
@@ -29,12 +35,17 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const TYPES = ["property_inquiry", "contact", "sell_request"] as const;
+const TYPES = ["property_inquiry", "contact", "sell_request", "furniture_order"] as const;
 type LeadType = (typeof TYPES)[number];
 
 const NAME_MIN = 2;
 const NAME_MAX = 80;
 const MESSAGE_MAX = 1000;
+const ADDRESS_MIN = 5;
+const ADDRESS_MAX = 300;
+const ORDER_LINES_MAX = 20;
+const QTY_MAX = 10;
+const HEX_RE = /^#[0-9a-f]{6}$/i;
 const RATE_LIMIT = 3;
 const RATE_WINDOW_MIN = 10;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -82,11 +93,56 @@ const escapeHtml = (s: string) =>
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
+/** 37470000 → "37 470 000 so'm" (plain spaces: Telegram keeps them). */
+const uzs = (v: number) => `${String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} so'm`;
+
 const TYPE_LABELS: Record<LeadType, string> = {
   property_inquiry: "🏠 Uy bo'yicha so'rov",
   contact: "✉️ Umumiy murojaat",
   sell_request: "💼 Mulk sotish arizasi",
+  furniture_order: "🛋 Yangi buyurtma",
 };
+
+interface OrderItem {
+  product_id: string;
+  name: string;
+  variant: string | null;
+  variant_hex: string | null;
+  qty: number;
+  price: number; // one unit, so'm — from furniture_products
+}
+
+interface Variant {
+  name_uz?: string;
+  hex?: string;
+}
+
+type OrderCheck =
+  | { ok: true; lines: { product_id: string; variant: string | null; qty: number }[] }
+  | { ok: false };
+
+/** Shape of the cart: 1–20 lines, a product id, a variant hex or null, qty 1–10. Same lines merge. */
+function parseItems(v: unknown): OrderCheck {
+  if (!Array.isArray(v) || v.length < 1 || v.length > ORDER_LINES_MAX) return { ok: false };
+  const merged = new Map<string, { product_id: string; variant: string | null; qty: number }>();
+  for (const raw of v) {
+    if (!raw || typeof raw !== "object") return { ok: false };
+    const r = raw as Record<string, unknown>;
+    const id = typeof r.product_id === "string" ? r.product_id.trim() : "";
+    const variant = r.variant == null || r.variant === "" ? null : typeof r.variant === "string" ? r.variant.toLowerCase() : "?";
+    const qty = r.qty;
+    if (!UUID_RE.test(id)) return { ok: false };
+    if (variant !== null && !HEX_RE.test(variant)) return { ok: false };
+    if (typeof qty !== "number" || !Number.isInteger(qty) || qty < 1 || qty > QTY_MAX) return { ok: false };
+    const key = `${id}|${variant ?? ""}`;
+    const prev = merged.get(key);
+    if (prev) {
+      prev.qty += qty;
+      if (prev.qty > QTY_MAX) return { ok: false };
+    } else merged.set(key, { product_id: id, variant, qty });
+  }
+  return { ok: true, lines: [...merged.values()] };
+}
 
 interface Property {
   id: string;
@@ -102,9 +158,21 @@ function telegramText(lead: {
   name: string;
   phone: string;
   message: string;
+  address?: string | null;
+  items?: OrderItem[] | null;
+  total_uzs?: number | null;
   created_at: string;
 }, property: Property | null): string {
   const lines: string[] = [`<b>${TYPE_LABELS[lead.type]}</b>`, ""];
+
+  if (lead.items?.length) {
+    lead.items.forEach((it, i) => {
+      const variant = it.variant ? ` — ${escapeHtml(it.variant)}` : "";
+      lines.push(`${i + 1}. <b>${escapeHtml(it.name)}</b>${variant}`);
+      lines.push(`    ${it.qty} × ${uzs(it.price)} = ${uzs(it.price * it.qty)}`);
+    });
+    lines.push("", `<b>Jami:</b> ${uzs(Number(lead.total_uzs) || 0)}`, "");
+  }
 
   if (property) {
     const site = (Deno.env.get("SITE_URL") ?? "").replace(/\/+$/, "");
@@ -124,8 +192,9 @@ function telegramText(lead: {
   lines.push(`<b>Ism:</b> ${escapeHtml(lead.name)}`);
   // A bare +998… number becomes a tappable phone link in Telegram.
   lines.push(`<b>Telefon:</b> ${lead.phone}  (${prettyPhone(lead.phone)})`);
+  if (lead.address) lines.push(`<b>Manzil:</b> ${escapeHtml(lead.address)}`);
   if (lead.message) {
-    lines.push("", "<b>Xabar:</b>", escapeHtml(lead.message));
+    lines.push("", lead.type === "furniture_order" ? "<b>Izoh:</b>" : "<b>Xabar:</b>", escapeHtml(lead.message));
   }
 
   const time = new Intl.DateTimeFormat("ru-RU", {
@@ -195,6 +264,8 @@ Deno.serve(async (req) => {
   const phone = normalizePhone(body.phone);
   const message = clean(body.message);
   const propertyId = typeof body.property_id === "string" ? body.property_id.trim() : "";
+  const isOrder = type === "furniture_order";
+  const address = isOrder ? clean(body.address).replace(/\s+/g, " ") : "";
 
   const fields: Record<string, string> = {};
   if (!TYPES.includes(type)) return json({ error: "invalid_input" }, 400);
@@ -202,8 +273,57 @@ Deno.serve(async (req) => {
   else if (name.length > NAME_MAX) fields.name = "name_long";
   if (!phone) fields.phone = "phone_invalid";
   if (message.length > MESSAGE_MAX) fields.message = "message_long";
+  if (isOrder && address.length < ADDRESS_MIN) fields.address = "address_short";
+  else if (isOrder && address.length > ADDRESS_MAX) fields.address = "address_long";
   if (type === "property_inquiry" && !UUID_RE.test(propertyId)) return json({ error: "invalid_input" }, 400);
+  const cart = isOrder ? parseItems(body.items) : null;
+  if (cart && !cart.ok) return json({ error: "invalid_input", fields: { items: "items_invalid" } }, 400);
   if (Object.keys(fields).length) return json({ error: "invalid_input", fields }, 400);
+
+  // An order: every product active, every variant one of the product's,
+  // and every price read again from the catalogue.
+  let order: { items: OrderItem[]; total: number } | null = null;
+  if (cart?.ok) {
+    const ids = [...new Set(cart.lines.map((l) => l.product_id))];
+    const { data, error } = await db
+      .from("furniture_products")
+      .select("id, name_uz, price_uzs, variants, is_active")
+      .in("id", ids);
+    if (error) {
+      console.error("send-lead: product lookup failed", error.message);
+      return json({ error: "server_error" }, 500);
+    }
+    const byId = new Map((data ?? []).map((p) => [p.id as string, p]));
+    const unavailable: string[] = [];
+    const items: OrderItem[] = [];
+    for (const line of cart.lines) {
+      const p = byId.get(line.product_id);
+      const price = Number(p?.price_uzs);
+      if (!p || !p.is_active || !(price > 0)) {
+        unavailable.push(line.product_id);
+        continue;
+      }
+      let variant: Variant | null = null;
+      if (line.variant) {
+        const list: Variant[] = Array.isArray(p.variants) ? p.variants : [];
+        variant = list.find((v) => typeof v?.hex === "string" && v.hex.toLowerCase() === line.variant) ?? null;
+        if (!variant) {
+          unavailable.push(line.product_id);
+          continue;
+        }
+      }
+      items.push({
+        product_id: p.id,
+        name: String(p.name_uz),
+        variant: variant ? String(variant.name_uz ?? variant.hex) : null,
+        variant_hex: variant ? String(variant.hex).toLowerCase() : null,
+        qty: line.qty,
+        price,
+      });
+    }
+    if (unavailable.length) return json({ error: "product_unavailable", products: [...new Set(unavailable)] }, 409);
+    order = { items, total: items.reduce((s, it) => s + it.price * it.qty, 0) };
+  }
 
   // The listing must be public right now.
   let property: Property | null = null;
@@ -243,8 +363,10 @@ Deno.serve(async (req) => {
       message: message || null,
       property_id: property?.id ?? null,
       property_title: property?.title ?? null,
+      ...(order ? { items: order.items, total_uzs: order.total, address } : {}),
     })
-    .select("id, type, name, phone, message, created_at")
+    // (only an order touches the columns of migrations 006 / 008)
+    .select(order ? "id, type, name, phone, message, address, items, total_uzs, created_at" : "id, type, name, phone, message, created_at")
     .single();
   if (insertError || !lead) {
     console.error("send-lead: insert failed", insertError?.message);
@@ -256,5 +378,8 @@ Deno.serve(async (req) => {
     telegramText({ ...lead, message: lead.message ?? "" } as Parameters<typeof telegramText>[0], property),
   );
 
+  if (order) {
+    return json({ ok: true, id: lead.id, notified, items: lead.items, total_uzs: lead.total_uzs, created_at: lead.created_at });
+  }
   return json({ ok: true, id: lead.id, notified });
 });

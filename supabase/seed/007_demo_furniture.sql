@@ -1,6 +1,6 @@
 -- =====================================================================
 --  DREAMHOME — seed 007: DREAMHOME Interior demo products (20)
---  Run after migration 006. Safe to re-run: rows are keyed by fixed ids
+--  Run after migrations 006 and 008. Safe to re-run: rows are keyed by fixed ids
 --  and updated in place.
 --
 --  Five zones × four slots, every slot filled. Prices in so'm.
@@ -8,6 +8,9 @@
 --  /furniture/...), so nothing has to be uploaded to the bucket for the
 --  demo. Products the admin adds later go to the "furniture" bucket.
 --  Model sources: public/furniture/CREDITS.md (Poly Haven, CC0).
+--  variant_material: the GLB material a colour variant paints — for seating
+--  only the upholstery (scripts/furniture-split.mjs), never legs or frame;
+--  null = the largest material of the model.
 --
 --  If an admin already put an *active* product into one of these slots,
 --  the insert for that slot fails on furniture_active_slot_key: deactivate
@@ -18,7 +21,7 @@ insert into public.furniture_products (
   id, zone, slot, name_uz, name_ru, name_en,
   description_uz, description_ru, description_en,
   price_uzs, material, width_cm, depth_cm, height_cm,
-  model_url, thumbnail_url, variants, is_active
+  model_url, thumbnail_url, variants, variant_material, is_active
 )
 values
 -- ------------------------------------------------------------ living
@@ -33,6 +36,7 @@ values
   '[{"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#1f1d1b"},
     {"name_uz":"Konyak","name_ru":"Коньяк","name_en":"Cognac","hex":"#8a4b26"},
     {"name_uz":"Shokolad","name_ru":"Шоколад","name_en":"Chocolate","hex":"#4a2e22"}]',
+  'leather',
   true
 ),
 (
@@ -46,6 +50,7 @@ values
   '[{"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#1c1c1c"},
     {"name_uz":"Karamel","name_ru":"Карамель","name_en":"Caramel","hex":"#a0693a"},
     {"name_uz":"Zaytun","name_ru":"Оливковый","name_en":"Olive","hex":"#5b5a3c"}]',
+  'modern_arm_chair_01_pillow',
   true
 ),
 (
@@ -58,6 +63,7 @@ values
   '/furniture/models/living-coffee-table-concrete.glb', '/furniture/thumbs/living-coffee-table-concrete.webp',
   '[{"name_uz":"Tabiiy eman","name_ru":"Натуральный дуб","name_en":"Natural oak","hex":"#b88a55"},
     {"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#6b4a2f"}]',
+  null,
   true
 ),
 (
@@ -70,6 +76,7 @@ values
   '/furniture/models/living-leather-pouf.glb', '/furniture/thumbs/living-leather-pouf.webp',
   '[{"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#1f1d1b"},
     {"name_uz":"Konyak","name_ru":"Коньяк","name_en":"Cognac","hex":"#8a4b26"}]',
+  'leather',
   true
 ),
 -- ----------------------------------------------------------- bedroom
@@ -84,6 +91,7 @@ values
   '[{"name_uz":"Qum","name_ru":"Песочный","name_en":"Sand","hex":"#c9bba5"},
     {"name_uz":"Grafit","name_ru":"Графит","name_en":"Graphite","hex":"#5b5853"},
     {"name_uz":"Shalfey","name_ru":"Шалфей","name_en":"Sage","hex":"#9aa58f"}]',
+  'upholstery',
   true
 ),
 (
@@ -97,6 +105,7 @@ values
   '[{"name_uz":"Asal eman","name_ru":"Медовый дуб","name_en":"Honey oak","hex":"#c99a63"},
     {"name_uz":"Tabiiy eman","name_ru":"Натуральный дуб","name_en":"Natural oak","hex":"#d9bf98"},
     {"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#6b4a2f"}]',
+  null,
   true
 ),
 (
@@ -110,6 +119,7 @@ values
   '[{"name_uz":"Tabiiy eman","name_ru":"Натуральный дуб","name_en":"Natural oak","hex":"#b88a55"},
     {"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#5a3a24"},
     {"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#262422"}]',
+  null,
   true
 ),
 (
@@ -122,6 +132,7 @@ values
   '/furniture/models/bedroom-mirror-arched.glb', '/furniture/thumbs/bedroom-mirror-arched.webp',
   '[{"name_uz":"Latun","name_ru":"Латунь","name_en":"Brass","hex":"#b8955a"},
     {"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#1d1c1b"}]',
+  null,
   true
 ),
 -- ----------------------------------------------------------- kitchen
@@ -136,6 +147,7 @@ values
   '[{"name_uz":"Tabiiy eman","name_ru":"Натуральный дуб","name_en":"Natural oak","hex":"#b88a55"},
     {"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#6b4a2f"},
     {"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#262422"}]',
+  null,
   true
 ),
 (
@@ -149,6 +161,7 @@ values
   '[{"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#23201e"},
     {"name_uz":"Kulrang","name_ru":"Серый","name_en":"Grey","hex":"#6b6661"},
     {"name_uz":"Konyak","name_ru":"Коньяк","name_en":"Cognac","hex":"#8a4b26"}]',
+  'eco_leather',
   true
 ),
 (
@@ -162,6 +175,7 @@ values
   '[{"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#6b4a2f"},
     {"name_uz":"Tabiiy eman","name_ru":"Натуральный дуб","name_en":"Natural oak","hex":"#b88a55"},
     {"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#262422"}]',
+  null,
   true
 ),
 (
@@ -174,6 +188,7 @@ values
   '/furniture/models/kitchen-sideboard.glb', '/furniture/thumbs/kitchen-sideboard.webp',
   '[{"name_uz":"Qora yong''oq","name_ru":"Тёмный орех","name_en":"Dark walnut","hex":"#3a271c"},
     {"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#5a3a24"}]',
+  null,
   true
 ),
 -- ------------------------------------------------------------ office
@@ -186,6 +201,7 @@ values
   8700000, 'metal', 200, 95, 79,
   '/furniture/models/office-desk-steel.glb', '/furniture/thumbs/office-desk-steel.webp',
   '[]',
+  null,
   true
 ),
 (
@@ -199,6 +215,7 @@ values
   '[{"name_uz":"Konyak","name_ru":"Коньяк","name_en":"Cognac","hex":"#8a4b26"},
     {"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#1f1d1b"},
     {"name_uz":"Shokolad","name_ru":"Шоколад","name_en":"Chocolate","hex":"#4a2e22"}]',
+  'leather',
   true
 ),
 (
@@ -211,6 +228,7 @@ values
   '/furniture/models/office-shelving-loft.glb', '/furniture/thumbs/office-shelving-loft.webp',
   '[{"name_uz":"Tabiiy eman","name_ru":"Натуральный дуб","name_en":"Natural oak","hex":"#b88a55"},
     {"name_uz":"Yong''oq","name_ru":"Орех","name_en":"Walnut","hex":"#6b4a2f"}]',
+  null,
   true
 ),
 (
@@ -224,6 +242,7 @@ values
   '[{"name_uz":"Apelsin","name_ru":"Оранжевый","name_en":"Orange","hex":"#d0612b"},
     {"name_uz":"Qora","name_ru":"Чёрный","name_en":"Black","hex":"#1f1f1f"},
     {"name_uz":"Oq","name_ru":"Белый","name_en":"White","hex":"#efede8"}]',
+  null,
   true
 ),
 -- ------------------------------------------------------------- decor
@@ -236,6 +255,7 @@ values
   1250000, 'live_plant,terracotta', 70, 66, 84,
   '/furniture/models/decor-plant-alocasia.glb', '/furniture/thumbs/decor-plant-alocasia.webp',
   '[]',
+  null,
   true
 ),
 (
@@ -249,6 +269,7 @@ values
   '[{"name_uz":"Sut rang","name_ru":"Молочный","name_en":"Milk","hex":"#ece6da"},
     {"name_uz":"Qum","name_ru":"Песочный","name_en":"Sand","hex":"#cdb89a"},
     {"name_uz":"Grafit","name_ru":"Графит","name_en":"Graphite","hex":"#4a4844"}]',
+  null,
   true
 ),
 (
@@ -260,6 +281,7 @@ values
   5600000, 'glass,metal', 43, 43, 95,
   '/furniture/models/decor-pendant-globe.glb', '/furniture/thumbs/decor-pendant-globe.webp',
   '[]',
+  null,
   true
 ),
 (
@@ -272,6 +294,7 @@ values
   '/furniture/models/decor-picture-frame.glb', '/furniture/thumbs/decor-picture-frame.webp',
   '[{"name_uz":"Oq","name_ru":"Белый","name_en":"White","hex":"#f1ede4"},
     {"name_uz":"Tabiiy eman","name_ru":"Натуральный дуб","name_en":"Natural oak","hex":"#b88a55"}]',
+  null,
   true
 )
 on conflict (id) do update set
@@ -291,6 +314,7 @@ on conflict (id) do update set
   model_url      = excluded.model_url,
   thumbnail_url  = excluded.thumbnail_url,
   variants       = excluded.variants,
+  variant_material = excluded.variant_material,
   is_active      = excluded.is_active;
 
 -- Check:

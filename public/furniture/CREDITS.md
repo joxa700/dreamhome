@@ -14,6 +14,11 @@ simplify meshes above ~20 000 triangles (meshoptimizer), textures resized to ≤
 re-encoded as WebP, geometry compressed with meshopt (`EXT_meshopt_compression`) and quantized.
 Thumbnails are Poly Haven's own renders of the same asset, resized to 512 × 512 WebP.
 
+`scripts/furniture-split.mjs` then splits the single material of four seating models into upholstery and frame
+(same texture, two materials) so a colour variant repaints only the upholstery: `living-chesterfield-sofa`
+(`leather` / `wood`), `living-leather-pouf` (`leather` / `feet`), `kitchen-dining-chair-leather` (`eco_leather` / `beech_legs`),
+`office-lounge-chair-swivel` (`leather` / `plywood_steel`).
+
 ## Models — `models/<slug>.glb`, thumbnails — `thumbs/<slug>.webp` (Poly Haven, CC0)
 
 | Slug | Asset | Author | Source |

@@ -2,13 +2,15 @@ import { Component, forwardRef, memo, Suspense, useEffect, useImperativeHandle, 
 import { Canvas, useThree } from '@react-three/fiber';
 import { Bounds, Center, ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from '@react-three/drei';
 import { ACESFilmicToneMapping, SRGBColorSpace } from 'three';
+import { materialWeights } from '../showroom/model';
 
 /*
  * Live preview of a furniture GLB in the admin form: drag to rotate, scroll
  * to zoom, slow auto-rotation. Lazy-loaded, so three.js stays in its own
  * chunk. The studio light is built from light formers (no HDRI download).
  * `ref.snapshot()` returns the current frame as a transparent WebP blob,
- * used as the product thumbnail. Kept light for weak laptops: no shadow
+ * used as the product thumbnail. `onMaterials` gets the model's materials
+ * (heaviest first) for the variant-material dropdown. Kept light for weak laptops: no shadow
  * maps, contact shadow baked once, dpr ≤ 1.5.
  */
 
@@ -23,8 +25,12 @@ const GL = {
   outputColorSpace: SRGBColorSpace,
 };
 
-function Model({ url }) {
+function Model({ url, onMaterials }) {
   const { scene } = useGLTF(url);
+  // the material list feeds the "which material do variants paint" dropdown
+  useEffect(() => {
+    onMaterials?.(materialWeights(scene));
+  }, [scene, onMaterials]);
   return (
     <Center top>
       <primitive object={scene} />
@@ -76,7 +82,7 @@ class ModelErrorBoundary extends Component {
   }
 }
 
-const ModelPreview = forwardRef(function ModelPreview({ url, onError, onLoaded, autoRotate = true }, ref) {
+const ModelPreview = forwardRef(function ModelPreview({ url, onError, onLoaded, onMaterials, autoRotate = true }, ref) {
   const snapRef = useRef(null);
   useImperativeHandle(ref, () => ({ snapshot: () => snapRef.current?.snapshot() ?? Promise.resolve(null) }), []);
 
@@ -92,7 +98,7 @@ const ModelPreview = forwardRef(function ModelPreview({ url, onError, onLoaded, 
       <ModelErrorBoundary url={url} onError={onError}>
         <Suspense fallback={null}>
           <Bounds fit clip observe margin={1.25}>
-            <Model url={url} />
+            <Model url={url} onMaterials={onMaterials} />
             <Loaded onLoaded={onLoaded} />
           </Bounds>
           {/* The model stays put (only the camera orbits): the shadow is drawn a few times, not every frame. */}

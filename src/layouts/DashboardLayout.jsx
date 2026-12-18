@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import {
   BagIcon,
+  CalendarIcon,
   CompareIcon,
   CubeIcon,
   EyeIcon,
@@ -27,6 +28,7 @@ export const DASHBOARD_NAV = {
     { to: '/buyer', key: 'overview', icon: GridIcon, end: true },
     { to: '/buyer/favorites', key: 'favorites', icon: HeartIcon },
     { to: '/buyer/recent', key: 'recent', icon: EyeIcon },
+    { to: '/buyer/viewings', key: 'viewings', icon: CalendarIcon },
     { to: '/compare', key: 'compare', icon: CompareIcon },
     { to: '/buyer/profile', key: 'profile', icon: SettingsIcon },
   ],
@@ -35,6 +37,7 @@ export const DASHBOARD_NAV = {
     { to: '/seller/properties', key: 'listings', icon: ListIcon, end: true },
     { to: '/seller/properties/new', key: 'add', icon: PlusIcon },
     { to: '/seller/leads', key: 'leads', icon: MessageIcon, badge: 'leads' },
+    { to: '/seller/viewings', key: 'viewings', icon: CalendarIcon },
     { to: '/seller/profile', key: 'profile', icon: SettingsIcon },
   ],
   admin: [
@@ -42,6 +45,7 @@ export const DASHBOARD_NAV = {
     { to: '/admin/properties', key: 'properties', icon: CubeIcon, badge: 'pending' },
     { to: '/admin/users', key: 'users', icon: UsersIcon },
     { to: '/admin/leads', key: 'leads', icon: MessageIcon, badge: 'leads' },
+    { to: '/admin/viewings', key: 'viewings', icon: CalendarIcon },
     { to: '/admin/furniture', key: 'furniture', icon: SofaIcon },
     { to: '/admin/orders', key: 'orders', icon: BagIcon, badge: 'orders' },
     { to: '/admin/profile', key: 'profile', icon: SettingsIcon },

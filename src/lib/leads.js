@@ -86,6 +86,7 @@ const FIELD_KEYS = {
   address_short: 'interior.checkout.errors.addressShort',
   address_long: 'interior.checkout.errors.addressLong',
   items_invalid: 'interior.checkout.errors.items',
+  date_invalid: 'viewings.errors.date',
 };
 export const leadFieldKey = (code) => FIELD_KEYS[code] ?? 'leads.errors.invalidInput';
 

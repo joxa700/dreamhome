@@ -37,6 +37,7 @@ const AdminFurniture = lazy(() => import('./pages/dashboard/admin/AdminFurniture
 const FurnitureForm = lazy(() => import('./pages/dashboard/admin/FurnitureForm'));
 const AdminOrders = lazy(() => import('./pages/dashboard/admin/AdminOrders'));
 const LeadsPage = lazy(() => import('./pages/dashboard/LeadsPage'));
+const ViewingsPage = lazy(() => import('./pages/dashboard/ViewingsPage'));
 // The 3D tour (and three.js with it) never enters the main bundle.
 const PropertyTour = lazy(() => import('./pages/PropertyTour'));
 // The Interior showroom: its scene chunk (three.js) loads from inside the page.
@@ -133,6 +134,7 @@ export default function App() {
           {dashboardRoutes('buyer', <BuyerOverview />, [
             ['favorites', <BuyerFavorites />],
             ['recent', <BuyerRecent />],
+            ['viewings', <ViewingsPage role="buyer" />],
             ['profile', <ProfilePage role="buyer" />],
             ['settings', <Navigate to="/buyer/profile" replace />],
           ])}
@@ -141,6 +143,7 @@ export default function App() {
             ['properties/new', <PropertyForm key="new" />],
             ['properties/:id/edit', <PropertyForm key="edit" />],
             ['leads', <LeadsPage role="seller" />],
+            ['viewings', <ViewingsPage role="seller" />],
             ['profile', <ProfilePage role="seller" />],
             ['settings', <Navigate to="/seller/profile" replace />],
           ])}
@@ -149,6 +152,7 @@ export default function App() {
             ['moderation', <Navigate to="/admin/properties?tab=pending" replace />],
             ['users', <AdminUsers />],
             ['leads', <LeadsPage role="admin" />],
+            ['viewings', <ViewingsPage role="admin" />],
             ['furniture', <AdminFurniture />],
             ['furniture/new', <FurnitureForm key="new" />],
             ['furniture/:id/edit', <FurnitureForm key="edit" />],

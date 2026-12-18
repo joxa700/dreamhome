@@ -238,7 +238,8 @@
         "favorites": "Favorites",
         "recent": "Recently viewed",
         "compare": "Compare",
-        "profile": "My profile"
+        "profile": "My profile",
+        "viewings": "My viewings"
       },
       "stats": {
         "favorites": "Favorite homes",
@@ -255,7 +256,8 @@
         "add": "New listing",
         "leads": "Leads",
         "settings": "Settings",
-        "profile": "My profile"
+        "profile": "My profile",
+        "viewings": "Viewing requests"
       },
       "stats": {
         "active": "Active listings",
@@ -273,7 +275,8 @@
         "leads": "Leads",
         "profile": "My profile",
         "furniture": "Furniture",
-        "orders": "Orders"
+        "orders": "Orders",
+        "viewings": "Viewing requests"
       },
       "stats": {
         "pending": "Awaiting moderation",
@@ -1447,6 +1450,49 @@
         "total_other": "Total, {{count}} pcs",
         "thanks": "Thank you for your purchase!"
       }
+    }
+  },
+  "viewings": {
+    "title": "Book a viewing",
+    "subtitle": "Pick a day and time that suits you — the seller will contact you to confirm.",
+    "date": "Day",
+    "time": "Time",
+    "comment": "Comment (optional)",
+    "commentPlaceholder": "For example: I need a parking spot",
+    "submit": "Send request",
+    "toast": "Request sent",
+    "status": {
+      "new": "New",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled"
+    },
+    "weekday": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
+    "errors": {
+      "date": "Choose a day",
+      "slot": "Choose a time"
+    },
+    "success": {
+      "title": "Your request was sent",
+      "text": "Your request for {{date}} at {{time}} has reached the seller. They will contact you soon.",
+      "again": "Book another"
+    },
+    "dashboard": {
+      "buyerTitle": "My viewings",
+      "buyerSubtitle": "The viewing requests you have sent",
+      "staffTitle": "Viewing requests",
+      "staffSubtitle": "Days and times buyers have booked",
+      "emptyTitle": "No requests",
+      "emptyBuyer": "Book a viewing on a listing page.",
+      "emptyStaff": "No viewing requests yet.",
+      "browse": "Browse listings"
     }
   }
 }

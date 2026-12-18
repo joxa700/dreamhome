@@ -8,6 +8,7 @@ import PropertyCard from '../components/property/PropertyCard';
 import { amenityIcon } from '../components/property/amenities';
 import { Avatar } from '../components/layout/UserMenu';
 import ContactSellerModal from '../components/leads/ContactSellerModal';
+import ViewingCard from '../components/leads/ViewingCard';
 import {
   AreaIcon,
   BedIcon,
@@ -265,6 +266,10 @@ export default function PropertyDetail() {
                   </div>
                 ))}
               </dl>
+            </Reveal>
+
+            <Reveal>
+              <ViewingCard key={p.id} propertyId={p.id} />
             </Reveal>
 
             {p.amenities?.length > 0 && (

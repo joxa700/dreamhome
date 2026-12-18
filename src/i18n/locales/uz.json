@@ -238,7 +238,8 @@
         "favorites": "Saralanganlar",
         "recent": "Yaqinda ko'rilganlar",
         "compare": "Taqqoslash",
-        "profile": "Mening profilim"
+        "profile": "Mening profilim",
+        "viewings": "Mening uchrashuvlarim"
       },
       "stats": {
         "favorites": "Saralangan uylar",
@@ -255,7 +256,8 @@
         "add": "Yangi e'lon",
         "leads": "Zayavkalar",
         "settings": "Sozlamalar",
-        "profile": "Mening profilim"
+        "profile": "Mening profilim",
+        "viewings": "Ko'rishga so'rovlar"
       },
       "stats": {
         "active": "Faol e'lonlar",
@@ -273,7 +275,8 @@
         "leads": "Zayavkalar",
         "profile": "Mening profilim",
         "furniture": "Jihozlar",
-        "orders": "Buyurtmalar"
+        "orders": "Buyurtmalar",
+        "viewings": "Ko'rishga so'rovlar"
       },
       "stats": {
         "pending": "Moderatsiya kutmoqda",
@@ -1443,6 +1446,49 @@
         "total": "Jami, {{count}} dona",
         "thanks": "Xaridingiz uchun rahmat!"
       }
+    }
+  },
+  "viewings": {
+    "title": "Ko'rishga yozilish",
+    "subtitle": "Qulay kun va vaqtni tanlang — sotuvchi siz bilan bog'lanib, uchrashuvni tasdiqlaydi.",
+    "date": "Kun",
+    "time": "Vaqt",
+    "comment": "Izoh (ixtiyoriy)",
+    "commentPlaceholder": "Masalan: mashina uchun joy kerak",
+    "submit": "So'rov yuborish",
+    "toast": "So'rov yuborildi",
+    "status": {
+      "new": "Yangi",
+      "confirmed": "Tasdiqlangan",
+      "cancelled": "Bekor qilingan"
+    },
+    "weekday": {
+      "0": "Yak",
+      "1": "Dush",
+      "2": "Sesh",
+      "3": "Chor",
+      "4": "Pay",
+      "5": "Jum",
+      "6": "Shan"
+    },
+    "errors": {
+      "date": "Kunni tanlang",
+      "slot": "Vaqtni tanlang"
+    },
+    "success": {
+      "title": "So'rovingiz yuborildi",
+      "text": "{{date}}, soat {{time}} uchun so'rov sotuvchiga yetkazildi. Tez orada siz bilan bog'lanamiz.",
+      "again": "Yana yozilish"
+    },
+    "dashboard": {
+      "buyerTitle": "Mening uchrashuvlarim",
+      "buyerSubtitle": "Ko'rishga yuborgan so'rovlaringiz",
+      "staffTitle": "Ko'rishga so'rovlar",
+      "staffSubtitle": "Xaridorlar yozilgan kun va vaqtlar",
+      "emptyTitle": "So'rovlar yo'q",
+      "emptyBuyer": "E'lon sahifasida \"Ko'rishga yozilish\" orqali uchrashuv belgilang.",
+      "emptyStaff": "Hozircha ko'rishga so'rovlar kelmagan.",
+      "browse": "E'lonlarni ko'rish"
     }
   }
 }

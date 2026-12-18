@@ -14,6 +14,11 @@
 //                is read again from furniture_products and the total is computed here.
 //   website      honeypot: real people never fill it in
 //
+// POST { type: 'viewing_request', property_id, name, phone, date: 'YYYY-MM-DD',
+//        time_slot: '10:00'|'12:00'|'14:00'|'16:00'|'18:00', message?, website? }
+//   date must be today … +14 days (Tashkent). Stored in viewing_requests
+//   (migration 011) with buyer_id = the caller; 3 per buyer per 10 minutes.
+//
 // 1. validates the input and rate-limits (3 leads per phone per 10 minutes),
 // 2. inserts the lead with the service role (browsers cannot insert, see
 //    migration 005),
@@ -245,6 +250,82 @@ async function notifyTelegram(text: string): Promise<boolean> {
   }
 }
 
+// ------------------------------------------------------- viewing requests
+
+const SLOTS = ["10:00", "12:00", "14:00", "16:00", "18:00"];
+const VIEWING_DAYS = 14;
+
+/** Today in Tashkent (UTC+5, no DST) as YYYY-MM-DD, plus `add` days. */
+const tashkentDate = (add = 0) => new Date(Date.now() + 5 * 3600_000 + add * 86_400_000).toISOString().slice(0, 10);
+
+async function handleViewing(body: Record<string, unknown>, buyerId: string) {
+  const name = clean(body.name).replace(/\s+/g, " ");
+  const phone = normalizePhone(body.phone);
+  const comment = clean(body.message);
+  const propertyId = typeof body.property_id === "string" ? body.property_id.trim() : "";
+  const date = typeof body.date === "string" ? body.date : "";
+  const slot = typeof body.time_slot === "string" ? body.time_slot : "";
+
+  const fields: Record<string, string> = {};
+  if (name.length < NAME_MIN) fields.name = "name_short";
+  else if (name.length > NAME_MAX) fields.name = "name_long";
+  if (!phone) fields.phone = "phone_invalid";
+  if (comment.length > MESSAGE_MAX) fields.message = "message_long";
+  if (!UUID_RE.test(propertyId) || !SLOTS.includes(slot)) return json({ error: "invalid_input" }, 400);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < tashkentDate() || date > tashkentDate(VIEWING_DAYS)) {
+    return json({ error: "invalid_input", fields: { date: "date_invalid" } }, 400);
+  }
+  if (Object.keys(fields).length) return json({ error: "invalid_input", fields }, 400);
+
+  const { data: property, error: propError } = await db
+    .from("properties")
+    .select("id, title, price, listing_type, city, district, status, is_hidden")
+    .eq("id", propertyId)
+    .maybeSingle();
+  if (propError) {
+    console.error("send-lead: property lookup failed", propError.message);
+    return json({ error: "server_error" }, 500);
+  }
+  if (!property || property.status !== "approved" || property.is_hidden) return json({ error: "property_unavailable" }, 404);
+
+  const since = new Date(Date.now() - RATE_WINDOW_MIN * 60_000).toISOString();
+  const { count, error: countError } = await db
+    .from("viewing_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("buyer_id", buyerId)
+    .gte("created_at", since);
+  if (countError) {
+    console.error("send-lead: viewing rate check failed", countError.message);
+    return json({ error: "server_error" }, 500);
+  }
+  if ((count ?? 0) >= RATE_LIMIT) return json({ error: "rate_limited" }, 429);
+
+  const { data: row, error: insertError } = await db
+    .from("viewing_requests")
+    .insert({ property_id: property.id, buyer_id: buyerId, name, phone, date, time_slot: slot, comment: comment || null })
+    .select("id")
+    .single();
+  if (insertError || !row) {
+    console.error("send-lead: viewing insert failed", insertError?.message);
+    return json({ error: "server_error" }, 500);
+  }
+
+  const site = (Deno.env.get("SITE_URL") ?? "").replace(/\/+$/, "");
+  const title = escapeHtml(property.title);
+  const lines = [
+    "<b>📅 Ko'rishga yozilish</b>",
+    "",
+    site ? `<b>E'lon:</b> <a href="${escapeHtml(`${site}/properties/${property.id}`)}">${title}</a>` : `<b>E'lon:</b> ${title}`,
+    `<b>Sana va vaqt:</b> ${date.split("-").reverse().join(".")}, ${slot}`,
+    "",
+    `<b>Ism:</b> ${escapeHtml(name)}`,
+    `<b>Telefon:</b> ${phone}  (${prettyPhone(phone!)})`,
+  ];
+  if (comment) lines.push("", "<b>Izoh:</b>", escapeHtml(comment));
+  const notified = await notifyTelegram(lines.join("\n"));
+  return json({ ok: true, id: row.id, notified });
+}
+
 // ------------------------------------------------------------------ handler
 
 Deno.serve(async (req) => {
@@ -268,6 +349,8 @@ Deno.serve(async (req) => {
 
   // Honeypot: pretend everything went well, store nothing.
   if (clean(body.website)) return json({ ok: true });
+
+  if (body.type === "viewing_request") return handleViewing(body, auth.user.id);
 
   const type = body.type as LeadType;
   const name = clean(body.name).replace(/\s+/g, " ");

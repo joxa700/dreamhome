@@ -81,7 +81,7 @@ public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (
 supabase/
   schema.sql              to'liq sxema (idempotent)
   migrations/             002, 004, 005, 006, 008, 009, 010 (pastga qarang)
-  templates/              confirm-signup.html, reset-password.html — Supabase email shablonlari ({{ .Token }}, uz/ru/en), dashboard'ga qo'lda
+  templates/              confirm-signup.html, reset-password.html — Supabase email shablonlari (spam-xavfsiz: oddiy HTML, rasm/havolasiz; Subject 1-qatorda), dashboard'ga qo'lda
   seed/003_demo_properties.sql   21 ta demo e'lon
   seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy), o'rindiqlarda `variant_material`
   functions/create-staff/ admin uchun xodimlarni boshqarish

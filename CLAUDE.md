@@ -1,7 +1,7 @@
 # DREAMHOME
 
 Toshkent, Samarqand va Buxorodagi kvartira, hovli uy va villalar uchun premium ko'chmas mulk platformasi.
-Sotuv va ijara e'lonlari admin moderatsiyasidan o'tgachgina katalogda chiqadi. UI tillari: o'zbek (asosiy), rus, ingliz.
+Sotuv va ijara e'lonlari admin moderatsiyasidan o'tgachgina katalogda chiqadi. **Butun sayt faqat kirgan foydalanuvchilar uchun** (009). UI tillari: o'zbek (asosiy), rus, ingliz.
 Foydalanuvchi bilan muloqot tili — o'zbekcha.
 
 ## Stack
@@ -35,6 +35,7 @@ src/
     properties.js         ommaviy so'rovlar (faqat approved && !is_hidden)
     listings.js           sotuvchi/admin: CRUD, rasm yuklash, moderatsiya, statistika, profil/avatar
     localList.js          localStorage ro'yxatlari: compare (max 3), recent (oxirgi 10)
+    authRedirect.js       `?next=` yordamchilari: loginUrl, nextFrom, withNext, safeNext (faqat o'z sayt yo'li, auth sahifalarisiz)
     staffApi.js           create-staff Edge Function klienti
     leads.js              send-lead klienti (`sendOrder` — furniture_order), +998 telefon maskasi, zayavkalar ro'yxati/holati, badge hisoblagichi (furniture_order'siz)
     furniture.js          DREAMHOME Interior: jihozlar CRUD, GLB/rasm yuklash (furniture bucket), buyurtmalar, yangi buyurtmalar soni
@@ -61,7 +62,7 @@ src/
                           quality.js (Yuqori/O'rta, three'siz), Effects (postprocessing, shourum ham ishlatadi),
                           TourCanvas (sahna, kamera, quyosh/HDRI/chiroqlar), TourLoader (three'siz)
     dashboard/DashboardUI.jsx   PageHeader, StatCard, StatusBadge, EmptyState, ConfirmModal, FilterTabs
-    ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, ImageWithFallback
+    ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, BrandLoader (sessiya tiklanguncha butun ekran), ImageWithFallback
   layouts/                MainLayout (Navbar + Footer + CompareBar), DashboardLayout (sidebar)
   pages/                  Home, Properties, PropertyDetail, PropertyTour, Interior (lazy), Contact, Compare, About (lazy), auth/*,
                           dashboard/LeadsPage (seller + admin), dashboard/{buyer,seller,admin}/*
@@ -76,7 +77,7 @@ public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
   schema.sql              to'liq sxema (idempotent)
-  migrations/             002, 004, 005, 006, 008 (pastga qarang)
+  migrations/             002, 004, 005, 006, 008, 009 (pastga qarang)
   seed/003_demo_properties.sql   21 ta demo e'lon
   seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy), o'rindiqlarda `variant_material`
   functions/create-staff/ admin uchun xodimlarni boshqarish
@@ -85,14 +86,18 @@ supabase/
 
 ## Marshrutlar
 
-- Ommaviy: `/`, `/properties`, `/properties/:id`, `/compare`, `/about` (`?price=` + `#mortgage` → kalkulyator shu narx bilan), `/contact` (`?type=sell` → sotish arizasi)
+- **Butun sayt login talab qiladi.** Mehmon faqat `/login`, `/register`, `/forgot-password`, `/reset-password` ni ochadi; boshqa har qanday yo'l
+  (404 ham) → `/login?next=<yo'l+query+hash>`, kirgach (yoki ro'yxatdan o'tgach) o'sha yerga qaytadi (`next` bo'lmasa — rol sahifasi).
+  Auth holati yuklanguncha `App` faqat `BrandLoader` ni chizadi (hech narsa miltillamaydi). Ataylab chiqishda (`signOut` → `signedOut`) — oddiy `/login`, `next`siz.
+  Mehmon navbari: logo + til + Kirish / Ro'yxatdan o'tish (telefonda faqat logo + til — sahifaning o'zi forma); footer'da havolalar yo'q, CompareBar yo'q.
+- Kirgan foydalanuvchi uchun: `/`, `/properties`, `/properties/:id`, `/compare`, `/about` (`?price=` + `#mortgage` → kalkulyator shu narx bilan), `/contact` (`?type=sell` → sotish arizasi)
 - `/properties/:id/tour` — to'liq ekranli 3D tur, MainLayout'dan tashqarida, faqat `has_3d_tour = true` uchun
 - `/interior` — DREAMHOME Interior 3D shourumi (to'liq ekran, MainLayout'dan tashqarida), navbar'da "Interior"; savat va aqlli kassa shu sahifada
-- Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/forgot-password`. Kirgandan keyin `location.state.from` ga, bo'lmasa rol sahifasiga qaytaradi.
+- Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/forgot-password`. Kirgandan keyin `?next=` ga, bo'lmasa rol sahifasiga qaytaradi. Auth sahifalari orasidagi havolalar `next` ni saqlaydi (`withNext`).
 - `/buyer` — overview, `favorites`, `recent`, `profile`
 - `/seller` — overview, `properties`, `properties/new`, `properties/:id/edit`, `leads?status=`, `profile`
 - `/admin` — overview, `properties?tab=pending|approved|rejected|all`, `users`, `leads?type=&status=`, `furniture?zone=`, `furniture/new`, `furniture/:id/edit`, `orders?status=`, `profile`
-- `ProtectedRoute roles={[...]}` login'ga `state.from` bilan yuboradi.
+- `ProtectedRoute` (rolsiz — har qanday kirgan foydalanuvchi) barcha sahifalarni o'raydi; `roles={[...]}` — dashboardlar.
 
 ## Rollar mantiqi
 
@@ -124,7 +129,8 @@ Storage bucketlari (public read):
 
 ## RLS qoidalari (qisqa)
 
-- **properties:** hamma `status = 'approved' and not is_hidden` ni o'qiydi; egasi o'zinikini hammasini o'qiydi/tahrirlaydi/o'chiradi (rol hali `seller` yoki `admin` bo'lsa); faqat seller/admin yaratadi (`seller_id = auth.uid()`); admin hammasini o'qiydi/tahrirlaydi/o'chiradi.
+- **009 — anon hech narsa o'qimaydi:** `properties`, `property_images`, `furniture_products` ning SELECT siyosatlari faqat `authenticated`, `anon` dan SELECT grantlari (va `public_profiles` view'dan — u owner-rights, RLS uni himoyalamaydi) olib tashlangan.
+- **properties:** kirgan foydalanuvchi `status = 'approved' and not is_hidden` ni o'qiydi; egasi o'zinikini hammasini o'qiydi/tahrirlaydi/o'chiradi (rol hali `seller` yoki `admin` bo'lsa); faqat seller/admin yaratadi (`seller_id = auth.uid()`); admin hammasini o'qiydi/tahrirlaydi/o'chiradi.
 - **Trigger `protect_property_fields`:** admin bo'lmagan foydalanuvchi `status`, `seller_id`, `created_at`, `rejection_reason` ni o'zgartira olmaydi. INSERT doim `pending`. `is_hidden`dan boshqa har qanday kontent o'zgarsa → `pending` + sabab tozalanadi. Faqat yashirish/ko'rsatish statusni saqlaydi.
 - **Trigger `resubmit_on_image_change`:** sotuvchi rasm qo'shsa/o'chirsa/tartibini o'zgartirsa ham e'lon `pending` ga qaytadi.
 - `rejected` holatida `rejection_reason` majburiy (constraint `rejected_needs_reason`).
@@ -132,8 +138,8 @@ Storage bucketlari (public read):
 - **favorites:** faqat o'zinikini o'qish/qo'shish/o'chirish; faqat ko'rinadigan e'longa qo'shiladi.
 - **profiles:** o'zinikini o'qish/tahrirlash; admin hammasini.
 - **leads (005):** brauzerdan INSERT yo'q — faqat `send-lead` (service role). Sotuvchi o'z e'lonlarinikini, admin hammasini o'qiydi va **faqat `status`** ni o'zgartiradi (column grant + `protect_lead_fields` triggeri). O'chirish — admin.
-- **furniture_products (006):** hamma `is_active` ni o'qiydi, admin hammasini o'qiydi/yozadi. Furniture buyurtmalari (`leads`) property'siz — faqat admin ko'radi; `items`/`total_uzs`/`address` ni hech kim o'zgartira olmaydi (column grant + `protect_lead_fields`).
-- **Storage:** `property-images` ga faqat `<o'z id>/<o'z e'loni id>/` ichiga yuklash; o'chirish — egasi yoki admin. `avatars` — faqat o'z papkasi.
+- **furniture_products (006):** kirgan foydalanuvchi `is_active` ni o'qiydi, admin hammasini o'qiydi/yozadi. Furniture buyurtmalari (`leads`) property'siz — faqat admin ko'radi; `items`/`total_uzs`/`address` ni hech kim o'zgartira olmaydi (column grant + `protect_lead_fields`).
+- **Storage:** bucketlar URL orqali ommaviy o'qiladi (009 da o'zgarmagan; URL'lar faqat himoyalangan API orqali topiladi). `property-images` ga faqat `<o'z id>/<o'z e'loni id>/` ichiga yuklash; o'chirish — egasi yoki admin. `avatars` — faqat o'z papkasi.
 
 Frontend RLS'ga tayanadi, lekin ommaviy so'rovlar baribir `approved` + `!is_hidden` ni aniq filtrlaydi (`lib/properties.js`), chunki sotuvchi/admin RLS bo'yicha ko'proq ko'radi.
 
@@ -149,8 +155,9 @@ SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. T
 6. `supabase/migrations/006_furniture.sql` — `furniture_products`, leads `furniture_order` + items/total_uzs, `furniture` bucket
 7. `supabase/migrations/008_interior_checkout.sql` — `furniture_products.variant_material`, `leads.address`, `protect_lead_fields` yangilanishi
 8. `supabase/seed/007_demo_furniture.sql` — 20 ta demo jihoz (qayta ishga tushirsa yangilaydi; 008 dan keyin — `variant_material` ustuni kerak)
+9. `supabase/migrations/009_auth_required.sql` — butun sayt login talab qiladi: anon katalog, rasm, `public_profiles`, jihozlarni o'qimaydi
 
-Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (hozircha 004, 005, 006, 008 schema.sql ga kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati qaytadi).
+Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (hozircha 004, 005, 006, 008, 009 schema.sql ga kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
 
 ## Deploy (Vercel)
 
@@ -161,9 +168,10 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
 
 ## Edge Functions va secretlar
 
-- Deploy: `npx supabase functions deploy <nom> --remote=dkseutvhviwhfcptcegl --no-verify-jwt --use-api` (ikkala funksiyada `verify_jwt` o'chiq, `supabase/config.jsonc`).
+- Deploy: `npx supabase functions deploy <nom> --remote=dkseutvhviwhfcptcegl --no-verify-jwt --use-api` (ikkala funksiyada `verify_jwt` o'chiq, `supabase/config.jsonc` — JWT'ni funksiyaning o'zi tekshiradi).
+- Migratsiyani CLI bilan qo'llash: `npx supabase db query --remote -f supabase/migrations/<fayl>.sql` (agent rejimida `--yes` kerak; faqat o'qish uchun `--read-only`).
 - `send-lead` secretlari: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `SITE_URL` — faqat `supabase secrets set` orqali, hech qachon frontend yoki gitga emas.
-- `send-lead` qoidalari: honeypot maydoni `website` (to'lsa — soxta muvaffaqiyat, hech narsa saqlanmaydi); bitta telefondan 10 daqiqada ko'pi bilan 3 ta (buyurtmalar ham shu hisobda); Telegram xatosi foydalanuvchiga ko'rsatilmaydi (zayavka baribir saqlanadi). Xato kodlari: `invalid_input` (+`fields`), `rate_limited`, `property_unavailable`, `product_unavailable` (+`products`: id'lar), `server_error`.
+- `send-lead` qoidalari (009): `Authorization: Bearer <user JWT>` majburiy (`auth.getUser`), yo'q yoki yaroqsiz bo'lsa — 401 `unauthorized` (frontend: `leads.errors.unauthorized`); honeypot maydoni `website` (to'lsa — soxta muvaffaqiyat, hech narsa saqlanmaydi); bitta telefondan 10 daqiqada ko'pi bilan 3 ta (buyurtmalar ham shu hisobda); Telegram xatosi foydalanuvchiga ko'rsatilmaydi (zayavka baribir saqlanadi). Xato kodlari: `unauthorized`, `invalid_input` (+`fields`), `rate_limited`, `property_unavailable`, `product_unavailable` (+`products`: id'lar), `server_error`.
 - `furniture_order`: brauzer faqat `items: [{product_id, variant: hex|null, qty}]` (1–20 qator, qty 1–10, bir xil qatorlar qo'shiladi), `address` (5–300), `message` (izoh) yuboradi. Funksiya narxni **har doim** `furniture_products` dan qayta o'qiydi (faol bo'lishi shart), variant hex mahsulotnikida bo'lishi shart, `total_uzs` ni o'zi hisoblaydi va `{ ok, id, items, total_uzs, created_at }` qaytaradi — chek shu javobdan chiziladi. Telegram: «🛋 Yangi buyurtma», qatorlar (nom, rang, soni × narx), jami so'mda, ism, telefon, manzil, izoh, Toshkent vaqti.
 
 ## Dizayn tizimi
@@ -289,6 +297,16 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
   `furniture-split.mjs` divan, pufik, ovqat stuli va aylanuvchi kreslo GLB'larini qoplama/karkasga ajratdi; tekstura o'rtachasi faqat
   qoplama UV'laridan olinadi (to'q teri ham "Konyak" bo'ladi)
 
+**Day 11 — butun sayt login bilan (`Login required`)**
+- Marshrutlar: hamma sahifa `ProtectedRoute` ichida, mehmon → `/login?next=...` (`lib/authRedirect.js`, ochiq redirektdan himoya), kirgach qaytadi;
+  sessiya tiklanguncha `BrandLoader`; login sahifasida `next` bo'lsa "Saytdan foydalanish uchun kiring" xabari
+- Mehmon navbari/footeri minimal, CompareBar yo'q
+- Migratsiya 009: anon uchun SELECT siyosatlari va grantlar olib tashlandi (properties, property_images, public_profiles, furniture_products);
+  `send-lead` foydalanuvchi JWT'sini talab qiladi (spam himoyasi o'zgarmagan). Ikkalasi ham production'ga qo'llandi
+- Navbar: havolalar `whitespace-nowrap`, gap 6 (2xl da 8), burger `xl` (1280px) dan pastda — 1280/1440px da uchala tilda bir qator
+- Sinov: mehmon (13 ta yo'l → login, `next` saqlanadi, `//evil.com` rad etiladi), anon REST/Function → 401/42501, ro'yxatdan o'tish → `next`,
+  login → `/interior`, logout → `/login`; 1440px va 390px (toshishsiz). Vaqtinchalik test akkaunt o'chirildi
+
 ## Ochiq ishlar
 
 - Bazada test buyurtma bor (Day 10, ism "TEST buyurtma (Claude)") — Admin → Buyurtmalar'da ko'rib, kerak bo'lmasa o'chiring
@@ -299,6 +317,7 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Shourum faqat Intel HD 530 va headless Chromium'da sinaldi — haqiqiy telefon (iOS Safari, Android) va o'rta noutbukda FPS tekshirilmagan
 - 3D tur hozircha bitta kvartira modeli (flagship rejasi) — har bir `has_3d_tour` e'lon shu modelni ko'rsatadi
 - 3D tur assetlarini qayta tayyorlash skripti repoda yo'q (gltf-transform simplify/meshopt/WebP, sharp bilan tekstura to'plamlari) — tartib `public/tour/CREDITS.md` da
+- Storage bucketlari hali URL orqali ommaviy (rasm/GLB havolasini bilgan mehmon ochadi) — to'liq yopish uchun private bucket + signed URL kerak
 - Telegram oqimi migratsiya 005 va secretlar qo'yilgandan keyin haqiqiy bot bilan sinalishi kerak
 - Asosiy JS paket ~950 KB / 287 KB gzip (Vite ogohlantiradi); umumiy three chunk'i ~1.05 MB / 282 KB gzip + Effects ~380 KB / 185 KB gzip, faqat tur yoki shourum ochilganda.
   Shourum: sahifa 30 KB / 10 KB gzip, sahna (bezaklar bilan) 50 KB / 18 KB, 360° ko'ruvchi 23 KB / 7.3 KB; assetlar — 4 ta tekstura to'plami (128px 27 KB, keyin 512px 0.3 MB yoki 1024px 1.4 MB), HDRI 1.6 MB, panorama 0.1/0.5 MB, demo modellar 6.7 MB (zona-zona), bezak GLB'lari ~1.5 MB.

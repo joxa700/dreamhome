@@ -70,6 +70,7 @@ export const ADDRESS_MAX = 300;
 
 const ERROR_KEYS = {
   rate_limited: 'leads.errors.rateLimited',
+  unauthorized: 'leads.errors.unauthorized',
   property_unavailable: 'leads.errors.propertyUnavailable',
   product_unavailable: 'interior.checkout.errors.unavailable',
   invalid_input: 'leads.errors.invalidInput',

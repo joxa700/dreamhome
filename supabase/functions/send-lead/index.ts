@@ -1,4 +1,7 @@
-// DREAMHOME — "send-lead" Edge Function (public, no login needed)
+// DREAMHOME — "send-lead" Edge Function (logged-in users only, migration 009)
+//
+// Authorization: Bearer <user JWT> — checked here (the gateway's verify_jwt is
+// off so CORS preflight passes); no valid user → 401 { error: "unauthorized" }.
 //
 // POST { type, name, phone, message?, property_id?, address?, items?, website? }
 //   type         'property_inquiry' | 'contact' | 'sell_request' | 'furniture_order'
@@ -247,6 +250,13 @@ async function notifyTelegram(text: string): Promise<boolean> {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+
+  // The whole site requires login: a lead of any type needs a real user.
+  // The anon / publishable key is not a user token, so getUser rejects it.
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+  if (!token) return json({ error: "unauthorized" }, 401);
+  const { data: auth, error: authError } = await db.auth.getUser(token);
+  if (authError || !auth?.user) return json({ error: "unauthorized" }, 401);
 
   let body: Record<string, unknown>;
   try {

@@ -146,7 +146,8 @@
       "noAccount": "Don't have an account?",
       "registerLink": "Register",
       "resetDone": "Your password has been updated. Log in with your new password.",
-      "confirmEmail": "Registration complete. Confirm your email, then log in."
+      "confirmEmail": "Registration complete. Confirm your email, then log in.",
+      "required": "Log in or create an account to use the site."
     },
     "register": {
       "title": "Create an account",
@@ -965,6 +966,7 @@
     },
     "errors": {
       "rateLimited": "Too many requests from this number. Try again in 10 minutes.",
+      "unauthorized": "Your session has expired. Log in again and resend the request.",
       "propertyUnavailable": "This listing is no longer available",
       "invalidInput": "Please check your details and send again",
       "network": "Cannot reach the server. Check your connection and try again.",

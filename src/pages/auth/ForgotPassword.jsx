@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import AuthLayout from './AuthLayout';
+import { withNext } from '../../lib/authRedirect';
 import { Alert, SubmitButton, TextField } from '../../components/ui/FormControls';
 import { authErrorKey, tError, validateEmail } from '../../utils/validation';
 
 export default function ForgotPassword() {
   const { t } = useTranslation();
   const { resetPassword } = useAuth();
+  const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [error, setError] = useState(null);
@@ -35,7 +37,7 @@ export default function ForgotPassword() {
   };
 
   const backLink = (
-    <Link to="/login" className="font-medium text-ink underline-offset-4 hover:underline">
+    <Link to={withNext('/login', location)} className="font-medium text-ink underline-offset-4 hover:underline">
       {t('auth.forgot.back')}
     </Link>
   );

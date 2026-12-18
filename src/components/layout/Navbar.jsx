@@ -9,6 +9,7 @@ import UserMenu, { Avatar } from './UserMenu';
 import { CloseIcon, CompareIcon, MenuIcon, PlusIcon } from '../ui/Icons';
 import { compareList } from '../../lib/localList';
 import { EASE_LUX } from '../Page';
+import { withNext } from '../../lib/authRedirect';
 
 export const NAV_LINKS = [
   { to: '/', key: 'nav.home', end: true },
@@ -30,9 +31,6 @@ export default function Navbar() {
 
   const isSeller = profile?.role === 'seller';
   const compareCount = compareList.use().length;
-  // Come back here after logging in (but never "back" to an auth page).
-  const onAuthPage = ['/login', '/register', '/forgot-password'].includes(location.pathname);
-  const loginState = onAuthPage ? location.state : { from: location.pathname + location.search };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -55,8 +53,38 @@ export default function Navbar() {
   const handleLogout = async () => {
     setMobileOpen(false);
     await signOut();
-    navigate('/');
+    navigate('/login', { replace: true });
   };
+
+  // The whole site requires login: a guest only sees the logo, the language
+  // and the way in (the auth pages are the only ones a guest can open).
+  if (!session) {
+    return (
+      <header className="sticky top-0 z-50 border-b border-transparent bg-ivory">
+        <nav className="container-lux flex h-18 items-center justify-between gap-3 lg:h-20">
+          <Logo />
+          <div className="flex items-center gap-2 sm:gap-3">
+            <LanguageSwitcher />
+            <Link
+              to={withNext('/login', location)}
+              className="btn btn-ghost hidden px-5 py-2.5 sm:inline-flex"
+              aria-current={location.pathname === '/login' ? 'page' : undefined}
+            >
+              {t('nav.login')}
+            </Link>
+            <Link
+              to={withNext('/register', location)}
+              className="btn btn-primary hidden px-5 py-2.5 sm:inline-flex"
+              aria-current={location.pathname === '/register' ? 'page' : undefined}
+            >
+              {t('nav.register')}
+            </Link>
+            {/* Phones: no room for the buttons next to the logo — the page itself is the login / register form, linked to each other. */}
+          </div>
+        </nav>
+      </header>
+    );
+  }
 
   return (
     <header
@@ -67,17 +95,17 @@ export default function Navbar() {
       }`}
     >
       <nav className="container-lux flex h-18 items-center justify-between gap-6 lg:h-20">
-        <Logo />
+        <Logo className="shrink-0" />
 
-        {/* Desktop links */}
-        <ul className="hidden items-center gap-9 lg:flex">
+        {/* Desktop links (one line; below xl the burger takes over) */}
+        <ul className="hidden items-center gap-6 xl:flex 2xl:gap-8">
           {NAV_LINKS.map((link) => (
             <li key={link.to}>
               <NavLink
                 to={link.to}
                 end={link.end}
                 className={({ isActive }) =>
-                  `link-underline text-sm tracking-wide transition-colors ${
+                  `link-underline text-sm tracking-wide whitespace-nowrap transition-colors ${
                     isActive ? 'active text-ink' : 'text-ink-soft hover:text-ink'
                   }`
                 }
@@ -89,7 +117,7 @@ export default function Navbar() {
         </ul>
 
         {/* Desktop actions */}
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 xl:flex">
           <LanguageSwitcher />
           <Link
             to="/compare"
@@ -105,23 +133,12 @@ export default function Navbar() {
             )}
           </Link>
           {isSeller && (
-            <Link to={ADD_PROPERTY_PATH} className="btn btn-gold px-5 py-2.5">
+            <Link to={ADD_PROPERTY_PATH} className="btn btn-gold px-5 py-2.5 whitespace-nowrap">
               <PlusIcon className="h-4 w-4" />
               {t('nav.addProperty')}
             </Link>
           )}
-          {session ? (
-            <UserMenu />
-          ) : (
-            <>
-              <Link to="/login" state={loginState} className="btn btn-ghost px-5 py-2.5">
-                {t('nav.login')}
-              </Link>
-              <Link to="/register" className="btn btn-primary px-5 py-2.5">
-                {t('nav.register')}
-              </Link>
-            </>
-          )}
+          <UserMenu />
         </div>
 
         {/* Mobile burger */}
@@ -131,7 +148,7 @@ export default function Navbar() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-menu"
           aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')}
-          className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-beige lg:hidden"
+          className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-beige xl:hidden"
         >
           {mobileOpen ? <CloseIcon className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
         </button>
@@ -146,22 +163,16 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'calc(100dvh - 4.5rem)' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.45, ease: EASE_LUX }}
-            className="overflow-y-auto border-t border-beige bg-ivory lg:hidden"
+            className="overflow-y-auto border-t border-beige bg-ivory xl:hidden"
           >
             <div className="container-lux flex min-h-full flex-col py-8">
-              {session && (
-                <div className="mb-8 flex items-center gap-4 border-b border-beige pb-6">
-                  <Avatar profile={profile} user={user} size="h-12 w-12" />
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{profile?.full_name || user?.email}</p>
-                    {profile?.role && (
-                      <p className="text-xs text-gold-dark">
-                        {t(`roles.${profile.role}`)}
-                      </p>
-                    )}
-                  </div>
+              <div className="mb-8 flex items-center gap-4 border-b border-beige pb-6">
+                <Avatar profile={profile} user={user} size="h-12 w-12" />
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{profile?.full_name || user?.email}</p>
+                  {profile?.role && <p className="text-xs text-gold-dark">{t(`roles.${profile.role}`)}</p>}
                 </div>
-              )}
+              </div>
 
               <ul className="space-y-1">
                 {NAV_LINKS.map((link, i) => (
@@ -199,24 +210,24 @@ export default function Navbar() {
                   >
                     {t('compare.title')}
                     {compareCount > 0 && (
-                      <span className="rounded-full bg-gold px-2.5 py-0.5 font-sans text-sm text-white">{compareCount}</span>
+                      <span className="rounded-full bg-gold px-2.5 py-0.5 font-sans text-sm text-white">
+                        {compareCount}
+                      </span>
                     )}
                   </NavLink>
                 </motion.li>
-                {session && (
-                  <motion.li
-                    initial={{ opacity: 0, x: -16 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3, duration: 0.4, ease: EASE_LUX }}
+                <motion.li
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3, duration: 0.4, ease: EASE_LUX }}
+                >
+                  <Link
+                    to={roleHome(profile?.role)}
+                    className="block py-3 font-serif text-3xl text-ink-soft transition-colors hover:text-ink"
                   >
-                    <Link
-                      to={roleHome(profile?.role)}
-                      className="block py-3 font-serif text-3xl text-ink-soft transition-colors hover:text-ink"
-                    >
-                      {t('nav.dashboard')}
-                    </Link>
-                  </motion.li>
-                )}
+                    {t('nav.dashboard')}
+                  </Link>
+                </motion.li>
               </ul>
 
               <div className="mt-auto space-y-4 pt-10">
@@ -230,20 +241,9 @@ export default function Navbar() {
                     {t('nav.addProperty')}
                   </Link>
                 )}
-                {session ? (
-                  <button type="button" onClick={handleLogout} className="btn btn-outline w-full">
-                    {t('nav.logout')}
-                  </button>
-                ) : (
-                  <div className="grid grid-cols-2 gap-3">
-                    <Link to="/login" state={loginState} className="btn btn-outline">
-                      {t('nav.login')}
-                    </Link>
-                    <Link to="/register" className="btn btn-primary">
-                      {t('nav.register')}
-                    </Link>
-                  </div>
-                )}
+                <button type="button" onClick={handleLogout} className="btn btn-outline w-full">
+                  {t('nav.logout')}
+                </button>
               </div>
             </div>
           </motion.div>

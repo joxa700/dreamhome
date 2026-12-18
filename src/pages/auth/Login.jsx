@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import AuthLayout from './AuthLayout';
+import { nextFrom, withNext } from '../../lib/authRedirect';
 import { Alert, PasswordField, SubmitButton, TextField } from '../../components/ui/FormControls';
 import {
   authErrorKey,
@@ -28,6 +29,8 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   const notice = NOTICES[location.state?.notice];
+  // Sent here from a page of the site: say why.
+  const required = !notice && nextFrom(location);
 
   const update = (field) => (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
@@ -47,7 +50,7 @@ export default function Login() {
 
     setLoading(true);
     try {
-      // On success <GuestRoute> redirects by role: buyer → /buyer, seller → /seller, admin → /admin.
+      // On success <GuestRoute> goes to ?next=, else by role: buyer → /buyer, seller → /seller, admin → /admin.
       await signIn(form);
     } catch (err) {
       setSubmitError(t(authErrorKey(err)));
@@ -62,7 +65,7 @@ export default function Login() {
       footer={
         <>
           {t('auth.login.noAccount')}{' '}
-          <Link to="/register" state={location.state} className="font-medium text-ink underline-offset-4 hover:underline">
+          <Link to={withNext('/register', location)} className="font-medium text-ink underline-offset-4 hover:underline">
             {t('auth.login.registerLink')}
           </Link>
         </>
@@ -70,6 +73,7 @@ export default function Login() {
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {notice && <Alert type="success">{t(notice)}</Alert>}
+        {required && <Alert type="info">{t('auth.login.required')}</Alert>}
         <Alert>{submitError}</Alert>
 
         <TextField
@@ -99,7 +103,7 @@ export default function Login() {
             />
             {t('auth.login.remember')}
           </label>
-          <Link to="/forgot-password" className="text-ink-soft underline-offset-4 hover:text-ink hover:underline">
+          <Link to={withNext('/forgot-password', location)} className="text-ink-soft underline-offset-4 hover:text-ink hover:underline">
             {t('auth.login.forgot')}
           </Link>
         </div>

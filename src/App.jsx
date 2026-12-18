@@ -12,6 +12,8 @@ import Contact from './pages/Contact';
 import { TourLoader } from './components/tour/TourLoader';
 import NotFound from './pages/NotFound';
 import Spinner from './components/ui/Spinner';
+import BrandLoader from './components/ui/BrandLoader';
+import { useAuth } from './context/AuthContext';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import ForgotPassword from './pages/auth/ForgotPassword';
@@ -67,44 +69,37 @@ function dashboardRoutes(role, overview, sections) {
 }
 
 export default function App() {
+  // Nothing renders until we know who the visitor is: no flash of the site
+  // for a guest, and no flash of the login page for a returning user.
+  const { loading } = useAuth();
+  if (loading) return <BrandLoader />;
+
   return (
     <Routes>
-      {/* Full-screen 3D tour: no navbar / footer. */}
-      <Route
-        path="properties/:id/tour"
-        element={
-          <Suspense fallback={<TourLoader />}>
-            <PropertyTour />
-          </Suspense>
-        }
-      />
-
-      {/* DREAMHOME Interior: full-screen 3D showroom. */}
-      <Route
-        path="interior"
-        element={
-          <Suspense fallback={<Spinner fullPage />}>
-            <Interior />
-          </Suspense>
-        }
-      />
-
-      <Route element={<MainLayout />}>
-        {/* Public */}
-        <Route index element={<Home />} />
-        <Route path="properties" element={<Properties />} />
-        <Route path="properties/:id" element={<PropertyDetail />} />
-        <Route path="compare" element={<Compare />} />
+      {/* The whole site requires login (migration 009). Guests get only the auth pages. */}
+      <Route element={<ProtectedRoute />}>
+        {/* Full-screen 3D tour: no navbar / footer. */}
         <Route
-          path="about"
+          path="properties/:id/tour"
           element={
-            <Suspense fallback={<Spinner fullPage />}>
-              <About />
+            <Suspense fallback={<TourLoader />}>
+              <PropertyTour />
             </Suspense>
           }
         />
-        <Route path="contact" element={<Contact />} />
 
+        {/* DREAMHOME Interior: full-screen 3D showroom. */}
+        <Route
+          path="interior"
+          element={
+            <Suspense fallback={<Spinner fullPage />}>
+              <Interior />
+            </Suspense>
+          }
+        />
+      </Route>
+
+      <Route element={<MainLayout />}>
         {/* Guests only */}
         <Route element={<GuestRoute />}>
           <Route path="login" element={<Login />} />
@@ -113,34 +108,51 @@ export default function App() {
         </Route>
         <Route path="reset-password" element={<ResetPassword />} />
 
-        {/* Dashboards (role-protected) */}
-        {dashboardRoutes('buyer', <BuyerOverview />, [
-          ['favorites', <BuyerFavorites />],
-          ['recent', <BuyerRecent />],
-          ['profile', <ProfilePage role="buyer" />],
-          ['settings', <Navigate to="/buyer/profile" replace />],
-        ])}
-        {dashboardRoutes('seller', <SellerOverview />, [
-          ['properties', <SellerProperties />],
-          ['properties/new', <PropertyForm key="new" />],
-          ['properties/:id/edit', <PropertyForm key="edit" />],
-          ['leads', <LeadsPage role="seller" />],
-          ['profile', <ProfilePage role="seller" />],
-          ['settings', <Navigate to="/seller/profile" replace />],
-        ])}
-        {dashboardRoutes('admin', <AdminOverview />, [
-          ['properties', <AdminProperties />],
-          ['moderation', <Navigate to="/admin/properties?tab=pending" replace />],
-          ['users', <AdminUsers />],
-          ['leads', <LeadsPage role="admin" />],
-          ['furniture', <AdminFurniture />],
-          ['furniture/new', <FurnitureForm key="new" />],
-          ['furniture/:id/edit', <FurnitureForm key="edit" />],
-          ['orders', <AdminOrders />],
-          ['profile', <ProfilePage role="admin" />],
-        ])}
+        {/* Everything else: logged-in users only */}
+        <Route element={<ProtectedRoute />}>
+          <Route index element={<Home />} />
+          <Route path="properties" element={<Properties />} />
+          <Route path="properties/:id" element={<PropertyDetail />} />
+          <Route path="compare" element={<Compare />} />
+          <Route
+            path="about"
+            element={
+              <Suspense fallback={<Spinner fullPage />}>
+                <About />
+              </Suspense>
+            }
+          />
+          <Route path="contact" element={<Contact />} />
 
-        <Route path="*" element={<NotFound />} />
+          {/* Dashboards (role-protected) */}
+          {dashboardRoutes('buyer', <BuyerOverview />, [
+            ['favorites', <BuyerFavorites />],
+            ['recent', <BuyerRecent />],
+            ['profile', <ProfilePage role="buyer" />],
+            ['settings', <Navigate to="/buyer/profile" replace />],
+          ])}
+          {dashboardRoutes('seller', <SellerOverview />, [
+            ['properties', <SellerProperties />],
+            ['properties/new', <PropertyForm key="new" />],
+            ['properties/:id/edit', <PropertyForm key="edit" />],
+            ['leads', <LeadsPage role="seller" />],
+            ['profile', <ProfilePage role="seller" />],
+            ['settings', <Navigate to="/seller/profile" replace />],
+          ])}
+          {dashboardRoutes('admin', <AdminOverview />, [
+            ['properties', <AdminProperties />],
+            ['moderation', <Navigate to="/admin/properties?tab=pending" replace />],
+            ['users', <AdminUsers />],
+            ['leads', <LeadsPage role="admin" />],
+            ['furniture', <AdminFurniture />],
+            ['furniture/new', <FurnitureForm key="new" />],
+            ['furniture/:id/edit', <FurnitureForm key="edit" />],
+            ['orders', <AdminOrders />],
+            ['profile', <ProfilePage role="admin" />],
+          ])}
+
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Route>
     </Routes>
   );

@@ -504,7 +504,7 @@
     },
     "send-lead": {
       "enabled": true,
-      // Public endpoint: visitors are not logged in.
+      // Checks the user JWT itself (login required, migration 009); off so CORS preflight passes.
       "verify_jwt": false,
       "import_map": "./functions/send-lead/deno.json",
       "entrypoint": "./functions/send-lead/index.ts"

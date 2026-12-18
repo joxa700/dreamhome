@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 import { useToast } from '../components/ui/Toast';
+import { loginUrl } from '../lib/authRedirect';
 
 /*
  * Favorites of the logged-in user, as a Set of property ids.
@@ -87,12 +88,12 @@ export function FavoritesProvider({ children }) {
       if (!userId) {
         sessionStorage.setItem(PENDING_KEY, propertyId);
         toast.show(t('favorites.toast.login'));
-        navigate('/login', { state: { from: location.pathname + location.search } });
+        navigate(loginUrl(location));
         return;
       }
       write(propertyId, !ids.has(propertyId));
     },
-    [userId, ids, write, navigate, location.pathname, location.search, t, toast]
+    [userId, ids, write, navigate, location, t, toast]
   );
 
   // Finish the heart a guest pressed before logging in.

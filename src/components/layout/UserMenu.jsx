@@ -47,7 +47,7 @@ export default function UserMenu() {
   const handleLogout = async () => {
     setOpen(false);
     await signOut();
-    navigate('/');
+    navigate('/login', { replace: true });
   };
 
   return (

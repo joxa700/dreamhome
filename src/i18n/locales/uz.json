@@ -146,7 +146,8 @@
       "noAccount": "Hisobingiz yo'qmi?",
       "registerLink": "Ro'yxatdan o'ting",
       "resetDone": "Parolingiz yangilandi. Endi yangi parol bilan kiring.",
-      "confirmEmail": "Ro'yxatdan o'tish yakunlandi. Pochtangizni tasdiqlang va tizimga kiring."
+      "confirmEmail": "Ro'yxatdan o'tish yakunlandi. Pochtangizni tasdiqlang va tizimga kiring.",
+      "required": "Saytdan foydalanish uchun hisobingizga kiring yoki ro'yxatdan o'ting."
     },
     "register": {
       "title": "Hisob yaratish",
@@ -965,6 +966,7 @@
     },
     "errors": {
       "rateLimited": "Bu raqamdan juda ko'p so'rov yuborildi. 10 daqiqadan so'ng qayta urinib ko'ring.",
+      "unauthorized": "Sessiya tugagan. Qayta kiring va so'rovni yana yuboring.",
       "propertyUnavailable": "Bu e'lon endi mavjud emas yoki yashirilgan",
       "invalidInput": "Ma'lumotlarni tekshirib, qayta yuboring",
       "network": "Server bilan aloqa yo'q. Internetni tekshirib, qayta urinib ko'ring.",

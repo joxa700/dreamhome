@@ -1,25 +1,25 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth, roleHome } from '../context/AuthContext';
-import Spinner from './ui/Spinner';
+import BrandLoader from './ui/BrandLoader';
+import { loginUrl, nextFrom } from '../lib/authRedirect';
 import Page from './Page';
 
 /**
  * Usage:
  *   <ProtectedRoute roles={['seller']}><SellerLayout /></ProtectedRoute>
  *   <Route element={<ProtectedRoute roles={['admin']} />}>...</Route>
- * Without `roles` any logged-in user is allowed.
+ * Without `roles` any logged-in user is allowed. The whole site sits behind
+ * this: a guest goes to /login?next=<this page>.
  */
 export default function ProtectedRoute({ roles, children }) {
-  const { session, profile, loading, signOut } = useAuth();
+  const { session, profile, loading, signOut, signedOut } = useAuth();
   const location = useLocation();
   const { t } = useTranslation();
 
-  if (loading) return <Spinner fullPage />;
+  if (loading) return <BrandLoader />;
 
-  if (!session) {
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
-  }
+  if (!session) return <Navigate to={signedOut ? '/login' : loginUrl(location)} replace />;
 
   if (!profile) {
     return (
@@ -40,14 +40,14 @@ export default function ProtectedRoute({ roles, children }) {
   return children ?? <Outlet />;
 }
 
-/** Only for visitors who are NOT logged in (login, register, forgot password). */
+/** Only for visitors who are NOT logged in (login, register, forgot password): after login → ?next=, else the role's home. */
 export function GuestRoute() {
   const { session, profile, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) return <Spinner fullPage />;
+  if (loading) return <BrandLoader />;
   if (session && profile) {
-    return <Navigate to={location.state?.from || roleHome(profile.role)} replace />;
+    return <Navigate to={nextFrom(location) || roleHome(profile.role)} replace />;
   }
   return <Outlet />;
 }

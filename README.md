@@ -12,9 +12,13 @@ UI languages: Uzbek (default), Russian, English.
 
 ## Features
 
+**Login required**
+- The whole site is for logged-in users. A guest only sees login, sign-up and password reset; any other page sends them to `/login?next=<page>` and back there after login.
+- Enforced in the database too (migration 009): the `anon` role cannot read listings, photos, staff profiles or furniture, and `send-lead` rejects calls without a user token.
+
 **Catalogue and listings**
 - Catalogue with filters and sorting kept in the URL, "show more" paging, and a listing page with a gallery and lightbox
-- Favourites with optimistic hearts. A guest who taps a heart is sent to log in, and the heart is saved after they return
+- Favourites with optimistic hearts
 - Compare up to 3 listings side by side (the best value in each row is marked) and a list of the 10 most recently viewed listings
 
 **Roles and moderation**
@@ -74,11 +78,11 @@ Supabase Postgres ── RLS policies + triggers
    ▲
    │  service role (server side only)
 Edge Functions ── create-staff (admin)
-               └─ send-lead  (public) ──► Telegram
+               └─ send-lead  (logged-in users) ──► Telegram
 ```
 
 - **Row Level Security does the access control.** The browser only has the publishable key. Policies decide what each role can read and write.
-  - The public sees only approved, visible listings.
+  - Guests (`anon`) read nothing. Logged-in users see only approved, visible listings.
   - Sellers see and edit only their own listings.
   - Admins see everything.
 - **Triggers protect key fields.**
@@ -86,12 +90,12 @@ Edge Functions ── create-staff (admin)
   - A content or photo change sends the listing back to `pending`.
   - Users cannot change their own role.
   - Staff can change only a lead's `status`.
-- **Leads and orders are written only by `send-lead`**, using the service role. Browsers have no insert rights on `leads`. For furniture orders the function prices everything itself from `furniture_products`, checks variants and quantities, computes the total and notifies Telegram.
+- **Leads and orders are written only by `send-lead`**, using the service role, and only for a caller with a valid user JWT. Browsers have no insert rights on `leads`. For furniture orders the function prices everything itself from `furniture_products`, checks variants and quantities, computes the total and notifies Telegram.
 - **`create-staff`** checks the caller's JWT and admin role. It then creates, lists, deactivates, reactivates or deletes seller accounts. Deactivating a seller also hides their listings.
-- **Storage buckets** (`property-images`, `avatars`, `furniture`) are public to read. Writes are limited to the owner's own folder, or to admins only.
+- **Storage buckets** (`property-images`, `avatars`, `furniture`) are public to read by URL (the URLs are only found through the protected API). Writes are limited to the owner's own folder, or to admins only.
 - 3D code lives in lazy chunks, so the main bundle carries no three.js.
 
-The full schema is in `supabase/schema.sql`. Later changes are in `supabase/migrations/` (002, 004, 005, 006, 008, run in that order). Demo data is in `supabase/seed/`.
+The full schema is in `supabase/schema.sql`. Later changes are in `supabase/migrations/` (002, 004, 005, 006, 008, 009, run in that order). Demo data is in `supabase/seed/`.
 
 ---
 
@@ -117,6 +121,7 @@ Database (Supabase Dashboard → SQL Editor), in order:
 6. `supabase/migrations/006_furniture.sql`
 7. `supabase/migrations/008_interior_checkout.sql`
 8. `supabase/seed/007_demo_furniture.sql`
+9. `supabase/migrations/009_auth_required.sql`
 
 Make yourself an admin:
 

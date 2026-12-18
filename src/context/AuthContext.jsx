@@ -32,6 +32,9 @@ function assertConfigured() {
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [initializing, setInitializing] = useState(true);
+  // True after a deliberate logout: the guard then sends to a plain /login
+  // instead of /login?next=<the page the user left>.
+  const [signedOut, setSignedOut] = useState(false);
   // Remember which user the loaded profile belongs to, so there is never a
   // render where a session exists but the profile is silently "missing".
   const [profileState, setProfileState] = useState({ userId: null, data: null });
@@ -53,6 +56,7 @@ export function AuthProvider({ children }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
+      if (nextSession) setSignedOut(false);
     });
 
     return () => {
@@ -133,6 +137,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    setSignedOut(true);
     await supabase.auth.signOut();
     setProfileState({ userId: null, data: null });
   }, []);
@@ -158,6 +163,7 @@ export function AuthProvider({ children }) {
       profile,
       role: profile?.role ?? null,
       loading: initializing || profileLoading,
+      signedOut,
       signIn,
       signUp,
       signOut,
@@ -165,7 +171,7 @@ export function AuthProvider({ children }) {
       updatePassword,
       refreshProfile,
     }),
-    [session, profile, initializing, profileLoading, signIn, signUp, signOut, resetPassword, updatePassword, refreshProfile]
+    [session, profile, initializing, profileLoading, signedOut, signIn, signUp, signOut, resetPassword, updatePassword, refreshProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

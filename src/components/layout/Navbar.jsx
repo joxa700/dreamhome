@@ -10,6 +10,7 @@ import { CloseIcon, CompareIcon, MenuIcon, PlusIcon } from '../ui/Icons';
 import { compareList } from '../../lib/localList';
 import { EASE_LUX } from '../Page';
 import { withNext } from '../../lib/authRedirect';
+import { AUTH_PATHS } from '../../layouts/AuthShell';
 
 export const NAV_LINKS = [
   { to: '/', key: 'nav.home', end: true },
@@ -56,30 +57,35 @@ export default function Navbar() {
     navigate('/login', { replace: true });
   };
 
-  // The whole site requires login: a guest only sees the logo, the language
-  // and the way in (the auth pages are the only ones a guest can open).
-  if (!session) {
+  // Auth pages (the only ones a guest can open) sit on the video: a transparent bar
+  // with the logo, the language and the way in. During password recovery there is a
+  // session already, so the sign-in buttons are left out.
+  if (!session || AUTH_PATHS.includes(location.pathname)) {
     return (
-      <header className="sticky top-0 z-50 border-b border-transparent bg-ivory">
-        <nav className="container-lux flex h-18 items-center justify-between gap-3 lg:h-20">
-          <Logo />
+      <header className="absolute inset-x-0 top-0 z-40">
+        <nav className="container-lux flex h-20 items-center justify-between gap-3 sm:h-24">
+          <Logo tone="light" to="/login" size="h-8 sm:h-11" />
           <div className="flex items-center gap-2 sm:gap-3">
-            <LanguageSwitcher />
-            <Link
-              to={withNext('/login', location)}
-              className="btn btn-ghost hidden px-5 py-2.5 sm:inline-flex"
-              aria-current={location.pathname === '/login' ? 'page' : undefined}
-            >
-              {t('nav.login')}
-            </Link>
-            <Link
-              to={withNext('/register', location)}
-              className="btn btn-primary hidden px-5 py-2.5 sm:inline-flex"
-              aria-current={location.pathname === '/register' ? 'page' : undefined}
-            >
-              {t('nav.register')}
-            </Link>
-            {/* Phones: no room for the buttons next to the logo — the page itself is the login / register form, linked to each other. */}
+            <LanguageSwitcher tone="dark" />
+            {!session && (
+              <>
+                <Link
+                  to={withNext('/login', location)}
+                  className="btn btn-ghost hidden px-5 py-2.5 sm:inline-flex"
+                  aria-current={location.pathname === '/login' ? 'page' : undefined}
+                >
+                  {t('nav.login')}
+                </Link>
+                <Link
+                  to={withNext('/register', location)}
+                  className="btn btn-primary hidden px-5 py-2.5 sm:inline-flex"
+                  aria-current={location.pathname === '/register' ? 'page' : undefined}
+                >
+                  {t('nav.register')}
+                </Link>
+              </>
+            )}
+            {/* Phones: no room for the buttons next to the logo — the page itself is the form, linked to the other. */}
           </div>
         </nav>
       </header>

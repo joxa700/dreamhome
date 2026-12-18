@@ -331,6 +331,11 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Production'da ro'yxatdan o'tgach eski "havola yuborildi" ekrani chiqqan: deploy qilingan bundle yangi edi (eski matn unda yo'q),
   ya'ni deploy'dan oldin ochilgan tab eski JS bilan ishlagan. Tuzatish: `useReloadOnNewBuild` + doim `/verify-email?email=`
 
+**Day 13 — premium auth sahifalari (`Premium auth pages`)**
+- Auth sahifalari (`AUTH_PATHS`, `layouts/AuthShell.jsx`) qorong'i qobiqda: to'liq ekran video (`public/brand/hero*.mp4|webm`, 720p/480p, poster darhol, video intro'dan keyin yuklanadi, reduced-motion → faqat poster), shaffof navbar, shisha forma (`.glass-card`, `.auth-dark` — tema o'zgaruvchilarini aylantiradi), manba `public/CREDITS.md`
+- Intro (`components/auth/AuthIntro.jsx`): tom chiziladi → harflar → oltin nuqta; sessiyada bir marta (`sessionStorage dh_intro_seen`), bosish/tugma o'tkazadi
+- Yangi logo: `components/brand/logoData.js` (skript bilan yaratilgan yo'llar) + `LogoSvg`; `public/brand/*.svg`, favicon, apple-touch-icon. Navbar/footer/BrandLoader shuni ishlatadi
+
 ## Ochiq ishlar
 
 - Bazada test buyurtma bor (Day 10, ism "TEST buyurtma (Claude)") — Admin → Buyurtmalar'da ko'rib, kerak bo'lmasa o'chiring

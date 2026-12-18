@@ -1,16 +1,18 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import LogoSvg from '../brand/LogoSvg';
 
-export default function Logo({ className = '', onClick }) {
+/** tone: 'dark' (ink, for light grounds) | 'light' (ivory, for dark / video grounds). */
+export default function Logo({ className = '', onClick, to = '/', tone = 'dark', size = 'h-8 sm:h-9' }) {
   const { t } = useTranslation();
   return (
     <Link
-      to="/"
+      to={to}
       onClick={onClick}
-      className={`font-serif text-xl tracking-[0.28em] text-ink transition-opacity hover:opacity-80 sm:text-[1.35rem] ${className}`}
+      aria-label={t('app.name')}
+      className={`inline-flex shrink-0 transition-opacity hover:opacity-80 ${className}`}
     >
-      {t('app.name')}
-      <span className="text-gold">.</span>
+      <LogoSvg className={`${size} w-auto ${tone === 'light' ? 'text-ivory' : 'text-[#1c1b19]'}`} />
     </Link>
   );
 }

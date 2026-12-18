@@ -7,7 +7,7 @@ import { useAuthShell } from '../../layouts/AuthShell';
  * Frosted-glass card over the video ground (the shell). Hidden until the
  * intro is over, then rises softly; on login ↔ register it rises again.
  */
-export default function AuthLayout({ title, subtitle, children, footer }) {
+export default function AuthLayout({ title, subtitle, children, footer, heroKey = 'title' }) {
   const { t } = useTranslation();
   const { introDone } = useAuthShell();
   return (
@@ -20,9 +20,8 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
           animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
           transition={{ duration: 0.9, ease: EASE_LUX, delay: 0.15 }}
         >
-          <p className="eyebrow text-gold">{t('app.name')}</p>
-          <h2 className="mt-4 text-5xl leading-[1.08] text-ivory xl:text-6xl">{t('auth.panel.title')}</h2>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-white/70">{t('auth.panel.text')}</p>
+          <h2 className="text-5xl leading-[1.08] text-ivory xl:text-6xl">{t(`auth.hero.${heroKey}`)}</h2>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-white/70">{t('auth.hero.text')}</p>
         </motion.div>
 
         <motion.div

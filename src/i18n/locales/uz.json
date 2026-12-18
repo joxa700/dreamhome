@@ -189,6 +189,11 @@
       "unverified": "Hisobingiz hali tasdiqlanmagan. Pochtangizga yangi kod yubordik.",
       "wrongEmail": "Pochta noto'g'rimi?",
       "changeEmail": "Qaytadan ro'yxatdan o'ting"
+    },
+    "hero": {
+      "title": "Orzuingizdagi uy shu yerdan boshlanadi",
+      "text": "Toshkent, Samarqand va Buxorodagi uylar, 3D tur va jihozlar saloni — bir joyda",
+      "registerTitle": "Yangi uyingizga birinchi qadam"
     }
   },
   "validation": {

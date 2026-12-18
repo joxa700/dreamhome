@@ -71,7 +71,7 @@ export default function Navbar() {
               <>
                 <Link
                   to={withNext('/login', location)}
-                  className="btn btn-ghost hidden px-5 py-2.5 sm:inline-flex"
+                  className="btn btn-ghost btn-ghost-line hidden px-5 py-2.5 sm:inline-flex"
                   aria-current={location.pathname === '/login' ? 'page' : undefined}
                 >
                   {t('nav.login')}

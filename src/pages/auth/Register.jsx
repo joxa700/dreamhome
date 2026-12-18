@@ -65,6 +65,7 @@ export default function Register() {
 
   return (
     <AuthLayout
+      heroKey="registerTitle"
       title={t('auth.register.title')}
       subtitle={t('auth.register.subtitle')}
       footer={

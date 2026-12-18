@@ -189,6 +189,11 @@
       "unverified": "Your account is not confirmed yet. We sent a new code to your email.",
       "wrongEmail": "Wrong address?",
       "changeEmail": "Register again"
+    },
+    "hero": {
+      "title": "Your dream home starts here",
+      "text": "Homes in Tashkent, Samarkand and Bukhara, 3D tours and a furniture showroom — in one place",
+      "registerTitle": "The first step to your new home"
     }
   },
   "validation": {

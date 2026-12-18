@@ -30,11 +30,11 @@ export default function AuthBackdrop({ play, reduced }) {
       <img
         src={POSTER}
         alt=""
-        width="1280"
-        height="720"
+        width="1920"
+        height="1080"
         fetchPriority="high"
         decoding="async"
-        className="absolute inset-0 h-full w-full object-cover brightness-125"
+        className="absolute inset-0 h-full w-full object-cover brightness-105"
       />
       {mounted && (
         <video
@@ -45,7 +45,7 @@ export default function AuthBackdrop({ play, reduced }) {
           playsInline
           preload="auto"
           poster={POSTER}
-          className={`absolute inset-0 h-full w-full object-cover brightness-125 transition-opacity duration-[1400ms] ease-out ${
+          className={`absolute inset-0 h-full w-full object-cover brightness-105 transition-opacity duration-[1400ms] ease-out ${
             ready ? 'opacity-100' : 'opacity-0'
           }`}
         >
@@ -54,8 +54,8 @@ export default function AuthBackdrop({ play, reduced }) {
         </video>
       )}
       {/* Charcoal veil: the text and the glass are always readable. */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a09]/90 via-[#0b0a09]/20 to-[#0b0a09]/35" />
-      <div className="absolute inset-0 hidden bg-gradient-to-r from-[#0b0a09]/75 via-[#0b0a09]/20 to-transparent lg:block" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a09]/80 via-[#0b0a09]/10 to-[#0b0a09]/25" />
+      <div className="absolute inset-0 hidden bg-gradient-to-r from-[#0b0a09]/70 via-[#0b0a09]/15 to-transparent lg:block" />
     </div>
   );
 }

@@ -8,7 +8,8 @@ import { Alert, PasswordField, SubmitButton } from '../../components/ui/FormCont
 import { authErrorKey, compactErrors, tError, validateConfirm, validateNewPassword } from '../../utils/validation';
 
 /**
- * Reached from the email link. Supabase exchanges the code in the URL for a
+ * Reached after the 6-digit reset code is accepted on /forgot-password (verifyOtp
+ * 'recovery' gives a session), or from an older reset link, where Supabase exchanges the code in the URL for a
  * temporary session (detectSessionInUrl), which lets us call updateUser().
  */
 export default function ResetPassword() {
@@ -22,7 +23,7 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
 
-  // `done`: keep the spinner while signing out, instead of flashing "invalid link".
+  // `done`: keep the spinner while signing out, instead of flashing "reset expired".
   if (authLoading || done) return <Spinner fullPage />;
 
   if (!session) {

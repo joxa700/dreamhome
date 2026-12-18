@@ -14,6 +14,7 @@ import NotFound from './pages/NotFound';
 import Spinner from './components/ui/Spinner';
 import BrandLoader from './components/ui/BrandLoader';
 import { useAuth } from './context/AuthContext';
+import { useReloadOnNewBuild } from './lib/freshness';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import ForgotPassword from './pages/auth/ForgotPassword';
@@ -73,6 +74,8 @@ export default function App() {
   // Nothing renders until we know who the visitor is: no flash of the site
   // for a guest, and no flash of the login page for a returning user.
   const { loading } = useAuth();
+  // An open tab picks up a new deploy on its next navigation.
+  useReloadOnNewBuild();
   if (loading) return <BrandLoader />;
 
   return (

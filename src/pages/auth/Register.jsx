@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import AuthLayout from './AuthLayout';
-import { withNext } from '../../lib/authRedirect';
+import { verifyEmailUrl, withNext } from '../../lib/authRedirect';
 import GoogleButton from './GoogleButton';
 import { markCodeSent } from './CodeStep';
 import { rememberVerifyEmail } from './VerifyEmail';
@@ -49,13 +49,13 @@ export default function Register() {
     setLoading(true);
     try {
       const result = await signUp(form);
-      // Confirm email is on: Supabase mailed a 6-digit code → the code screen.
-      // (If it were off, the user is logged in now and <GuestRoute> moves on.)
+      // No session yet = Supabase mailed a 6-digit code → always the code screen.
+      // (With a session, confirmation is off: <GuestRoute> moves on by itself.)
       if (result.needsConfirmation) {
         const email = form.email.trim();
         rememberVerifyEmail(email);
         markCodeSent('signup', email);
-        navigate(withNext('/verify-email', location), { state: { email } });
+        navigate(verifyEmailUrl(email, location), { state: { email } });
       }
     } catch (err) {
       setSubmitError(t(authErrorKey(err)));

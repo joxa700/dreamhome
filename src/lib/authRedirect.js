@@ -22,6 +22,14 @@ export function loginUrl(location) {
 /** The ?next= of the current auth page, if it is safe. */
 export const nextFrom = (location) => safeNext(new URLSearchParams(location.search).get('next'));
 
+/** The sign-up code screen for `email`: /verify-email?email=…&next=… (the address survives reloads and new tabs). */
+export function verifyEmailUrl(email, location) {
+  const params = new URLSearchParams({ email: email.trim() });
+  const next = nextFrom(location);
+  if (next) params.set('next', next);
+  return `/verify-email?${params}`;
+}
+
 /** Keeps ?next= when moving between login, register and forgot-password. */
 export function withNext(path, location) {
   const next = nextFrom(location);

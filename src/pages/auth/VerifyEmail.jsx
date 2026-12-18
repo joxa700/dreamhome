@@ -6,10 +6,10 @@ import CodeStep from './CodeStep';
 import { withNext } from '../../lib/authRedirect';
 
 /*
- * /verify-email — the 6-digit sign-up code from the "Confirm signup" email.
- * Reached after registering, or from /login when the email is not confirmed
- * yet. The address travels in router state and is kept in sessionStorage,
- * so a reload keeps the screen (it never goes into the URL).
+ * /verify-email?email=…&next=… — the 6-digit sign-up code from the
+ * "Confirm signup" email. Reached after registering (always, when Supabase
+ * asks for confirmation), or from /login when the email is not confirmed yet.
+ * The address comes from ?email=, else router state, else sessionStorage.
  */
 
 const EMAIL_KEY = 'dh_verify_email';
@@ -24,7 +24,12 @@ export default function VerifyEmail() {
   const location = useLocation();
   const { verifySignupCode, resendSignupCode } = useAuth();
 
-  const email = location.state?.email || sessionStorage.getItem(EMAIL_KEY) || '';
+  const email = (
+    new URLSearchParams(location.search).get('email') ||
+    location.state?.email ||
+    sessionStorage.getItem(EMAIL_KEY) ||
+    ''
+  ).trim();
   if (!email) return <Navigate to={withNext('/register', location)} replace />;
 
   const notice = location.state?.notice === 'unverified' ? t('auth.verify.unverified') : null;

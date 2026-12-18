@@ -35,7 +35,8 @@ src/
     properties.js         ommaviy so'rovlar (faqat approved && !is_hidden)
     listings.js           sotuvchi/admin: CRUD, rasm yuklash, moderatsiya, statistika, profil/avatar
     localList.js          localStorage ro'yxatlari: compare (max 3), recent (oxirgi 10)
-    authRedirect.js       `?next=` yordamchilari: loginUrl, nextFrom, withNext, safeNext (faqat o'z sayt yo'li, auth sahifalarisiz)
+    authRedirect.js       `?next=` yordamchilari: loginUrl, nextFrom, withNext, verifyEmailUrl, safeNext (faqat o'z sayt yo'li, auth sahifalarisiz)
+    freshness.js          useReloadOnNewBuild: ochiq tab yangi deploy'ni sezsa (fokusda, ≤ 1/daq), keyingi o'tishda sahifani qayta yuklaydi (faqat PROD)
     staffApi.js           create-staff Edge Function klienti
     leads.js              send-lead klienti (`sendOrder` — furniture_order), +998 telefon maskasi, zayavkalar ro'yxati/holati, badge hisoblagichi (furniture_order'siz)
     furniture.js          DREAMHOME Interior: jihozlar CRUD, GLB/rasm yuklash (furniture bucket), buyurtmalar, yangi buyurtmalar soni
@@ -110,7 +111,8 @@ supabase/
 - **Auth oqimlari:** ro'yxatdan o'tish → `/verify-email` (6 xonali kod, `verifyOtp type 'signup'`, `resend`, 60 s taymer); tasdiqlanmagan login →
   yangi kod + `/verify-email` (`notice: 'unverified'`); parolni tiklash → `/forgot-password` da kod (`type 'recovery'`) → `/reset-password`;
   Google → `signInWithOAuth` (avval `/auth/v1/settings` da provider yoqilganini tekshiradi), qaytish `/login?next=...`, PKCE kodni `detectSessionInUrl` almashtiradi.
-  Pochta manzili URL'ga yozilmaydi (router state + sessionStorage `dh_verify_email`).
+  Ro'yxatdan o'tish (sessiyasiz javob) va tasdiqlanmagan login doim `/verify-email?email=…&next=…` ga (`verifyEmailUrl`); manzil `?email=` →
+  router state → sessionStorage `dh_verify_email` dan olinadi. Eski "havola yuborildi" ekrani butunlay olib tashlangan.
 - **Sotuvchini (xodimni) faqat admin ochadi** — Admin → Foydalanuvchilar → "Xodim qo'shish" → `create-staff` Edge Function (`list | create | deactivate | activate | delete`). Funksiya JWT'ni o'zi tekshiradi (gateway'da `verify_jwt` o'chiq, `supabase/config.jsonc`), chaqiruvchi `admin` bo'lishi shart, service role bilan ishlaydi. Deactivate — auth ban + sotuvchining barcha e'lonlari `is_hidden = true`.
 - **Admin faqat SQL orqali tayinlanadi:** `update public.profiles set role = 'admin' where id = (select id from auth.users where email = '...');`
 - `protect_profile_role` triggeri: foydalanuvchi o'z rolini o'zgartira olmaydi.
@@ -324,6 +326,10 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Email shablonlari `supabase/templates/` (uz/ru/en bitta xatda, katta kod)
 - Sinov: trigger (Google metadata + soxta `role: seller` → buyer), kod ekrani (paste, terish, xato, taymer, qayta yuborish), tiklash
   oqimi (noto'g'ri kod), tasdiqlanmagan login → `/verify-email?next=`, 390px. To'g'ri kod bilan oxirigacha sinalmagan (pochtaga kirish yo'q)
+
+**Day 12.1 — `Fix signup code screen`**
+- Production'da ro'yxatdan o'tgach eski "havola yuborildi" ekrani chiqqan: deploy qilingan bundle yangi edi (eski matn unda yo'q),
+  ya'ni deploy'dan oldin ochilgan tab eski JS bilan ishlagan. Tuzatish: `useReloadOnNewBuild` + doim `/verify-email?email=`
 
 ## Ochiq ishlar
 

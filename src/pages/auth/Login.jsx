@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import AuthLayout from './AuthLayout';
-import { nextFrom, withNext } from '../../lib/authRedirect';
+import { nextFrom, verifyEmailUrl, withNext } from '../../lib/authRedirect';
 import GoogleButton from './GoogleButton';
 import { markCodeSent } from './CodeStep';
 import { rememberVerifyEmail } from './VerifyEmail';
@@ -64,7 +64,7 @@ export default function Login() {
           // Too soon after the last email: the code screen still works, with "send again" later.
         }
         rememberVerifyEmail(email);
-        navigate(withNext('/verify-email', location), { state: { email, notice: 'unverified' } });
+        navigate(verifyEmailUrl(email, location), { state: { email, notice: 'unverified' } });
         return;
       }
       setSubmitError(t(authErrorKey(err)));

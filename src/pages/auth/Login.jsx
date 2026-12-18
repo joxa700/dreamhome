@@ -51,7 +51,7 @@ export default function Login() {
 
     setLoading(true);
     try {
-      // On success <GuestRoute> goes to ?next=, else by role: buyer → /buyer, seller → /seller, admin → /admin.
+      // On success <GuestRoute> goes to ?next=, else the home page "/" for every role.
       await signIn(form);
     } catch (err) {
       // Registered but never entered the code: send a fresh one and open the code screen.

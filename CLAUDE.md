@@ -91,13 +91,13 @@ supabase/
 ## Marshrutlar
 
 - **Butun sayt login talab qiladi.** Mehmon faqat `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` ni ochadi; boshqa har qanday yo'l
-  (404 ham) → `/login?next=<yo'l+query+hash>`, kirgach (yoki ro'yxatdan o'tgach) o'sha yerga qaytadi (`next` bo'lmasa — rol sahifasi).
+  (404 ham) → `/login?next=<yo'l+query+hash>`, kirgach (yoki ro'yxatdan o'tgach) o'sha yerga qaytadi (`next` bo'lmasa — bosh sahifa `/`, barcha rollar uchun; kabinet — avatar menyusida).
   Auth holati yuklanguncha `App` faqat `BrandLoader` ni chizadi (hech narsa miltillamaydi). Ataylab chiqishda (`signOut` → `signedOut`) — oddiy `/login`, `next`siz.
   Mehmon navbari: logo + til + Kirish / Ro'yxatdan o'tish (telefonda faqat logo + til — sahifaning o'zi forma); footer'da havolalar yo'q, CompareBar yo'q.
 - Kirgan foydalanuvchi uchun: `/`, `/properties`, `/properties/:id`, `/compare`, `/about` (`?price=` + `#mortgage` → kalkulyator shu narx bilan), `/contact` (`?type=sell` → sotish arizasi)
 - `/properties/:id/tour` — to'liq ekranli 3D tur, MainLayout'dan tashqarida, faqat `has_3d_tour = true` uchun
 - `/interior` — DREAMHOME Interior 3D shourumi (to'liq ekran, MainLayout'dan tashqarida), navbar'da "Interior"; savat va aqlli kassa shu sahifada
-- Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/verify-email`, `/forgot-password`. `recovering` (parol kodi qabul qilindi) → `/reset-password`. Kirgandan keyin `?next=` ga, bo'lmasa rol sahifasiga qaytaradi. Auth sahifalari orasidagi havolalar `next` ni saqlaydi (`withNext`).
+- Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/verify-email`, `/forgot-password`. `recovering` (parol kodi qabul qilindi) → `/reset-password`. Kirgandan keyin `?next=` ga, bo'lmasa `/` ga qaytaradi (kirgan foydalanuvchi `/login` ni ochsa ham). Auth sahifalari orasidagi havolalar `next` ni saqlaydi (`withNext`).
 - `/buyer` — overview, `favorites`, `recent`, `profile`
 - `/seller` — overview, `properties`, `properties/new`, `properties/:id/edit`, `leads?status=`, `profile`
 - `/admin` — overview, `properties?tab=pending|approved|rejected|all`, `users`, `leads?type=&status=`, `furniture?zone=`, `furniture/new`, `furniture/:id/edit`, `orders?status=`, `profile`

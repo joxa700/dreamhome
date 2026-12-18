@@ -233,7 +233,7 @@ export default function Navbar() {
                     to={roleHome(profile?.role)}
                     className="block py-3 font-serif text-3xl text-ink-soft transition-colors hover:text-ink"
                   >
-                    {t('nav.dashboard')}
+                    {t(profile?.role === 'buyer' ? 'nav.dashboard' : 'nav.panel')}
                   </Link>
                 </motion.li>
               </ul>

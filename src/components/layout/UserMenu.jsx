@@ -91,7 +91,7 @@ export default function UserMenu() {
               className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-ivory"
             >
               <GridIcon className="h-4 w-4 text-muted" />
-              {t('nav.dashboard')}
+              {t(profile?.role === 'buyer' ? 'nav.dashboard' : 'nav.panel')}
             </Link>
             <button
               type="button"

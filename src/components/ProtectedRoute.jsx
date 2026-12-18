@@ -40,7 +40,10 @@ export default function ProtectedRoute({ roles, children }) {
   return children ?? <Outlet />;
 }
 
-/** Only for visitors who are NOT logged in (login, register, forgot password): after login → ?next=, else the role's home. */
+/**
+ * Only for visitors who are NOT logged in (login, register, forgot password): after login → ?next=, else the home page "/"
+ * (for every role; dashboards are reached from the avatar menu). A logged-in user opening /login lands here too.
+ */
 export function GuestRoute() {
   const { session, profile, loading, recovering } = useAuth();
   const location = useLocation();
@@ -49,7 +52,7 @@ export function GuestRoute() {
   // A password-reset code was just accepted: set the new password first.
   if (session && recovering) return <Navigate to="/reset-password" replace />;
   if (session && profile) {
-    return <Navigate to={nextFrom(location) || roleHome(profile.role)} replace />;
+    return <Navigate to={nextFrom(location) || '/'} replace />;
   }
   return <Outlet />;
 }

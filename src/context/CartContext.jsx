@@ -31,6 +31,16 @@ const pieces = (l) => l.qty * (isBundle(l) ? l.items.reduce((n, i) => n + i.qty,
 const clampQty = (n) => Math.min(QTY_MAX, Math.max(1, Math.round(Number(n) || 1)));
 
 const names = (x) => ({ name_uz: x.name_uz, name_ru: x.name_ru, name_en: x.name_en });
+const productLine = (p, variant, qty) => ({
+  key: lineKey(p.id, variant?.hex),
+  product_id: p.id,
+  variant: variant ? { hex: variant.hex, ...names(variant) } : null,
+  qty: clampQty(qty),
+  price: p.price_uzs,
+  ...names(p),
+  thumbnail_url: p.thumbnail_url,
+  zone: p.zone,
+});
 const bundleLine = (b) => ({
   key: bundleKey(b.id),
   bundle_id: b.id,
@@ -83,23 +93,35 @@ export function CartProvider({ children }) {
           return list.map((l) => (l.key === key ? { ...l, qty: clampQty(l.qty + qty), price: product.price_uzs } : l));
         }
         if (!hasRoom(list, false)) return list;
-        return [
-          ...list,
-          {
-            key,
-            product_id: product.id,
-            variant: variant ? { hex: variant.hex, name_uz: variant.name_uz, name_ru: variant.name_ru, name_en: variant.name_en } : null,
-            qty: clampQty(qty),
-            price: product.price_uzs,
-            name_uz: product.name_uz,
-            name_ru: product.name_ru,
-            name_en: product.name_en,
-            thumbnail_url: product.thumbnail_url,
-            zone: product.zone,
-          },
-        ];
+        return [...list, productLine(product, variant, qty)];
       });
       return true;
+    },
+    [lines]
+  );
+
+  /**
+   * Adds many at once: [{ product, variant, qty }]. Returns how many pieces
+   * did not fit (20 different lines, 10 of each).
+   */
+  const addMany = useCallback(
+    (entries) => {
+      let next = lines;
+      let left = 0;
+      for (const { product, variant, qty } of entries) {
+        const key = lineKey(product.id, variant?.hex);
+        const old = next.find((l) => l.key === key);
+        if (!old && !hasRoom(next, false)) {
+          left += qty;
+          continue;
+        }
+        const sum = clampQty((old?.qty ?? 0) + qty);
+        left += (old?.qty ?? 0) + qty - sum;
+        const line = productLine(product, variant, sum);
+        next = old ? next.map((l) => (l === old ? line : l)) : [...next, line];
+      }
+      setLines(next);
+      return left;
     },
     [lines]
   );
@@ -156,8 +178,8 @@ export function CartProvider({ children }) {
   const value = useMemo(() => {
     const count = lines.reduce((n, l) => n + pieces(l), 0);
     const total = lines.reduce((s, l) => s + l.qty * l.price, 0);
-    return { lines, count, total, add, addBundle, setQty, remove, removeProducts, removeBundles, clear, sync, syncBundles };
-  }, [lines, add, addBundle, setQty, remove, removeProducts, removeBundles, clear, sync, syncBundles]);
+    return { lines, count, total, add, addMany, addBundle, setQty, remove, removeProducts, removeBundles, clear, sync, syncBundles };
+  }, [lines, add, addMany, addBundle, setQty, remove, removeProducts, removeBundles, clear, sync, syncBundles]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

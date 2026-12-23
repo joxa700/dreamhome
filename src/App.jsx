@@ -45,6 +45,7 @@ const PropertyTour = lazy(() => import('./pages/PropertyTour'));
 // The Interior showroom: its scene chunk (three.js) loads from inside the page.
 const FurnitureCatalog = lazy(() => import('./pages/FurnitureCatalog'));
 const FurnitureProduct = lazy(() => import('./pages/FurnitureProduct'));
+const RoomPlanner = lazy(() => import('./pages/RoomPlanner'));
 const Interior = lazy(() => import('./pages/Interior'));
 // About carries the calculator, the map and the scroll story: loaded on demand.
 const About = lazy(() => import('./pages/About'));
@@ -103,6 +104,14 @@ export default function App() {
           element={
             <Suspense fallback={<Spinner fullPage />}>
               <Interior />
+            </Suspense>
+          }
+        />
+        <Route
+          path="interior/planner"
+          element={
+            <Suspense fallback={<Spinner fullPage />}>
+              <RoomPlanner />
             </Suspense>
           }
         />

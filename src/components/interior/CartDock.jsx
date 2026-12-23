@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useImperativeHandle, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import CartPanel from '../showroom/CartPanel';
@@ -10,11 +10,14 @@ import { formatUzs } from '../../utils/format';
 /*
  * The Interior cart outside the 3D hall (catalogue, product page): a
  * floating button and the showroom's own cart and checkout panels.
+ * `button={false}` with a `ref` ({ open }): the page has its own button.
  */
-export default function CartDock() {
+export default function CartDock({ ref, button = true }) {
   const { t } = useTranslation();
   const cart = useCart();
   const [panel, setPanel] = useState(null); // null | 'cart' | 'checkout'
+
+  useImperativeHandle(ref, () => ({ open: () => setPanel('cart') }), []);
 
   useEffect(() => {
     if (!panel) return undefined;
@@ -27,7 +30,7 @@ export default function CartDock() {
 
   return createPortal(
     <>
-      {cart.count > 0 && (
+      {button && cart.count > 0 && (
         <button
           type="button"
           onClick={() => setPanel('cart')}

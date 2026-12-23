@@ -8,7 +8,7 @@ import FurnitureCard, { FurnitureCardSkeleton } from '../components/interior/Fur
 import FurnitureFilters from '../components/interior/FurnitureFilters';
 import { EmptyState, LoadError } from '../components/dashboard/DashboardUI';
 import FilterDrawer from '../components/ui/FilterDrawer';
-import { CubeIcon, SearchIcon, SlidersIcon } from '../components/ui/Icons';
+import { CubeIcon, RulerIcon, SearchIcon, SlidersIcon } from '../components/ui/Icons';
 import { useAddBundle } from '../hooks/useAddBundle';
 import { useAddToCart } from '../hooks/useAddToCart';
 import { useBundles } from '../hooks/useBundles';
@@ -91,10 +91,16 @@ export default function FurnitureCatalog() {
             <h1 className="mt-3 text-4xl sm:text-5xl">{t('interior.catalog.title')}</h1>
             <p className="mt-4 max-w-xl text-ink-soft">{t('interior.catalog.subtitle')}</p>
           </div>
-          <Link to="/interior" className="btn btn-outline shrink-0 self-start sm:self-auto">
-            <CubeIcon className="h-4 w-4" />
-            {t('interior.catalog.toShowroom')}
-          </Link>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link to="/interior/planner" className="btn btn-primary">
+              <RulerIcon className="h-4 w-4" />
+              {t('planner.open')}
+            </Link>
+            <Link to="/interior" className="btn btn-outline">
+              <CubeIcon className="h-4 w-4" />
+              {t('interior.catalog.toShowroom')}
+            </Link>
+          </div>
         </div>
       </section>
 

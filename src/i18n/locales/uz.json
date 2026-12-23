@@ -1679,5 +1679,55 @@
     "full": "Savatga ko'pi bilan 5 xil komplekt sig'adi",
     "before": "Chegirmasiz narx:",
     "inBundle": "{{name}}, −{{percent}}%"
+  },
+  "planner": {
+    "title": "Xona rejalashtirgich",
+    "open": "Xonani rejalash",
+    "tryIt": "Xonamda ko'rish",
+    "width": "Eni, m",
+    "length": "Uzunligi, m",
+    "range": "{{min}}–{{max}} m",
+    "tabs": {
+      "catalog": "Katalog",
+      "room": "Xonada"
+    },
+    "view": {
+      "label": "Ko'rinish",
+      "3d": "3D",
+      "top": "Tepadan"
+    },
+    "hint": "Jihozni suring yoki bosib tanlang. Bo'sh joyni sursangiz, xona aylanadi.",
+    "hintEmpty": "Katalogdan jihoz tanlang: u xonaga haqiqiy o'lchamida qo'yiladi.",
+    "empty": "Xona hali bo'sh.",
+    "total_one": "Jami, {{count}} ta jihoz",
+    "total_other": "Jami, {{count}} ta jihoz",
+    "addAll": "Hammasini savatga",
+    "saved": "Reja shu brauzerda saqlanadi.",
+    "notSaved": "Brauzer rejani saqlashga ruxsat bermadi.",
+    "addNamed": "{{name}} — xonaga qo'yish",
+    "removeNamed": "{{name}} — xonadan olib tashlash",
+    "remove": "Olib tashlash",
+    "deselect": "Tanlovni bekor qilish",
+    "turnLeft": "Chapga burish",
+    "turnRight": "O'ngga burish",
+    "sceneLabel": "{{w}} × {{l}} metrli xonaning 3D ko'rinishi, jihozlar soni: {{count}}",
+    "noWebgl": "Brauzeringiz 3D ko'rinishni ochmadi. Mebelni oddiy katalogdan tanlashingiz mumkin.",
+    "sceneError": "3D xona ochilmadi. Sahifani yangilang: rejangiz saqlangan.",
+    "clear": {
+      "title": "Xonani bo'shatasizmi?",
+      "text": "Hamma jihoz rejadan olib tashlanadi. Savatingiz o'zgarmaydi.",
+      "confirm": "Bo'shatish"
+    },
+    "toast": {
+      "noSpace": "Bu jihozga xonada joy yetmaydi",
+      "noTurn": "Burish uchun joy yetmaydi",
+      "tooSmall": "Bu o'lchamga jihozlar sig'maydi. Avval ba'zilarini olib tashlang.",
+      "full": "Rejaga ko'pi bilan {{count}} ta jihoz sig'adi",
+      "missing_one": "{{count}} ta jihoz endi sotuvda yo'q va rejadan olindi",
+      "missing_other": "{{count}} ta jihoz endi sotuvda yo'q va rejadan olindi",
+      "inCart_one": "{{count}} ta jihoz savatga qo'shildi",
+      "inCart_other": "{{count}} ta jihoz savatga qo'shildi",
+      "partly": "Savat to'ldi: {{count}} ta jihoz sig'madi"
+    }
   }
 }

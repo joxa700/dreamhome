@@ -264,6 +264,9 @@ export const CalendarIcon = make(
 
 export const LayersIcon = make(<path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" />);
 
+export const TurnLeftIcon = make(<path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" />);
+export const TurnRightIcon = make(<path d="M20 5v5h-5M19.4 10A8 8 0 1 0 20 14" />);
+
 /** Filled, unlike the rest: ratings. */
 export function StarIcon({ className = 'h-5 w-5' }) {
   return (

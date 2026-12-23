@@ -15,7 +15,7 @@ import { prepareModel } from './model';
 const DPR = [1, 1.5];
 const GL = { antialias: true, alpha: true, toneMapping: ACESFilmicToneMapping, outputColorSpace: SRGBColorSpace };
 
-function Studio() {
+export function Studio() {
   return (
     <Environment resolution={256} frames={1}>
       <Lightformer intensity={2.2} position={[0, 4, 2]} scale={[6, 3, 1]} rotation-x={Math.PI / 2.4} />

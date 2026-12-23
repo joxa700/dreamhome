@@ -7,7 +7,7 @@ import CartDock from '../components/interior/CartDock';
 import ProductView from '../components/interior/ProductView';
 import Reviews from '../components/reviews/Reviews';
 import { EmptyState, LoadError } from '../components/dashboard/DashboardUI';
-import { ChevronLeftIcon, CubeIcon, SofaIcon } from '../components/ui/Icons';
+import { ChevronLeftIcon, CubeIcon, RulerIcon, SofaIcon } from '../components/ui/Icons';
 import Spinner from '../components/ui/Spinner';
 import { useAddBundle } from '../hooks/useAddBundle';
 import { useAddToCart } from '../hooks/useAddToCart';
@@ -74,7 +74,7 @@ export default function FurnitureProduct() {
         <>
           <header>
             {back}
-            <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <h1 className="text-3xl sm:text-4xl">{name}</h1>
                 <p className="mt-2 text-sm text-muted">
@@ -82,10 +82,16 @@ export default function FurnitureProduct() {
                 </p>
               </div>
               {product.is_active && product.model_url && (
-                <Link to={`/interior?product=${product.id}`} className="btn btn-outline shrink-0 self-start sm:self-auto">
-                  <CubeIcon className="h-4 w-4" />
-                  {t('interior.product.inShowroom')}
-                </Link>
+                <div className="flex shrink-0 flex-wrap gap-3">
+                  <Link to={`/interior/planner?add=${product.id}`} className="btn btn-outline">
+                    <RulerIcon className="h-4 w-4" />
+                    {t('planner.tryIt')}
+                  </Link>
+                  <Link to={`/interior?product=${product.id}`} className="btn btn-outline">
+                    <CubeIcon className="h-4 w-4" />
+                    {t('interior.product.inShowroom')}
+                  </Link>
+                </div>
               )}
             </div>
           </header>

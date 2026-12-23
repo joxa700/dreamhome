@@ -69,13 +69,15 @@ src/
                           quality.js (Yuqori/O'rta, three'siz), Effects (postprocessing, shourum ham ishlatadi),
                           TourCanvas (sahna, kamera, quyosh/HDRI/chiroqlar), TourLoader (three'siz)
     orders/OrderParts.jsx OrderStatusBadge, OrderProgress (4 qadam), OrderItems, OrderNumber — xaridor va admin sahifalari uchun
+    planner/              xona rejalashtirgich: plan.js (qoidalar: OBB to'qnashuv, devor, stol ustidagi mayda buyumlar, joy topish, localStorage
+                          `dh_room_plan` — three'siz), PlannerScene (3D xona, sudrash va burish tutqichi; `frameloop="demand"`)
     reviews/              Reviews (mahsulot sahifasidagi bo'lim), Stars (Stars, RatingBadge, StarInput)
     dashboard/DashboardUI.jsx   PageHeader, StatCard, StatusBadge, EmptyState, ConfirmModal, FilterTabs
     ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, OtpInput (6 katak, paste), BrandLoader (sessiya tiklanguncha butun ekran), ImageWithFallback, FilterDrawer (telefonda filtrlar paneli)
   layouts/                MainLayout (Navbar + Footer + CompareBar), DashboardLayout (sidebar)
   pages/auth/             Login, Register, VerifyEmail (`/verify-email`), ForgotPassword (pochta → kod), ResetPassword (yangi parol),
                           CodeStep (kod + 60 s qayta yuborish, sessionStorage), GoogleButton, AuthLayout
-  pages/                  Home, Properties, PropertyDetail, PropertyTour, Interior (lazy), FurnitureCatalog (lazy), FurnitureProduct (lazy), Contact, Compare, About (lazy), auth/*,
+  pages/                  Home, Properties, PropertyDetail, PropertyTour, Interior (lazy), FurnitureCatalog (lazy), FurnitureProduct (lazy), RoomPlanner (lazy), Contact, Compare, About (lazy), auth/*,
                           dashboard/LeadsPage (seller + admin), dashboard/{buyer,seller,admin}/*
                           admin/AdminFurniture, admin/FurnitureForm, admin/AdminBundles, admin/AdminOrders — DREAMHOME Interior
 public/furniture/         demo jihozlar: models/*.glb (meshopt + WebP), thumbs/*.webp, CREDITS.md (Poly Haven, CC0)
@@ -108,6 +110,7 @@ supabase/
 - `/properties/:id/tour` — to'liq ekranli 3D tur, MainLayout'dan tashqarida, faqat `has_3d_tour = true` uchun
 - `/interior` — DREAMHOME Interior 3D shourumi (to'liq ekran, MainLayout'dan tashqarida), navbar'da "Interior"; savat va aqlli kassa shu sahifada; `?product=<id>` — kirgach o'sha jihoz oldiga yuradi
 - `/interior/catalog?q=&category=&minPrice=&maxPrice=&color=a,b&material=a,b&sort=price_asc|price_desc` — mebel katalogi; `/interior/products/:id` — mahsulot sahifasi
+- `/interior/planner` — 3D xona rejalashtirgich (to'liq ekran, MainLayout'dan tashqarida); `?add=<id>` — o'sha jihozni xonaga qo'yadi
 - Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/verify-email`, `/forgot-password`. `recovering` (parol kodi qabul qilindi) → `/reset-password`. Kirgandan keyin `?next=` ga, bo'lmasa `/` ga qaytaradi (kirgan foydalanuvchi `/login` ni ochsa ham). Auth sahifalari orasidagi havolalar `next` ni saqlaydi (`withNext`).
 - `/buyer` — overview, `favorites`, `recent`, `orders` (Mening buyurtmalarim), `viewings`, `profile`
 - `/seller` — overview, `properties`, `properties/new`, `properties/:id/edit`, `leads?status=`, `viewings`, `orders` (o'zi bergan buyurtmalar), `profile`
@@ -386,7 +389,15 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Savatda komplekt bitta qator (`bundle_id`), asl rangda. Chegirma `send-lead` da hisoblanadi. Eski `send-lead` komplektli buyurtmani rad etadi (jim tashlab ketmaydi) — shuning uchun qator `items` ichida yuboriladi
 - Bitta mahsuloti sotuvdan olingan komplekt saytda ko'rinmaydi va buyurtma qilinmaydi
 
+**Day 19 — DREAMHOME Interior: 3D xona rejalashtirgich (`Room planner`)**
+- `/interior/planner`: xona 2–12 m (0,1 m qadam), katalogdan jihoz qo'yish, sichqoncha/barmoq bilan sudrash, tutqich yoki tugma bilan burish (15°), rang, o'chirish, jami narx, "Hammasini savatga" (`CartContext.addMany`), localStorage'ga avtomatik saqlash. Klaviatura: strelkalar, R, Delete, Esc
+- Qoidalar `plan.js` da: har o'zgarishdan keyin hech narsa ustma-ust tushmaydi va xonadan chiqmaydi (aks holda jihoz joyida qoladi, ramkasi qizaradi). Osma chiroq shiftga ilinadi; chiroq, vaza kabi mayda buyum stol/tumba ustida turadi va u bilan birga yuradi (`category` kerak — 013). Mebel ustidagi quti — bosish uchun hitbox, GLB'ga raycast yo'q
+- Kirish: katalog tepasida va mahsulot sahifasida "Xonamda ko'rish". Migratsiya kerak emas; sahna chunk'i ~7 KB, three umumiy chunk'dan
+- Xonada eshik/deraza yo'q; komplekt qo'shilsa ham chegirma rejalashtirgichda hisoblanmaydi (alohida mahsulotlar)
+
 ## Ochiq ishlar
+
+- Day 15–19 (012–015 migratsiyalar, yangi `send-lead`) production'da va haqiqiy telefonda sinalmagan: lokal Postgres + PostgREST va headless Chromium'da tekshirildi
 
 - Bazada test buyurtma bor (Day 10, ism "TEST buyurtma (Claude)") — Admin → Buyurtmalar'da ko'rib, kerak bo'lmasa o'chiring
 - Admin formasidagi material tanlovi va Admin → Buyurtmalar sahifasi admin akkaunti bilan brauzerda sinalmagan

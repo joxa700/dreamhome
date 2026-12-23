@@ -1683,5 +1683,55 @@
     "full": "The cart holds up to 5 different bundles",
     "before": "Price before discount:",
     "inBundle": "{{name}}, −{{percent}}%"
+  },
+  "planner": {
+    "title": "Room planner",
+    "open": "Plan a room",
+    "tryIt": "Try in my room",
+    "width": "Width, m",
+    "length": "Length, m",
+    "range": "{{min}}–{{max}} m",
+    "tabs": {
+      "catalog": "Catalogue",
+      "room": "In the room"
+    },
+    "view": {
+      "label": "View",
+      "3d": "3D",
+      "top": "Top"
+    },
+    "hint": "Drag a piece, or tap to select it. Drag an empty spot to turn the room.",
+    "hintEmpty": "Pick furniture in the catalogue: it is placed at its real size.",
+    "empty": "The room is still empty.",
+    "total_one": "Total, {{count}} item",
+    "total_other": "Total, {{count}} items",
+    "addAll": "Add all to cart",
+    "saved": "The plan is saved in this browser.",
+    "notSaved": "The browser did not allow saving the plan.",
+    "addNamed": "Place {{name}} in the room",
+    "removeNamed": "Remove {{name}} from the room",
+    "remove": "Remove",
+    "deselect": "Deselect",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right",
+    "sceneLabel": "3D view of a {{w}} × {{l}} m room, items: {{count}}",
+    "noWebgl": "Your browser cannot show 3D. You can still choose furniture in the catalogue.",
+    "sceneError": "The 3D room did not open. Reload the page: your plan is saved.",
+    "clear": {
+      "title": "Empty the room?",
+      "text": "Everything is removed from the plan. Your cart stays as it is.",
+      "confirm": "Empty"
+    },
+    "toast": {
+      "noSpace": "There is no space for this piece",
+      "noTurn": "There is no space to turn it",
+      "tooSmall": "The furniture does not fit that size. Remove some of it first.",
+      "full": "A plan holds up to {{count}} items",
+      "missing_one": "{{count}} item is no longer on sale and was taken out of the plan",
+      "missing_other": "{{count}} items are no longer on sale and were taken out of the plan",
+      "inCart_one": "{{count}} item added to the cart",
+      "inCart_other": "{{count}} items added to the cart",
+      "partly": "The cart is full: {{count}} did not fit"
+    }
   }
 }

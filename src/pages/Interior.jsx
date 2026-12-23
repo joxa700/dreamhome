@@ -11,6 +11,7 @@ import CheckoutPanel from '../components/showroom/CheckoutPanel';
 import { initialQuality, saveQuality, savedQuality } from '../components/tour/quality';
 import { BagIcon, BoltIcon, ChevronLeftIcon, CubeIcon, DiamondIcon, GridIcon, MapIcon, SearchIcon } from '../components/ui/Icons';
 import { useToast } from '../components/ui/Toast';
+import { useRatings } from '../hooks/useRatings';
 import { useCart } from '../context/CartContext';
 import { fetchShowroomProducts, localized } from '../lib/furniture';
 import { formatUzs } from '../utils/format';
@@ -186,6 +187,7 @@ export default function Interior() {
   };
 
   // /interior?product=<id> (from a product page): walk straight to that piece.
+  const { ratings } = useRatings();
   const [params] = useSearchParams();
   const wanted = params.get('product');
   const enter = () => {
@@ -623,6 +625,8 @@ export default function Interior() {
         zone={inspected?.zone}
         variant={inspected ? variants[inspected.product.id] ?? null : null}
         onVariant={(v) => inspected && setVariants((m) => ({ ...m, [inspected.product.id]: v }))}
+        rating={ratings?.get(inspectId)}
+        reviews={Boolean(ratings)}
         onAdd={addToCart}
         onClose={closeInspect}
       />

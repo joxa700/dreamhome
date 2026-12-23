@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next';
 import Page from '../components/Page';
 import CartDock from '../components/interior/CartDock';
 import ProductView from '../components/interior/ProductView';
+import Reviews from '../components/reviews/Reviews';
 import { EmptyState, LoadError } from '../components/dashboard/DashboardUI';
 import { ChevronLeftIcon, CubeIcon, SofaIcon } from '../components/ui/Icons';
 import Spinner from '../components/ui/Spinner';
 import { useAddToCart } from '../hooks/useAddToCart';
+import { useRatings } from '../hooks/useRatings';
 import { fetchProduct, localized } from '../lib/furniture';
 
 /** /interior/products/:id — one piece of furniture on its own page. */
@@ -15,6 +17,7 @@ export default function FurnitureProduct() {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
   const addToCart = useAddToCart();
+  const { ratings, reload } = useRatings();
   const [state, setState] = useState({ id: null, product: null, error: false });
   const [attempt, setAttempt] = useState(0);
   const [variant, setVariant] = useState(null);
@@ -82,8 +85,9 @@ export default function FurnitureProduct() {
             </div>
           </header>
           <div className="card-lux p-4 sm:p-7">
-            <ProductView product={product} variant={variant} onVariant={setVariant} onAdd={addToCart} />
+            <ProductView product={product} variant={variant} onVariant={setVariant} onAdd={addToCart} rating={ratings?.get(product.id)} reviewsTo={ratings ? '#reviews' : null} />
           </div>
+          <Reviews productId={product.id} rating={ratings?.get(product.id)} onChanged={reload} />
         </>
       )}
       <CartDock />

@@ -9,6 +9,7 @@ import { EmptyState, LoadError } from '../components/dashboard/DashboardUI';
 import FilterDrawer from '../components/ui/FilterDrawer';
 import { CubeIcon, SearchIcon, SlidersIcon } from '../components/ui/Icons';
 import { useAddToCart } from '../hooks/useAddToCart';
+import { useRatings } from '../hooks/useRatings';
 import { useCart } from '../context/CartContext';
 import { fetchShowroomProducts } from '../lib/furniture';
 import {
@@ -32,6 +33,7 @@ export default function FurnitureCatalog() {
   const active = furnitureFilterCount(filters);
   const { sync } = useCart();
   const addToCart = useAddToCart();
+  const { ratings } = useRatings();
   const [products, setProducts] = useState(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -161,7 +163,7 @@ export default function FurnitureCatalog() {
               ) : (
                 <div className={GRID}>
                   {visible.map((p, i) => (
-                    <FurnitureCard key={p.id} product={p} onAdd={addToCart} priority={i < 3} />
+                    <FurnitureCard key={p.id} product={p} rating={ratings?.get(p.id)} onAdd={addToCart} priority={i < 3} />
                   ))}
                 </div>
               )}

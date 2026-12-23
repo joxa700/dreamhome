@@ -1577,5 +1577,54 @@
         "text": "You can still place an order: a manager will contact you."
       }
     }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "count_one": "{{count}} review",
+    "count_other": "{{count}} reviews",
+    "averageOf": "Average rating {{average}}, reviews: {{count}}",
+    "stars": "{{count}} out of 5",
+    "scale": {
+      "1": "Poor",
+      "2": "Fair",
+      "3": "Average",
+      "4": "Good",
+      "5": "Excellent"
+    },
+    "pick": "Pick a rating",
+    "yourRating": "Your rating",
+    "write": "Write a review",
+    "read": "Read reviews",
+    "editTitle": "Edit your review",
+    "comment": "Comment (optional)",
+    "placeholder": "Tell others about the quality, colour or size",
+    "nameHint": "Your first name and the initial of your last name will be shown.",
+    "submit": "Submit",
+    "save": "Save",
+    "edit": "Edit",
+    "edited": "edited",
+    "yours": "your review",
+    "anonymous": "User",
+    "empty": "No reviews yet. Be the first to rate it.",
+    "onlyYours": "No other reviews yet.",
+    "more": "Show more ({{count}})",
+    "missing": "Reviews are not enabled yet: run migration 014 in Supabase. Only admins see this message.",
+    "delete": {
+      "title": "Delete this review?",
+      "own": "Your review and rating will be removed. You can write a new one later.",
+      "other": "Another user's review will be removed for good.",
+      "confirm": "Delete"
+    },
+    "toast": {
+      "added": "Thank you, your review is in",
+      "updated": "Review updated",
+      "deleted": "Review deleted"
+    },
+    "errors": {
+      "rating": "Pick a star rating first",
+      "save": "The review was not saved. Please try again.",
+      "delete": "The review was not deleted. Please try again.",
+      "load": "Reviews could not be loaded"
+    }
   }
 }

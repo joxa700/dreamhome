@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '../ui/ImageWithFallback';
+import { RatingBadge } from '../reviews/Stars';
 import { BagIcon } from '../ui/Icons';
 import { localized, parseMaterials, variantName } from '../../lib/furniture';
 import { formatUzs } from '../../utils/format';
 
 /** A product of the catalogue. The whole card opens it; the bag button puts one piece in the cart. */
-export default function FurnitureCard({ product, onAdd, priority = false }) {
+export default function FurnitureCard({ product, rating, onAdd, priority = false }) {
   const { t, i18n } = useTranslation();
   const lng = i18n.resolvedLanguage;
   const name = localized(product, 'name', lng);
@@ -32,6 +33,7 @@ export default function FurnitureCard({ product, onAdd, priority = false }) {
           </Link>
         </h3>
         <p className="mt-1 line-clamp-1 text-xs text-muted">{materials}</p>
+        <RatingBadge rating={rating} className="mt-1.5" />
         <div className="mt-auto flex items-end justify-between gap-2 pt-4">
           <div className="min-w-0">
             {variants.length > 0 && (

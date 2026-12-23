@@ -8,7 +8,7 @@ import { localized } from '../../lib/furniture';
  * piece on the showroom floor; the page adds the line to the cart and flies
  * the thumbnail to the cart button.
  */
-export default function ProductModal({ product, zone, variant, onVariant, onAdd, onClose }) {
+export default function ProductModal({ product, zone, variant, rating, reviews, onVariant, onAdd, onClose }) {
   const { t, i18n } = useTranslation();
   return (
     <Modal
@@ -18,7 +18,16 @@ export default function ProductModal({ product, zone, variant, onVariant, onAdd,
       subtitle={zone ? t(`interior.zones.${zone}`) : ''}
       size="max-w-4xl"
     >
-      {product && <ProductView product={product} variant={variant} onVariant={onVariant} onAdd={onAdd} />}
+      {product && (
+        <ProductView
+          product={product}
+          variant={variant}
+          onVariant={onVariant}
+          onAdd={onAdd}
+          rating={rating}
+          reviewsTo={reviews ? `/interior/products/${product.id}#reviews` : null}
+        />
+      )}
     </Modal>
   );
 }

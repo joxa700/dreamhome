@@ -261,3 +261,12 @@ export const CalendarIcon = make(
     <path d="M3.5 10h17M8 3v4M16 3v4" />
   </>
 );
+
+/** Filled, unlike the rest: ratings. */
+export function StarIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M12 2.6l2.83 6.02 6.6.8-4.86 4.54 1.27 6.53L12 17.26 6.16 20.5l1.27-6.53L2.57 9.42l6.6-.8z" />
+    </svg>
+  );
+}

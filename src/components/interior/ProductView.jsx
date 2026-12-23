@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Spinner from '../ui/Spinner';
+import { RatingBadge } from '../reviews/Stars';
 import { BagIcon, CubeIcon, RulerIcon } from '../ui/Icons';
 import { localized, variantName } from '../../lib/furniture';
 import { formatUzs } from '../../utils/format';
@@ -16,7 +18,8 @@ import { QtyStepper } from '../showroom/CartPanel';
 
 const ProductViewer = lazy(() => import('../showroom/ProductViewer'));
 
-export default function ProductView({ product, variant, onVariant, onAdd }) {
+/** `reviewsTo`: where the rating leads (the product page keeps the reviews below). */
+export default function ProductView({ product, variant, onVariant, onAdd, rating, reviewsTo }) {
   const { t, i18n } = useTranslation();
   const lng = i18n.resolvedLanguage;
   const [dims, setDims] = useState(false);
@@ -79,6 +82,12 @@ export default function ProductView({ product, variant, onVariant, onAdd }) {
       {/* details */}
       <div className="flex flex-col">
         <p className="font-serif text-2xl text-ink tabular-nums">{f.price}</p>
+        {reviewsTo && (
+          <Link to={reviewsTo} className="mt-2 inline-flex min-h-8 items-center gap-2 self-start text-xs text-ink-soft transition-colors hover:text-ink">
+            <RatingBadge rating={rating} />
+            <span className="underline underline-offset-4">{t(rating?.reviews ? 'reviews.read' : 'reviews.write')}</span>
+          </Link>
+        )}
 
         <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2.5 text-sm">
           <dt className="text-muted">{t('interior.showroom.modal.material')}</dt>

@@ -30,7 +30,7 @@ src/
   index.css               dizayn tokenlari va .btn / .card-lux / .input-lux kabi klasslar
   context/                AuthContext (session, profile, role; signInWithGoogle, verifySignupCode, resendSignupCode, verifyResetCode, `recovering`), FavoritesContext, CartContext (Interior savati, localStorage `dh_cart`)
   hooks/useCompare.js     taqqoslash ro'yxati + toastlar
-  hooks/useAddToCart.js   Interior savatiga qo'shish + toast
+  hooks/useAddToCart.js   Interior savatiga qo'shish + toast; useRatings.js — o'rtacha baholar (Map yoki null)
   lib/
     supabase.js           klient; "Meni eslab qol" (localStorage / sessionStorage)
     properties.js         ommaviy so'rovlar (faqat approved && !is_hidden)
@@ -42,6 +42,7 @@ src/
     leads.js              send-lead klienti (`sendOrder` — furniture_order), +998 telefon maskasi, zayavkalar ro'yxati/holati, badge hisoblagichi (furniture_order'siz)
     furniture.js          DREAMHOME Interior: jihozlar CRUD, GLB/rasm yuklash (furniture bucket)
     orders.js             jihoz buyurtmalari: ORDER_STATUSES, admin ro'yxati/holati, `fetchMyOrders` (012 yo'q bo'lsa null), yangi buyurtmalar soni
+    reviews.js            jihoz sharhlari: o'qish (6 tadan), saqlash, o'chirish, `fetchRatings` (014 yo'q bo'lsa null)
     dbErrors.js           `isMissingSchema(error)` — migratsiya hali ishga tushirilmagan (ustun/jadval yo'q); sahifalar shu bilan yiqilmay ishlaydi
     images.js             Unsplash o'lcham yordamchisi, marketing rasmlari
   components/
@@ -67,6 +68,7 @@ src/
                           quality.js (Yuqori/O'rta, three'siz), Effects (postprocessing, shourum ham ishlatadi),
                           TourCanvas (sahna, kamera, quyosh/HDRI/chiroqlar), TourLoader (three'siz)
     orders/OrderParts.jsx OrderStatusBadge, OrderProgress (4 qadam), OrderItems, OrderNumber — xaridor va admin sahifalari uchun
+    reviews/              Reviews (mahsulot sahifasidagi bo'lim), Stars (Stars, RatingBadge, StarInput)
     dashboard/DashboardUI.jsx   PageHeader, StatCard, StatusBadge, EmptyState, ConfirmModal, FilterTabs
     ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, OtpInput (6 katak, paste), BrandLoader (sessiya tiklanguncha butun ekran), ImageWithFallback, FilterDrawer (telefonda filtrlar paneli)
   layouts/                MainLayout (Navbar + Footer + CompareBar), DashboardLayout (sidebar)
@@ -86,7 +88,7 @@ public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
   schema.sql              to'liq sxema (idempotent)
-  migrations/             002, 004, 005, 006, 008, 009, 010, 011, 012, 013 (pastga qarang)
+  migrations/             002, 004, 005, 006, 008, 009, 010, 011, 012, 013, 014 (pastga qarang)
   templates/              confirm-signup.html, reset-password.html — Supabase email shablonlari (spam-xavfsiz: oddiy HTML, rasm/havolasiz; Subject 1-qatorda), dashboard'ga qo'lda
   seed/003_demo_properties.sql   21 ta demo e'lon
   seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy), o'rindiqlarda `variant_material`
@@ -136,6 +138,8 @@ supabase/
 | `furniture_products` | name_uz/ru/en, description_uz/ru/en, price_uzs (int, so'm), material (vergul bilan kodlar: `oak,leather`), width_cm, depth_cm, height_cm, zone (living/bedroom/kitchen/office/decor), slot (1–4), model_url, thumbnail_url, variants jsonb `[{name_uz,name_ru,name_en,hex}]` (≤ 8), variant_material (008: GLB material nomi — rang faqat shunga tushadi; null = eng katta material), category (013: sofa/chair/table/bed/storage/lighting/decor), colors text[] (013: asl rang oilalari; variantlarniki brauzerda hex'dan topiladi), is_active, created_at, updated_at. Faol mahsulotlar orasida (zone, slot) unikal (`furniture_active_slot_key`) |
 | `leads` (006, 008) | + type `furniture_order`, items jsonb `[{product_id,name,variant,variant_hex,qty,price}]` (name/variant — o'zbekcha, price — bir dona, so'm, serverda qayta o'qilgan), total_uzs bigint, address (008, ≤ 300). Buyurtmada items (1–50), total va address (≥ 5) majburiy |
 | `leads` (012) | + user_id (buyurtma egasi, `send-lead` JWT'dan yozadi; 012 dan oldingi buyurtmalarda null — ularni faqat admin ko'radi), order_status (accepted → assembling → on_the_way → delivered, yoki cancelled; faqat `furniture_order` da, boshqa turlarda null). `items` qatorlarida name_ru/name_en, variant_ru/variant_en ham bor |
+| `furniture_reviews` (014) | product_id, user_id (birga unikal), author_name ("Aziz K." — bazadagi trigger profildan yozadi, email chiqmaydi), rating 1–5, comment (≤ 1000, ixtiyoriy), created_at, updated_at |
+| `furniture_ratings` (view, 014) | product_id, average, reviews — `security_invoker` |
 | `public_profiles` (view) | sotuvchi/admin ismi va avatari — telefonsiz |
 
 Yordamchi funksiyalar: `is_admin()`, `user_role()` (SECURITY DEFINER, RLS rekursiyasiz).
@@ -158,6 +162,7 @@ Storage bucketlari (public read):
 - **leads (005):** brauzerdan INSERT yo'q — faqat `send-lead` (service role). Sotuvchi o'z e'lonlarinikini, admin hammasini o'qiydi va **faqat `status`** ni o'zgartiradi (column grant + `protect_lead_fields` triggeri). O'chirish — admin.
 - **Buyurtma holati (012):** xaridor o'z buyurtmalarini o'qiydi (`leads: buyer reads own orders`), `order_status` ni faqat admin o'zgartiradi (RLS + column grant + `protect_lead_fields` xato qaytaradi).
 - **furniture_products (006):** kirgan foydalanuvchi `is_active` ni o'qiydi, admin hammasini o'qiydi/yozadi. Furniture buyurtmalari (`leads`) property'siz — egasi (012) va admin ko'radi; `items`/`total_uzs`/`address` ni hech kim o'zgartira olmaydi (column grant + `protect_lead_fields`).
+- **furniture_reviews (014):** kirgan har kim o'qiydi; faqat o'z nomidan, faol jihozga, bittadan yozadi; o'zinikini tahrirlaydi (faqat `rating`, `comment` granti); o'chirish — egasi yoki admin.
 - **Storage:** bucketlar URL orqali ommaviy o'qiladi (009 da o'zgarmagan; URL'lar faqat himoyalangan API orqali topiladi). `property-images` ga faqat `<o'z id>/<o'z e'loni id>/` ichiga yuklash; o'chirish — egasi yoki admin. `avatars` — faqat o'z papkasi.
 
 Frontend RLS'ga tayanadi, lekin ommaviy so'rovlar baribir `approved` + `!is_hidden` ni aniq filtrlaydi (`lib/properties.js`), chunki sotuvchi/admin RLS bo'yicha ko'proq ko'radi.
@@ -179,8 +184,9 @@ SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. T
 11. `supabase/migrations/011_viewings.sql` — ko'rishga yozilish (`viewing_requests`)
 12. `supabase/migrations/012_order_status.sql` — buyurtma egasi (`user_id`) va holati (`order_status`)
 13. `supabase/migrations/013_furniture_filters.sql` — jihoz kategoriyasi va ranglari (seed 007 dan keyin: 20 ta demo jihozni ham to'ldiradi)
+14. `supabase/migrations/014_reviews.sql` — jihoz sharhlari va o'rtacha baho
 
-Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (010 schema.sql ga kiritilgan; 004, 005, 006, 008, 009, 011, 012, 013 kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
+Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (010 schema.sql ga kiritilgan; 004, 005, 006, 008, 009, 011, 012, 013, 014 kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
 
 ## Deploy (Vercel)
 
@@ -359,10 +365,14 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Xaridor va sotuvchi: "Mening buyurtmalarim" (4 qadamli progress, bekor qilingan holat); admin: 5 holat, tablar, qidiruv. Chekdan keyin buyurtmalarga havola
 - Migratsiya ishga tushirilmagan bo'lsa: xaridor — "hali yoqilmagan" xabari, admin — ro'yxat ishlaydi, holat o'zgarmaydi (012 haqida toast)
 
-**Day 16 — DREAMHOME Interior: filtrlar va qidiruv (`Filters and search`)**
+**Day 16 — DREAMHOME Interior: filtrlar va qidiruv (`Furniture filters and search`)**
 - Mebel katalogi `/interior/catalog` va mahsulot sahifasi: nom bo'yicha qidiruv (3 til), kategoriya, narx oralig'i, rang, material, narx bo'yicha saralash — hammasi URL'da. Shourumdagi qidiruv (F) ham shu filtrlarni ishlatadi
 - Migratsiya 013 (`category`, `colors`), admin formasida kategoriya (majburiy) va asl rang. 013 yo'q bo'lsa: kategoriya filtri ko'rinmaydi, rang variantlardan olinadi, admin saqlashi ishlaydi (toast 013 ni eslatadi)
 - `.furn-tile` — jihoz rasmi orqasidagi och fon (qorong'i mavzuda ham qora teri ko'rinsin); yangi joyda `bg-ivory` o'rniga shuni ishlating
+
+**Day 17 — DREAMHOME Interior: sharhlar (`Reviews`)**
+- Migratsiya 014; mahsulot sahifasida `#reviews`: 1–5 yulduz + ixtiyoriy izoh, bitta mahsulotga bitta, o'zinikini tahrirlash/o'chirish, admin istalganini o'chiradi (sotib olgan bo'lish shart emas)
+- O'rtacha baho katalog kartasi, mahsulot sahifasi va shourum oynasida. 014 yo'q bo'lsa bo'lim ko'rinmaydi (adminga eslatma chiqadi)
 
 ## Ochiq ishlar
 

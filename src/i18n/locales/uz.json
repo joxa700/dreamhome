@@ -1573,5 +1573,54 @@
         "text": "Buyurtma berishingiz mumkin: menejer siz bilan bog'lanadi."
       }
     }
+  },
+  "reviews": {
+    "title": "Sharhlar",
+    "count_one": "{{count}} ta sharh",
+    "count_other": "{{count}} ta sharh",
+    "averageOf": "O'rtacha baho {{average}}, sharhlar soni: {{count}}",
+    "stars": "5 dan {{count}} yulduz",
+    "scale": {
+      "1": "Yomon",
+      "2": "Qoniqarsiz",
+      "3": "O'rtacha",
+      "4": "Yaxshi",
+      "5": "A'lo"
+    },
+    "pick": "Yulduzni tanlang",
+    "yourRating": "Bahoyingiz",
+    "write": "Sharh qoldirish",
+    "read": "Sharhlarni o'qish",
+    "editTitle": "Sharhni tahrirlash",
+    "comment": "Izoh (ixtiyoriy)",
+    "placeholder": "Sifati, rangi yoki o'lchami haqida yozing",
+    "nameHint": "Sharh yonida ismingiz va familiyangizning bosh harfi ko'rinadi.",
+    "submit": "Yuborish",
+    "save": "Saqlash",
+    "edit": "Tahrirlash",
+    "edited": "tahrirlangan",
+    "yours": "sizning sharhingiz",
+    "anonymous": "Foydalanuvchi",
+    "empty": "Hali sharh yo'q. Birinchi bo'lib baho bering.",
+    "onlyYours": "Boshqa sharhlar hali yo'q.",
+    "more": "Yana ko'rsatish ({{count}})",
+    "missing": "Sharhlar hali yoqilmagan: Supabase'da 014 migratsiyasini ishga tushiring. Bu xabarni faqat admin ko'radi.",
+    "delete": {
+      "title": "Sharhni o'chirasizmi?",
+      "own": "Sharhingiz va bahoyingiz o'chadi. Keyin yangisini yozishingiz mumkin.",
+      "other": "Boshqa foydalanuvchining sharhi butunlay o'chadi.",
+      "confirm": "O'chirish"
+    },
+    "toast": {
+      "added": "Rahmat, sharhingiz qo'shildi",
+      "updated": "Sharh yangilandi",
+      "deleted": "Sharh o'chirildi"
+    },
+    "errors": {
+      "rating": "Avval yulduz bilan baho bering",
+      "save": "Sharh saqlanmadi. Qayta urinib ko'ring.",
+      "delete": "Sharh o'chirilmadi. Qayta urinib ko'ring.",
+      "load": "Sharhlar yuklanmadi"
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout';
 import DashboardLayout from './layouts/DashboardLayout';
 import ProtectedRoute, { GuestRoute } from './components/ProtectedRoute';
@@ -76,6 +76,12 @@ function dashboardRoutes(role, overview, sections) {
   );
 }
 
+/** The catalogue used to live at /interior/catalog: old links keep their filters. */
+function OldCatalogLink() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: '/interior', search, hash }} replace />;
+}
+
 export default function App() {
   // Nothing renders until we know who the visitor is: no flash of the site
   // for a guest, and no flash of the login page for a returning user.
@@ -100,7 +106,7 @@ export default function App() {
 
         {/* DREAMHOME Interior: full-screen 3D showroom. */}
         <Route
-          path="interior"
+          path="interior/showroom"
           element={
             <Suspense fallback={<Spinner fullPage />}>
               <Interior />
@@ -142,7 +148,7 @@ export default function App() {
             }
           />
           {[
-            ['interior/catalog', FurnitureCatalog],
+            ['interior', FurnitureCatalog],
             ['interior/products/:id', FurnitureProduct],
           ].map(([path, Screen]) => (
             <Route
@@ -155,6 +161,7 @@ export default function App() {
               }
             />
           ))}
+          <Route path="interior/catalog" element={<OldCatalogLink />} />
           <Route path="contact" element={<Contact />} />
 
           {/* Dashboards (role-protected) */}

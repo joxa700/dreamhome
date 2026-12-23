@@ -1,4 +1,5 @@
 // Validators return an i18n key (or { key, params }) — never raw text.
+import { normalizeUzMobile } from '../../supabase/functions/_shared/phone.js';
 
 export const PASSWORD_MIN = 8;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -32,10 +33,12 @@ export function validateFullName(value) {
   return null;
 }
 
+/** An Uzbek mobile number: "+998 90 123 45 67" or its 9 national digits. */
 export function validatePhone(value) {
   if (!value.trim()) return 'validation.required';
-  if (!/^\+?[0-9\s\-()]{7,20}$/.test(value.trim())) return 'validation.phone';
-  return null;
+  if (normalizeUzMobile(value)) return null;
+  // Nine digits are there, so it is the operator's code that is wrong.
+  return /^(998)?\d{9}$/.test(value.replace(/\D/g, '')) ? 'validation.phoneCode' : 'validation.phoneUz';
 }
 
 /** Remove empty entries; returns {} when the form is valid. */

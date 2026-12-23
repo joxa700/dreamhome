@@ -27,7 +27,7 @@ import {
 
 const GRID = 'grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-3';
 
-/** /interior/catalog — the showroom's furniture as a plain list: search, filters, sorting. */
+/** /interior — the showroom's furniture as a plain list: search, filters, sorting. */
 export default function FurnitureCatalog() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
@@ -96,7 +96,7 @@ export default function FurnitureCatalog() {
               <RulerIcon className="h-4 w-4" />
               {t('planner.open')}
             </Link>
-            <Link to="/interior" className="btn btn-outline">
+            <Link to="/interior/showroom" className="btn btn-outline">
               <CubeIcon className="h-4 w-4" />
               {t('interior.catalog.toShowroom')}
             </Link>

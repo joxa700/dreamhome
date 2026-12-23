@@ -21,7 +21,7 @@ import { formatUzs } from '../utils/format';
 import { EASE_LUX } from '../components/Page';
 
 /*
- * /interior — DREAMHOME Interior, the 3D walk-through showroom. This page
+ * /interior/showroom — DREAMHOME Interior, the 3D walk-through showroom. This page
  * holds no three.js: the scene is a lazy chunk (components/showroom/
  * ShowroomCanvas), loaded behind the entry screen, which doubles as the
  * loading screen. Everything on top of the canvas — entry, pause card,
@@ -190,7 +190,7 @@ export default function Interior() {
     if (document.pointerLockElement) document.exitPointerLock?.();
   };
 
-  // /interior?product=<id> (from a product page): walk straight to that piece.
+  // /interior/showroom?product=<id> (from a product page): walk straight to that piece.
   const { ratings } = useRatings();
   const bundles = useBundles();
   const addBundle = useAddBundle();
@@ -407,7 +407,7 @@ export default function Interior() {
   );
 
   const catalog = (
-    <Link to="/interior/catalog" className="btn btn-primary">
+    <Link to="/interior" className="btn btn-primary">
       <GridIcon className="h-4 w-4" />
       {t('interior.catalog.open')}
     </Link>
@@ -487,7 +487,7 @@ export default function Interior() {
             <div className="flex flex-col items-start gap-2">
               <div className="tour-panel pointer-events-auto flex items-center gap-3 rounded-full p-1.5 sm:pr-4">
                 <Link
-                  to="/"
+                  to="/interior"
                   aria-label={t('interior.showroom.exit')}
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink transition-transform duration-300 hover:-translate-y-px active:scale-95"
                 >
@@ -721,14 +721,9 @@ export default function Interior() {
                   <button type="button" onClick={entered ? lock : enter} className="btn btn-primary px-8">
                     {entered ? t('interior.showroom.resume') : t('interior.showroom.enter')}
                   </button>
-                  <Link to="/interior/catalog" className="btn btn-outline">
-                    {t('interior.catalog.open')}
+                  <Link to="/interior" className="btn btn-outline">
+                    {entered ? t('interior.showroom.exit') : t('interior.catalog.open')}
                   </Link>
-                  {entered && (
-                    <Link to="/" className="btn btn-ghost">
-                      {t('interior.showroom.exit')}
-                    </Link>
-                  )}
                 </div>
               )}
 

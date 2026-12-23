@@ -97,6 +97,7 @@ supabase/
   seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy), o'rindiqlarda `variant_material`
   seed/016_demo_bundles.sql      3 ta demo komplekt
   functions/create-staff/ admin uchun xodimlarni boshqarish
+  functions/_shared/phone.js  O'zbekiston mobil operator kodlari — yagona ro'yxat, saytdagi formalar ham, `send-lead` ham shundan oladi
   functions/send-lead/    ommaviy zayavka: validatsiya, spam himoyasi, insert, Telegram xabari
 ```
 
@@ -108,8 +109,8 @@ supabase/
   Mehmon navbari: logo + til + Kirish / Ro'yxatdan o'tish (telefonda faqat logo + til — sahifaning o'zi forma); footer'da havolalar yo'q, CompareBar yo'q.
 - Kirgan foydalanuvchi uchun: `/`, `/properties`, `/properties/:id`, `/compare`, `/about` (`?price=` + `#mortgage` → kalkulyator shu narx bilan), `/contact` (`?type=sell` → sotish arizasi)
 - `/properties/:id/tour` — to'liq ekranli 3D tur, MainLayout'dan tashqarida, faqat `has_3d_tour = true` uchun
-- `/interior` — DREAMHOME Interior 3D shourumi (to'liq ekran, MainLayout'dan tashqarida), navbar'da "Interior"; savat va aqlli kassa shu sahifada; `?product=<id>` — kirgach o'sha jihoz oldiga yuradi
-- `/interior/catalog?q=&category=&minPrice=&maxPrice=&color=a,b&material=a,b&sort=price_asc|price_desc` — mebel katalogi; `/interior/products/:id` — mahsulot sahifasi
+- `/interior/showroom` — DREAMHOME Interior 3D shourumi (to'liq ekran, MainLayout'dan tashqarida); savat va aqlli kassa shu sahifada; chiqish `/interior` ga; `?product=<id>` — kirgach o'sha jihoz oldiga yuradi
+- `/interior?q=&category=&minPrice=&maxPrice=&color=a,b&material=a,b&sort=price_asc|price_desc` — mebel katalogi, navbar'da "Interior" (eski `/interior/catalog` shu yerga yo'naltiradi, filtrlar saqlanadi); `/interior/products/:id` — mahsulot sahifasi
 - `/interior/planner` — 3D xona rejalashtirgich (to'liq ekran, MainLayout'dan tashqarida); `?add=<id>` — o'sha jihozni xonaga qo'yadi
 - Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/verify-email`, `/forgot-password`. `recovering` (parol kodi qabul qilindi) → `/reset-password`. Kirgandan keyin `?next=` ga, bo'lmasa `/` ga qaytaradi (kirgan foydalanuvchi `/login` ni ochsa ham). Auth sahifalari orasidagi havolalar `next` ni saqlaydi (`withNext`).
 - `/buyer` — overview, `favorites`, `recent`, `orders` (Mening buyurtmalarim), `viewings`, `profile`
@@ -210,6 +211,7 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
 - Migratsiyani CLI bilan qo'llash: `npx supabase db query --remote -f supabase/migrations/<fayl>.sql` (agent rejimida `--yes` kerak; faqat o'qish uchun `--read-only`).
 - `send-lead` secretlari: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `SITE_URL` — faqat `supabase secrets set` orqali, hech qachon frontend yoki gitga emas.
 - `send-lead` qoidalari (009): `Authorization: Bearer <user JWT>` majburiy (`auth.getUser`), yo'q yoki yaroqsiz bo'lsa — 401 `unauthorized` (frontend: `leads.errors.unauthorized`); honeypot maydoni `website` (to'lsa — soxta muvaffaqiyat, hech narsa saqlanmaydi); bitta telefondan 10 daqiqada ko'pi bilan 3 ta (buyurtmalar ham shu hisobda); Telegram xatosi foydalanuvchiga ko'rsatilmaydi (zayavka baribir saqlanadi). Xato kodlari: `unauthorized`, `invalid_input` (+`fields`), `rate_limited`, `property_unavailable`, `product_unavailable` (+`products`: id'lar), `bundle_unavailable` (+`bundles`), `server_error`.
+- Telefon: faqat haqiqiy mobil operator kodlari (`supabase/functions/_shared/phone.js`, `normalizeUzMobile`). Ro'yxat o'zgarsa `send-lead` ni qayta deploy qiling.
 - `furniture_order`: brauzer faqat `items: [{product_id, variant: hex|null, qty}]` (1–20 qator, qty 1–10, bir xil qatorlar qo'shiladi), `address` (5–300), `message` (izoh) yuboradi. Funksiya narxni **har doim** `furniture_products` dan qayta o'qiydi (faol bo'lishi shart), variant hex mahsulotnikida bo'lishi shart, `total_uzs` ni o'zi hisoblaydi va `{ ok, id, items, total_uzs, created_at }` qaytaradi
   (komplekt qatori `items` ichida `{bundle_id, qty}`, ko'pi bilan 5 xil: tarkib va chegirma foizi bazadan o'qiladi, brauzerdan kelgan narx/foiz e'tiborsiz; javobda har mahsulot alohida, `bundle_id/bundle/discount_percent/list_price` bilan) — chek shu javobdan chiziladi. Telegram: «🛋 Yangi buyurtma», qatorlar (nom, rang, soni × narx), jami so'mda, ism, telefon, manzil, izoh, Toshkent vaqti.
 
@@ -395,9 +397,14 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Kirish: katalog tepasida va mahsulot sahifasida "Xonamda ko'rish". Migratsiya kerak emas; sahna chunk'i ~7 KB, three umumiy chunk'dan
 - Xonada eshik/deraza yo'q; komplekt qo'shilsa ham chegirma rejalashtirgichda hisoblanmaydi (alohida mahsulotlar)
 
+**Day 20 — Interior navigatsiyasi va tuzatishlar (`Interior navigation and fixes`)**
+- "Interior" endi katalogni ochadi: `/interior` — katalog, `/interior/showroom` — 3D shourum, `/interior/catalog` → `/interior`. Shourum va rejalashtirgichdan chiqish — `/interior`
+- `FilterTabs` gorizontal surilmaydi, keyingi qatorga o'tadi (barcha dashboard sahifalarida)
+- Telefon: `+998 08…` kabi yo'q kodlar rad etiladi (zayavka, ko'rish, kassa, profil, xodim qo'shish formalari va `send-lead`; `create-staff` funksiyasining o'zi eski yumshoq tekshiruvda). `99 8xx…` raqamlarini formaga kiritib bo'lmasligi ham tuzatildi (`phoneDigits` ularni mamlakat kodi deb o'chirardi)
+
 ## Ochiq ishlar
 
-- Day 15–19 (012–015 migratsiyalar, yangi `send-lead`) production'da va haqiqiy telefonda sinalmagan: lokal Postgres + PostgREST va headless Chromium'da tekshirildi
+- Day 15–20 (012–015 migratsiyalar, yangi `send-lead`) production'da va haqiqiy telefonda sinalmagan: lokal Postgres + PostgREST va headless Chromium'da tekshirildi
 
 - Bazada test buyurtma bor (Day 10, ism "TEST buyurtma (Claude)") — Admin → Buyurtmalar'da ko'rib, kerak bo'lmasa o'chiring
 - Admin formasidagi material tanlovi va Admin → Buyurtmalar sahifasi admin akkaunti bilan brauzerda sinalmagan

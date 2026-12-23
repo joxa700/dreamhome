@@ -174,7 +174,7 @@ export default function AdminOrders() {
             count: loading ? null : counts[key],
           }))}
         />
-        <label className="relative block lg:w-80">
+        <label className="relative block lg:w-80 lg:shrink-0">
           <span className="sr-only">{t('admin.orders.search')}</span>
           <SearchIcon className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-muted" />
           <input

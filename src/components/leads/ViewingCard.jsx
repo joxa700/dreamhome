@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Alert, SubmitButton, TextField } from '../ui/FormControls';
 import { CalendarIcon, CheckIcon } from '../ui/Icons';
-import { PhoneField, validateUzPhone } from './LeadForm';
+import { PhoneField } from './LeadForm';
 import { useToast } from '../ui/Toast';
 import { useAuth } from '../../context/AuthContext';
 import { EASE_LUX } from '../Page';
-import { compactErrors, tError, validateFullName } from '../../utils/validation';
+import { compactErrors, tError, validateFullName, validatePhone } from '../../utils/validation';
 import { leadErrorKey, leadFieldKey, MESSAGE_MAX, phoneDigits, phoneE164 } from '../../lib/leads';
 import { sendViewing, TIME_SLOTS, viewingDays } from '../../lib/viewings';
 import { formatDate } from '../../utils/format';
@@ -49,7 +49,7 @@ export default function ViewingCard({ propertyId }) {
       date: date ? null : 'viewings.errors.date',
       slot: slot ? null : 'viewings.errors.slot',
       name: validateFullName(name),
-      phone: validateUzPhone(phone),
+      phone: validatePhone(phone),
       message: comment.length > MESSAGE_MAX ? 'leads.errors.messageLong' : null,
     });
     setErrors(found);

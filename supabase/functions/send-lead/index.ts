@@ -5,7 +5,8 @@
 //
 // POST { type, name, phone, message?, property_id?, address?, items?, website? }
 //   type         'property_inquiry' | 'contact' | 'sell_request' | 'furniture_order'
-//   phone        Uzbek mobile number, +998 and 9 digits (spaces/dashes are fine)
+//   phone        Uzbek mobile number, +998 and 9 digits (spaces/dashes are fine);
+//                the operator codes are listed in ../_shared/phone.js
 //   message      up to 1000 characters (the comment of an order)
 //   property_id  required for 'property_inquiry' (an approved, visible listing)
 //   address      required for 'furniture_order': delivery address, 5–300 characters
@@ -40,6 +41,7 @@
 
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
+import { normalizeUzMobile } from "../_shared/phone.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -90,14 +92,6 @@ const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey(), {
 /** Strip control characters (keep line breaks) and trim. */
 const clean = (v: unknown) =>
   typeof v === "string" ? v.replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, "").trim() : "";
-
-/** "+998 90 123-45-67" → "+998901234567"; anything else → null. */
-function normalizePhone(v: unknown): string | null {
-  if (typeof v !== "string") return null;
-  let digits = v.replace(/\D/g, "");
-  if (digits.length === 9) digits = "998" + digits;
-  return /^998\d{9}$/.test(digits) ? "+" + digits : null;
-}
 
 const prettyPhone = (p: string) =>
   `${p.slice(0, 4)} ${p.slice(4, 6)} ${p.slice(6, 9)} ${p.slice(9, 11)} ${p.slice(11)}`;
@@ -309,7 +303,7 @@ const tashkentDate = (add = 0) => new Date(Date.now() + 5 * 3600_000 + add * 86_
 
 async function handleViewing(body: Record<string, unknown>, buyerId: string) {
   const name = clean(body.name).replace(/\s+/g, " ");
-  const phone = normalizePhone(body.phone);
+  const phone = normalizeUzMobile(body.phone);
   const comment = clean(body.message);
   const propertyId = typeof body.property_id === "string" ? body.property_id.trim() : "";
   const date = typeof body.date === "string" ? body.date : "";
@@ -403,7 +397,7 @@ Deno.serve(async (req) => {
 
   const type = body.type as LeadType;
   const name = clean(body.name).replace(/\s+/g, " ");
-  const phone = normalizePhone(body.phone);
+  const phone = normalizeUzMobile(body.phone);
   const message = clean(body.message);
   const propertyId = typeof body.property_id === "string" ? body.property_id.trim() : "";
   const isOrder = type === "furniture_order";

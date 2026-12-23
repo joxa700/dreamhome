@@ -113,7 +113,7 @@ export function LoadError({ onRetry }) {
 /** Pill tabs with counts, same look as the admin users filter. */
 export function FilterTabs({ tabs, value, onChange, label }) {
   return (
-    <div role="tablist" aria-label={label} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+    <div role="tablist" aria-label={label} className="flex flex-wrap gap-2">
       {tabs.map(({ key, text, count }) => (
         <button
           key={key}

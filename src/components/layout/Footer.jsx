@@ -15,7 +15,7 @@ export default function Footer() {
         { to: '/properties?listing=sale', label: t('footer.buy') },
         { to: '/properties?listing=rent', label: t('footer.rent') },
         { to: '/contact?type=sell', label: t('footer.sell') },
-        { to: '/interior/catalog', label: t('interior.catalog.title') },
+        { to: '/interior', label: t('interior.catalog.title') },
       ],
     },
     {

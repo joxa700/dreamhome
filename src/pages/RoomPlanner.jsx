@@ -263,7 +263,7 @@ export default function RoomPlanner() {
     </div>
   );
   const toCatalog = (
-    <Link to="/interior/catalog" className="btn btn-outline">
+    <Link to="/interior" className="btn btn-outline">
       {t('interior.catalog.open')}
     </Link>
   );
@@ -272,7 +272,7 @@ export default function RoomPlanner() {
     <div className="fixed inset-0 flex flex-col bg-ivory text-ink">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-beige bg-surface px-2 sm:px-4">
         <Link
-          to="/interior/catalog"
+          to="/interior"
           aria-label={t('interior.catalog.title')}
           title={t('interior.catalog.title')}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-ivory hover:text-ink"

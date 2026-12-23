@@ -6,7 +6,7 @@ import { CheckIcon } from '../ui/Icons';
 import { useToast } from '../ui/Toast';
 import { useAuth } from '../../context/AuthContext';
 import { EASE_LUX } from '../Page';
-import { compactErrors, tError, validateFullName } from '../../utils/validation';
+import { compactErrors, tError, validateFullName, validatePhone } from '../../utils/validation';
 import {
   formatUzPhone,
   leadErrorKey,
@@ -44,11 +44,6 @@ export function PhoneField({ label, value, onChange, error, ...props }) {
       {...props}
     />
   );
-}
-
-export function validateUzPhone(digits) {
-  if (!digits) return 'validation.required';
-  return phoneE164(digits) ? null : 'validation.phoneUz';
 }
 
 function SuccessState({ title, text, actionLabel, onAction }) {
@@ -113,7 +108,7 @@ export default function LeadForm({
     e.preventDefault();
     const found = compactErrors({
       name: validateFullName(name),
-      phone: validateUzPhone(phone),
+      phone: validatePhone(phone),
       message: message.length > MESSAGE_MAX ? 'leads.errors.messageLong' : null,
     });
     setErrors(found);

@@ -53,7 +53,7 @@ export default function FurnitureProduct() {
   if (state.id !== id) return <Spinner fullPage />;
 
   const back = (
-    <Link to="/interior/catalog" className="inline-flex min-h-10 items-center gap-1.5 text-sm text-ink-soft transition-colors hover:text-ink">
+    <Link to="/interior" className="inline-flex min-h-10 items-center gap-1.5 text-sm text-ink-soft transition-colors hover:text-ink">
       <ChevronLeftIcon className="h-4 w-4" />
       {t('interior.catalog.title')}
     </Link>
@@ -87,7 +87,7 @@ export default function FurnitureProduct() {
                     <RulerIcon className="h-4 w-4" />
                     {t('planner.tryIt')}
                   </Link>
-                  <Link to={`/interior?product=${product.id}`} className="btn btn-outline">
+                  <Link to={`/interior/showroom?product=${product.id}`} className="btn btn-outline">
                     <CubeIcon className="h-4 w-4" />
                     {t('interior.product.inShowroom')}
                   </Link>

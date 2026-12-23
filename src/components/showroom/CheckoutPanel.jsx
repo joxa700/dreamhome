@@ -5,14 +5,14 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Alert, SubmitButton, TextField } from '../ui/FormControls';
 import { BagIcon, ReceiptIcon } from '../ui/Icons';
 import { useToast } from '../ui/Toast';
-import { PhoneField, validateUzPhone } from '../leads/LeadForm';
+import { PhoneField } from '../leads/LeadForm';
 import { BundleParts, Drawer, DrawerHeader, VariantTag } from './CartPanel';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { localized } from '../../lib/furniture';
 import { ADDRESS_MAX, ADDRESS_MIN, leadErrorKey, leadFieldKey, MESSAGE_MAX, phoneDigits, phoneE164, sendOrder } from '../../lib/leads';
 import { formatDateTime, formatUzs } from '../../utils/format';
-import { compactErrors, tError, validateFullName } from '../../utils/validation';
+import { compactErrors, tError, validateFullName, validatePhone } from '../../utils/validation';
 import { EASE_LUX } from '../Page';
 
 /*
@@ -164,7 +164,7 @@ export default function CheckoutPanel({ open, onClose, onOrdered, page = false }
     const a = address.trim();
     const found = compactErrors({
       name: validateFullName(name),
-      phone: validateUzPhone(phone),
+      phone: validatePhone(phone),
       address: !a ? 'validation.required' : a.length < ADDRESS_MIN ? 'interior.checkout.errors.addressShort' : a.length > ADDRESS_MAX ? 'interior.checkout.errors.addressLong' : null,
       comment: comment.length > MESSAGE_MAX ? 'leads.errors.messageLong' : null,
     });

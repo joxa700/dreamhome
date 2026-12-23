@@ -208,7 +208,8 @@
     "passwordWeak": "Password must contain at least one letter and one digit",
     "passwordMatch": "Passwords do not match",
     "phone": "Enter a valid phone number",
-    "phoneUz": "Enter the full number: +998 and 9 digits"
+    "phoneUz": "Enter the full number: +998 and 9 digits",
+    "phoneCode": "There is no mobile operator with this code. Example: +998 90 123 45 67"
   },
   "errors": {
     "invalidCredentials": "Incorrect email or password",

@@ -8,7 +8,7 @@ import { initials } from '../../components/layout/UserMenu';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../components/ui/Toast';
 import { removeAvatarFile, updateProfile, uploadAvatar } from '../../lib/listings';
-import { compactErrors, tError, validateFullName } from '../../utils/validation';
+import { compactErrors, tError, validateFullName, validatePhone } from '../../utils/validation';
 
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_INPUT_MB = 15;
@@ -47,7 +47,7 @@ export default function ProfilePage({ role }) {
     const phone = form.phone.trim();
     const found = compactErrors({
       full_name: validateFullName(form.full_name),
-      phone: phone && !/^\+?[0-9\s\-()]{7,20}$/.test(phone) ? 'validation.phone' : null,
+      phone: phone ? validatePhone(phone) : null,
     });
     setErrors(found);
     if (Object.keys(found).length) return;

@@ -208,7 +208,8 @@
     "passwordWeak": "Parolda kamida bitta harf va bitta raqam bo'lsin",
     "passwordMatch": "Parollar mos kelmadi",
     "phone": "To'g'ri telefon raqamini kiriting",
-    "phoneUz": "Raqamni to'liq kiriting: +998 va 9 ta raqam"
+    "phoneUz": "Raqamni to'liq kiriting: +998 va 9 ta raqam",
+    "phoneCode": "Bunday mobil operator kodi yo'q. Masalan: +998 90 123 45 67"
   },
   "errors": {
     "invalidCredentials": "Elektron pochta yoki parol noto'g'ri",

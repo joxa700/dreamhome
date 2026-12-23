@@ -1,3 +1,4 @@
+import { hasMobileCode, normalizeUzMobile } from '../../supabase/functions/_shared/phone.js';
 import { supabase } from './supabase';
 
 /*
@@ -95,10 +96,16 @@ export const leadFieldKey = (code) => FIELD_KEYS[code] ?? 'leads.errors.invalidI
 
 /* --------------------------------------------------------------- phone */
 
-/** Keeps the 9 national digits of whatever was typed or pasted. */
+/**
+ * Keeps the 9 national digits of whatever was typed or pasted. "998" is dropped
+ * only where it is the country code: 99 8xx xx xx is also a real Uzmobile number.
+ */
 export function phoneDigits(value) {
-  let d = String(value ?? '').replace(/\D/g, '');
-  if (d.startsWith('998')) d = d.slice(3);
+  const text = String(value ?? '').trim();
+  let d = text.replace(/\D/g, '');
+  if (d.startsWith('998') && (/^(\+|998\s)/.test(text) || d.length > 9)) d = d.slice(3);
+  // The country code typed once more after the field's own "+998 ".
+  if (d.length > 9 && d.startsWith('998') && hasMobileCode(d.slice(3))) d = d.slice(3);
   return d.slice(0, 9);
 }
 
@@ -109,11 +116,8 @@ export function formatUzPhone(value) {
   return ['+998', ...parts].join(' ');
 }
 
-/** "+998901234567" for the API, or null while incomplete. */
-export const phoneE164 = (value) => {
-  const d = phoneDigits(value);
-  return d.length === 9 ? `+998${d}` : null;
-};
+/** "+998901234567" for the API, or null while incomplete or not a mobile number. */
+export const phoneE164 = (value) => normalizeUzMobile(phoneDigits(value));
 
 /* ---------------------------------------------------- dashboard side */
 

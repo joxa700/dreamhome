@@ -12,6 +12,9 @@
 //   items        required for 'furniture_order': [{ product_id, variant: hex | null, qty: 1–10 }],
 //                1–20 lines. Prices sent by the browser are ignored: every price
 //                is read again from furniture_products and the total is computed here.
+//                A line may also be a bundle (migration 015): { bundle_id, qty: 1–10 },
+//                up to 5 of them. Its products and its discount are read from the
+//                database; a price or a percent in the request is ignored.
 //   website      honeypot: real people never fill it in
 //
 // POST { type: 'viewing_request', property_id, name, phone, date: 'YYYY-MM-DD',
@@ -53,6 +56,8 @@ const MESSAGE_MAX = 1000;
 const ADDRESS_MIN = 5;
 const ADDRESS_MAX = 300;
 const ORDER_LINES_MAX = 20;
+const BUNDLES_MAX = 5;
+const ORDER_ITEMS_MAX = 50; // products after bundles are unpacked (leads_order_has_items)
 const QTY_MAX = 10;
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 const RATE_LIMIT = 3;
@@ -122,8 +127,18 @@ interface OrderItem {
   variant_en: string | null;
   variant_hex: string | null;
   qty: number;
-  price: number; // one unit, so'm — from furniture_products
+  price: number; // one unit, so'm — from furniture_products, less the bundle's discount
+  // only for a product bought in a bundle:
+  bundle_id?: string;
+  bundle?: string; // Uzbek
+  bundle_ru?: string;
+  bundle_en?: string;
+  discount_percent?: number;
+  list_price?: number; // one unit before the discount
 }
+
+/** One unit after the bundle's discount, whole so'm. */
+const discounted = (price: number, percent: number) => Math.round((price * (100 - percent)) / 100);
 
 interface Variant {
   name_uz?: string;
@@ -133,16 +148,29 @@ interface Variant {
 }
 
 type OrderCheck =
-  | { ok: true; lines: { product_id: string; variant: string | null; qty: number }[] }
+  | {
+      ok: true;
+      lines: { product_id: string; variant: string | null; qty: number }[];
+      bundles: { bundle_id: string; qty: number }[];
+    }
   | { ok: false };
 
-/** Shape of the cart: 1–20 lines, a product id, a variant hex or null, qty 1–10. Same lines merge. */
+/** Shape of the cart: 1–20 products (id, variant hex or null, qty 1–10) and up to 5 bundles (id, qty). Same lines merge. */
 function parseItems(v: unknown): OrderCheck {
-  if (!Array.isArray(v) || v.length < 1 || v.length > ORDER_LINES_MAX) return { ok: false };
+  if (!Array.isArray(v) || v.length < 1 || v.length > ORDER_LINES_MAX + BUNDLES_MAX) return { ok: false };
   const merged = new Map<string, { product_id: string; variant: string | null; qty: number }>();
+  const bundles = new Map<string, number>();
   for (const raw of v) {
     if (!raw || typeof raw !== "object") return { ok: false };
     const r = raw as Record<string, unknown>;
+    if (r.bundle_id != null) {
+      const id = typeof r.bundle_id === "string" ? r.bundle_id.trim().toLowerCase() : "";
+      const n = (bundles.get(id) ?? 0) + Number(r.qty);
+      if (!UUID_RE.test(id) || r.product_id != null || typeof r.qty !== "number" || !Number.isInteger(r.qty)) return { ok: false };
+      if (r.qty < 1 || n > QTY_MAX) return { ok: false };
+      bundles.set(id, n);
+      continue;
+    }
     const id = typeof r.product_id === "string" ? r.product_id.trim() : "";
     const variant = r.variant == null || r.variant === "" ? null : typeof r.variant === "string" ? r.variant.toLowerCase() : "?";
     const qty = r.qty;
@@ -156,7 +184,18 @@ function parseItems(v: unknown): OrderCheck {
       if (prev.qty > QTY_MAX) return { ok: false };
     } else merged.set(key, { product_id: id, variant, qty });
   }
-  return { ok: true, lines: [...merged.values()] };
+  if (merged.size > ORDER_LINES_MAX || bundles.size > BUNDLES_MAX) return { ok: false };
+  return { ok: true, lines: [...merged.values()], bundles: [...bundles].map(([bundle_id, qty]) => ({ bundle_id, qty })) };
+}
+
+interface BundleRow {
+  id: string;
+  name_uz: string;
+  name_ru: string;
+  name_en: string;
+  discount_percent: number;
+  is_active: boolean;
+  items: { product_id: string; qty: number; sort_order: number }[];
 }
 
 interface Property {
@@ -183,6 +222,9 @@ function telegramText(lead: {
   if (lead.items?.length) {
     lead.items.forEach((it, i) => {
       const variant = it.variant ? ` — ${escapeHtml(it.variant)}` : "";
+      if (it.bundle_id && it.bundle_id !== lead.items![i - 1]?.bundle_id) {
+        lines.push(`🎁 <b>${escapeHtml(it.bundle ?? "Komplekt")}</b> (−${it.discount_percent}%)`);
+      }
       lines.push(`${i + 1}. <b>${escapeHtml(it.name)}</b>${variant}`);
       lines.push(`    ${it.qty} × ${uzs(it.price)} = ${uzs(it.price * it.qty)}`);
     });
@@ -384,7 +426,25 @@ Deno.serve(async (req) => {
   // and every price read again from the catalogue.
   let order: { items: OrderItem[]; total: number } | null = null;
   if (cart?.ok) {
-    const ids = [...new Set(cart.lines.map((l) => l.product_id))];
+    // Bundles first: what is in them and how much they take off, from the database.
+    const bundles = new Map<string, BundleRow>();
+    if (cart.bundles.length) {
+      const wanted = cart.bundles.map((b) => b.bundle_id);
+      const { data, error } = await db
+        .from("furniture_bundles")
+        .select("id, name_uz, name_ru, name_en, discount_percent, is_active, items:furniture_bundle_items(product_id, qty, sort_order)")
+        .in("id", wanted);
+      // The tables are missing until migration 015: no bundle can be sold yet.
+      if (error && !["42P01", "PGRST200", "PGRST205"].includes(error.code)) {
+        console.error("send-lead: bundle lookup failed", error.message);
+        return json({ error: "server_error" }, 500);
+      }
+      for (const b of (data ?? []) as BundleRow[]) if (b.is_active && b.items.length > 1) bundles.set(b.id, b);
+      const gone = wanted.filter((id) => !bundles.has(id));
+      if (gone.length) return json({ error: "bundle_unavailable", bundles: gone }, 409);
+    }
+
+    const ids = [...new Set([...cart.lines.map((l) => l.product_id), ...[...bundles.values()].flatMap((b) => b.items.map((i) => i.product_id))])];
     const { data, error } = await db
       .from("furniture_products")
       .select("id, name_uz, name_ru, name_en, price_uzs, variants, is_active")
@@ -426,6 +486,35 @@ Deno.serve(async (req) => {
       });
     }
     if (unavailable.length) return json({ error: "product_unavailable", products: [...new Set(unavailable)] }, 409);
+
+    for (const line of cart.bundles) {
+      const b = bundles.get(line.bundle_id)!;
+      for (const part of [...b.items].sort((x, y) => x.sort_order - y.sort_order)) {
+        const p = byId.get(part.product_id);
+        const price = Number(p?.price_uzs);
+        // One piece is off sale: the bundle is not what was promised.
+        if (!p || !p.is_active || !(price > 0)) return json({ error: "bundle_unavailable", bundles: [b.id] }, 409);
+        items.push({
+          product_id: p.id,
+          name: String(p.name_uz),
+          name_ru: String(p.name_ru),
+          name_en: String(p.name_en),
+          variant: null,
+          variant_ru: null,
+          variant_en: null,
+          variant_hex: null,
+          qty: part.qty * line.qty,
+          price: discounted(price, b.discount_percent),
+          bundle_id: b.id,
+          bundle: b.name_uz,
+          bundle_ru: b.name_ru,
+          bundle_en: b.name_en,
+          discount_percent: b.discount_percent,
+          list_price: price,
+        });
+      }
+    }
+    if (items.length > ORDER_ITEMS_MAX) return json({ error: "invalid_input", fields: { items: "items_invalid" } }, 400);
     order = { items, total: items.reduce((s, it) => s + it.price * it.qty, 0) };
   }
 

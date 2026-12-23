@@ -35,6 +35,7 @@ const AdminProperties = lazy(() => import('./pages/dashboard/admin/AdminProperti
 const AdminUsers = lazy(() => import('./pages/dashboard/admin/AdminUsers'));
 const AdminFurniture = lazy(() => import('./pages/dashboard/admin/AdminFurniture'));
 const FurnitureForm = lazy(() => import('./pages/dashboard/admin/FurnitureForm'));
+const AdminBundles = lazy(() => import('./pages/dashboard/admin/AdminBundles'));
 const AdminOrders = lazy(() => import('./pages/dashboard/admin/AdminOrders'));
 const LeadsPage = lazy(() => import('./pages/dashboard/LeadsPage'));
 const MyOrders = lazy(() => import('./pages/dashboard/MyOrders'));
@@ -175,6 +176,7 @@ export default function App() {
             ['furniture', <AdminFurniture />],
             ['furniture/new', <FurnitureForm key="new" />],
             ['furniture/:id/edit', <FurnitureForm key="edit" />],
+            ['bundles', <AdminBundles />],
             ['orders', <AdminOrders />],
             ['profile', <ProfilePage role="admin" />],
           ])}

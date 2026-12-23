@@ -278,7 +278,8 @@
         "profile": "My profile",
         "furniture": "Furniture",
         "orders": "Orders",
-        "viewings": "Viewing requests"
+        "viewings": "Viewing requests",
+        "bundles": "Bundles"
       },
       "stats": {
         "pending": "Awaiting moderation",
@@ -588,6 +589,49 @@
       },
       "address": "Address",
       "comment": "Comment"
+    },
+    "bundles": {
+      "title": "Bundles",
+      "subtitle": "Furniture sold together, and its discount",
+      "new": "New bundle",
+      "edit": "Edit bundle",
+      "save": "Save",
+      "missing": "Bundles are not enabled yet: run migration 015 in Supabase.",
+      "empty": {
+        "title": "No bundles yet",
+        "text": "Put 2 to 6 products together and give a discount."
+      },
+      "unavailable": "Hidden on the site: a product is off sale, or fewer than two are left.",
+      "offSale": "Off sale",
+      "fields": {
+        "name_uz": "Name (Uzbek)",
+        "name_ru": "Name (Russian)",
+        "name_en": "Name (English)",
+        "description_uz": "Description (Uzbek)",
+        "description_ru": "Description (Russian)",
+        "description_en": "Description (English)",
+        "items": "Products",
+        "discount": "Discount, %",
+        "active": "Show on the site"
+      },
+      "pick": "Add a product…",
+      "price": "Bundle price",
+      "delete": {
+        "title": "Delete this bundle?",
+        "text": "The products stay in the catalogue. Past orders do not change.",
+        "confirm": "Delete"
+      },
+      "toast": {
+        "saved": "Bundle saved",
+        "deleted": "Bundle deleted"
+      },
+      "errors": {
+        "name": "Enter at least 2 characters",
+        "discount": "A whole number from 1 to {{max}}",
+        "items": "Choose at least {{min}} different products",
+        "save": "It was not saved. Please try again.",
+        "delete": "It was not deleted. Please try again."
+      }
     }
   },
   "search": {
@@ -1439,7 +1483,9 @@
         "addressShort": "Please give a fuller address (at least 5 characters)",
         "addressLong": "The address must be under 300 characters",
         "items": "The cart data is invalid. Refresh the cart and try again.",
-        "unavailable": "Some items are no longer on sale or changed colour — we removed them from the cart. Check the cart and send again."
+        "unavailable": "Some items are no longer on sale or changed colour — we removed them from the cart. Check the cart and send again.",
+        "bundleUnavailable": "A bundle is no longer on sale and was removed from the cart. Check the list and send again.",
+        "bundlesOff": "Bundles cannot be ordered yet. Please add the pieces one by one."
       },
       "empty": {
         "title": "Your cart is empty",
@@ -1626,5 +1672,16 @@
       "delete": "The review was not deleted. Please try again.",
       "load": "Reviews could not be loaded"
     }
+  },
+  "bundles": {
+    "title": "Bundles",
+    "subtitle": "Pieces that go together, for less than one by one.",
+    "cheaper": "Cheaper in a bundle",
+    "one": "Bundle",
+    "add": "Add bundle to cart",
+    "added": "Bundle added: {{name}}",
+    "full": "The cart holds up to 5 different bundles",
+    "before": "Price before discount:",
+    "inBundle": "{{name}}, −{{percent}}%"
   }
 }

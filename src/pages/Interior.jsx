@@ -6,11 +6,14 @@ import { buildItems, KIOSK_ID, kioskViewpoint, viewpoint } from '../components/s
 import { createRig, resetKeys } from '../components/showroom/rig';
 import { ControlsHint, FocusCard, Joystick, KioskCard, Minimap, SearchPanel, ZoneBadge } from '../components/showroom/Hud';
 import ProductModal from '../components/showroom/ProductModal';
-import CartPanel from '../components/showroom/CartPanel';
+import BundleCard from '../components/interior/BundleCard';
+import CartPanel, { Drawer, DrawerHeader } from '../components/showroom/CartPanel';
 import CheckoutPanel from '../components/showroom/CheckoutPanel';
 import { initialQuality, saveQuality, savedQuality } from '../components/tour/quality';
-import { BagIcon, BoltIcon, ChevronLeftIcon, CubeIcon, DiamondIcon, GridIcon, MapIcon, SearchIcon } from '../components/ui/Icons';
+import { BagIcon, BoltIcon, ChevronLeftIcon, CubeIcon, DiamondIcon, GridIcon, LayersIcon, MapIcon, SearchIcon } from '../components/ui/Icons';
 import { useToast } from '../components/ui/Toast';
+import { useAddBundle } from '../hooks/useAddBundle';
+import { useBundles } from '../hooks/useBundles';
 import { useRatings } from '../hooks/useRatings';
 import { useCart } from '../context/CartContext';
 import { fetchShowroomProducts, localized } from '../lib/furniture';
@@ -115,6 +118,7 @@ export default function Interior() {
   const [hint, setHint] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [bundlesOpen, setBundlesOpen] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [flights, setFlights] = useState([]);
   const [bump, setBump] = useState(0);
@@ -154,7 +158,7 @@ export default function Interior() {
   const inspected = inspectId ? byId.get(inspectId) : null;
 
   const paused = Boolean(inspectId); // the 3D canvas stops while the product modal is open
-  const panel = searchOpen || Boolean(inspectId) || cartOpen || checkoutOpen;
+  const panel = searchOpen || Boolean(inspectId) || cartOpen || checkoutOpen || bundlesOpen;
   const walking = entered && !panel && (touch || locked);
   useEffect(() => {
     rig.enabled = walking;
@@ -188,6 +192,8 @@ export default function Interior() {
 
   // /interior?product=<id> (from a product page): walk straight to that piece.
   const { ratings } = useRatings();
+  const bundles = useBundles();
+  const addBundle = useAddBundle();
   const [params] = useSearchParams();
   const wanted = params.get('product');
   const enter = () => {
@@ -294,6 +300,21 @@ export default function Interior() {
     } else setBump((n) => n + 1);
     closeInspect();
   };
+  const openBundles = () => {
+    unlock();
+    setSearchOpen(false);
+    setBundlesOpen(true);
+  };
+  const closeBundles = () => {
+    setBundlesOpen(false);
+    lock();
+  };
+  const addWholeBundle = (bundle) => {
+    if (!addBundle(bundle)) return;
+    setBump((n) => n + 1);
+    if (inspectId) closeInspect();
+    else closeBundles();
+  };
   const onLanded = useCallback((id) => {
     setFlights((list) => list.filter((f) => f.id !== id));
     setBump((n) => n + 1);
@@ -320,7 +341,7 @@ export default function Interior() {
     const onKey = (e) => {
       if (!entered || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       if (e.target?.closest?.('input, textarea, select')) return;
-      if (inspectId || checkoutOpen) return;
+      if (inspectId || checkoutOpen || bundlesOpen) return;
       if (e.code === 'KeyB') {
         e.preventDefault();
         if (cartOpen) closeCart();
@@ -343,7 +364,7 @@ export default function Interior() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entered, inspectId, focusedId, searchOpen, cartOpen, checkoutOpen, inspect]);
+  }, [entered, inspectId, focusedId, searchOpen, cartOpen, checkoutOpen, bundlesOpen, inspect]);
 
   const onProgress = useCallback((pct, { loaded, total }) => setProgress({ pct, loaded, total }), []);
   const onReady = useCallback(() => setReady(true), []);
@@ -541,6 +562,17 @@ export default function Interior() {
                     </span>
                   )}
                 </button>
+                {bundles.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={openBundles}
+                    aria-label={t('bundles.title')}
+                    title={t('bundles.title')}
+                    className="tour-panel flex h-11 w-11 items-center justify-center rounded-full text-ink transition-transform duration-300 hover:-translate-y-px"
+                  >
+                    <LayersIcon className="h-5 w-5" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={openSearch}
@@ -627,10 +659,20 @@ export default function Interior() {
         onVariant={(v) => inspected && setVariants((m) => ({ ...m, [inspected.product.id]: v }))}
         rating={ratings?.get(inspectId)}
         reviews={Boolean(ratings)}
+        bundles={inspectId ? bundles.filter((b) => b.items.some((i) => i.product_id === inspectId)) : []}
+        onAddBundle={addWholeBundle}
         onAdd={addToCart}
         onClose={closeInspect}
       />
 
+      <Drawer open={bundlesOpen} onClose={closeBundles} label={t('bundles.title')} wide>
+        <DrawerHeader eyebrow={t('interior.brand')} title={t('bundles.title')} onClose={closeBundles} />
+        <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+          {bundles.map((b) => (
+            <BundleCard key={b.id} bundle={b} onAdd={addWholeBundle} linked={false} />
+          ))}
+        </div>
+      </Drawer>
       <CartPanel open={cartOpen} onClose={closeCart} onCheckout={() => goToKiosk(true)} />
       <CheckoutPanel open={checkoutOpen} onClose={closeCheckout} onOrdered={onOrdered} />
       <FlyToCart flights={flights} onLanded={onLanded} />

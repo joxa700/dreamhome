@@ -40,6 +40,7 @@ export async function sendLead(payload) {
   if (body?.error) {
     const err = new LeadError(body.error, body.fields ?? null);
     err.products = Array.isArray(body.products) ? body.products : [];
+    err.bundles = Array.isArray(body.bundles) ? body.bundles : [];
     throw err;
   }
   if (response?.status === 404 || error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') {
@@ -61,7 +62,8 @@ export function sendOrder({ name, phone, address, message, lines, website }) {
     address,
     message,
     website,
-    items: lines.map((l) => ({ product_id: l.product_id, variant: l.variant?.hex ?? null, qty: l.qty })),
+    // A send-lead without bundles refuses a line with no product_id, so it never drops one silently.
+    items: lines.map((l) => (l.bundle_id ? { bundle_id: l.bundle_id, qty: l.qty } : { product_id: l.product_id, variant: l.variant?.hex ?? null, qty: l.qty })),
   });
 }
 
@@ -73,6 +75,7 @@ const ERROR_KEYS = {
   unauthorized: 'leads.errors.unauthorized',
   property_unavailable: 'leads.errors.propertyUnavailable',
   product_unavailable: 'interior.checkout.errors.unavailable',
+  bundle_unavailable: 'interior.checkout.errors.bundleUnavailable',
   invalid_input: 'leads.errors.invalidInput',
   network: 'leads.errors.network',
 };

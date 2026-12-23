@@ -89,12 +89,21 @@ export function OrderItems({ order, className = '' }) {
             <li key={`${it.product_id}-${i}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-4 py-3 text-sm">
               <p className="min-w-0 font-medium text-ink">{inLang(it, 'name', lng) || '—'}</p>
               <p className="text-right whitespace-nowrap tabular-nums">{formatUzs(price * n, t)}</p>
-              <p className="flex items-center gap-1.5 text-xs text-muted">
+              {it.list_price > price && (
+                <p className="text-right text-xs whitespace-nowrap text-muted tabular-nums">
+                  <span className="sr-only">{t('bundles.before')}</span>
+                  <s>{formatUzs(it.list_price * n, t)}</s>
+                </p>
+              )}
+              <p className="col-start-1 row-start-2 flex items-center gap-1.5 text-xs text-muted">
                 {it.variant_hex && (
                   <span className="h-3 w-3 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: it.variant_hex }} aria-hidden />
                 )}
                 {[inLang(it, 'variant', lng), t('admin.orders.qtyPrice', { qty: n, price: formatUzs(price, t) })].filter(Boolean).join(' · ')}
               </p>
+              {it.bundle_id && (
+                <p className="col-span-2 text-xs text-gold-dark">{t('bundles.inBundle', { name: inLang(it, 'bundle', lng), percent: it.discount_percent })}</p>
+              )}
             </li>
           );
         })}

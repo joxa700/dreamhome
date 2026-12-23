@@ -278,7 +278,8 @@
         "profile": "Mening profilim",
         "furniture": "Jihozlar",
         "orders": "Buyurtmalar",
-        "viewings": "Ko'rishga so'rovlar"
+        "viewings": "Ko'rishga so'rovlar",
+        "bundles": "Komplektlar"
       },
       "stats": {
         "pending": "Moderatsiya kutmoqda",
@@ -588,6 +589,49 @@
       },
       "address": "Manzil",
       "comment": "Izoh"
+    },
+    "bundles": {
+      "title": "Komplektlar",
+      "subtitle": "Birga sotiladigan jihozlar va ularning chegirmasi",
+      "new": "Yangi komplekt",
+      "edit": "Komplektni tahrirlash",
+      "save": "Saqlash",
+      "missing": "Komplektlar hali yoqilmagan: Supabase'da 015 migratsiyasini ishga tushiring.",
+      "empty": {
+        "title": "Hali komplekt yo'q",
+        "text": "2 tadan 6 tagacha jihozni birlashtirib, chegirma bering."
+      },
+      "unavailable": "Saytda ko'rinmaydi: jihozlardan biri sotuvda emas yoki 2 tadan kam qolgan.",
+      "offSale": "Sotuvda emas",
+      "fields": {
+        "name_uz": "Nomi (o'zbekcha)",
+        "name_ru": "Nomi (ruscha)",
+        "name_en": "Nomi (inglizcha)",
+        "description_uz": "Tavsif (o'zbekcha)",
+        "description_ru": "Tavsif (ruscha)",
+        "description_en": "Tavsif (inglizcha)",
+        "items": "Jihozlar",
+        "discount": "Chegirma, %",
+        "active": "Saytda ko'rsatish"
+      },
+      "pick": "Jihoz qo'shish…",
+      "price": "Komplekt narxi",
+      "delete": {
+        "title": "Komplektni o'chirasizmi?",
+        "text": "Jihozlarning o'zi katalogda qoladi. Oldingi buyurtmalar o'zgarmaydi.",
+        "confirm": "O'chirish"
+      },
+      "toast": {
+        "saved": "Komplekt saqlandi",
+        "deleted": "Komplekt o'chirildi"
+      },
+      "errors": {
+        "name": "Kamida 2 ta harf kiriting",
+        "discount": "1 dan {{max}} gacha butun son",
+        "items": "Kamida {{min}} xil jihoz tanlang",
+        "save": "Saqlanmadi. Qayta urinib ko'ring.",
+        "delete": "O'chirilmadi. Qayta urinib ko'ring."
+      }
     }
   },
   "search": {
@@ -1436,7 +1480,9 @@
         "addressShort": "Manzilni to'liqroq yozing (kamida 5 ta belgi)",
         "addressLong": "Manzil 300 ta belgidan oshmasin",
         "items": "Savatdagi ma'lumotlar noto'g'ri. Savatni yangilab, qayta urinib ko'ring.",
-        "unavailable": "Ayrim jihozlar sotuvdan olingan yoki rangi o'zgargan — ular savatdan olib tashlandi. Savatni tekshirib, qayta yuboring."
+        "unavailable": "Ayrim jihozlar sotuvdan olingan yoki rangi o'zgargan — ular savatdan olib tashlandi. Savatni tekshirib, qayta yuboring.",
+        "bundleUnavailable": "Komplekt sotuvdan olingan va savatdan chiqarildi. Ro'yxatni tekshirib, qayta yuboring.",
+        "bundlesOff": "Komplektga buyurtma hozircha qabul qilinmayapti. Jihozlarni alohida qo'shing."
       },
       "empty": {
         "title": "Savat bo'sh",
@@ -1622,5 +1668,16 @@
       "delete": "Sharh o'chirilmadi. Qayta urinib ko'ring.",
       "load": "Sharhlar yuklanmadi"
     }
+  },
+  "bundles": {
+    "title": "Komplektlar",
+    "subtitle": "Bir-biriga mos jihozlar birga arzonroq.",
+    "cheaper": "Komplektda arzonroq",
+    "one": "Komplekt",
+    "add": "Komplektni savatga",
+    "added": "Komplekt savatda: {{name}}",
+    "full": "Savatga ko'pi bilan 5 xil komplekt sig'adi",
+    "before": "Chegirmasiz narx:",
+    "inBundle": "{{name}}, −{{percent}}%"
   }
 }

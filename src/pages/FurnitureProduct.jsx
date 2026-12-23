@@ -2,13 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Page from '../components/Page';
+import BundleCard from '../components/interior/BundleCard';
 import CartDock from '../components/interior/CartDock';
 import ProductView from '../components/interior/ProductView';
 import Reviews from '../components/reviews/Reviews';
 import { EmptyState, LoadError } from '../components/dashboard/DashboardUI';
 import { ChevronLeftIcon, CubeIcon, SofaIcon } from '../components/ui/Icons';
 import Spinner from '../components/ui/Spinner';
+import { useAddBundle } from '../hooks/useAddBundle';
 import { useAddToCart } from '../hooks/useAddToCart';
+import { useBundles } from '../hooks/useBundles';
 import { useRatings } from '../hooks/useRatings';
 import { fetchProduct, localized } from '../lib/furniture';
 
@@ -17,6 +20,8 @@ export default function FurnitureProduct() {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
   const addToCart = useAddToCart();
+  const addBundle = useAddBundle();
+  const bundles = useBundles().filter((b) => b.items.some((i) => i.product_id === id));
   const { ratings, reload } = useRatings();
   const [state, setState] = useState({ id: null, product: null, error: false });
   const [attempt, setAttempt] = useState(0);
@@ -87,6 +92,16 @@ export default function FurnitureProduct() {
           <div className="card-lux p-4 sm:p-7">
             <ProductView product={product} variant={variant} onVariant={setVariant} onAdd={addToCart} rating={ratings?.get(product.id)} reviewsTo={ratings ? '#reviews' : null} />
           </div>
+          {bundles.length > 0 && (
+            <section>
+              <h2 className="text-2xl sm:text-3xl">{t('bundles.cheaper')}</h2>
+              <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {bundles.map((b) => (
+                  <BundleCard key={b.id} bundle={b} onAdd={addBundle} />
+                ))}
+              </div>
+            </section>
+          )}
           <Reviews productId={product.id} rating={ratings?.get(product.id)} onChanged={reload} />
         </>
       )}

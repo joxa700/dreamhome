@@ -6,7 +6,7 @@ import { Alert, SubmitButton, TextField } from '../ui/FormControls';
 import { BagIcon, ReceiptIcon } from '../ui/Icons';
 import { useToast } from '../ui/Toast';
 import { PhoneField, validateUzPhone } from '../leads/LeadForm';
-import { Drawer, DrawerHeader, VariantTag } from './CartPanel';
+import { BundleParts, Drawer, DrawerHeader, VariantTag } from './CartPanel';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { localized } from '../../lib/furniture';
@@ -131,7 +131,7 @@ export default function CheckoutPanel({ open, onClose, onOrdered, page = false }
   const lng = i18n.resolvedLanguage;
   const toast = useToast();
   const { profile } = useAuth();
-  const { lines, count, total, clear, removeProducts } = useCart();
+  const { lines, count, total, clear, removeProducts, removeBundles } = useCart();
   const reduced = useReducedMotion();
   const formRef = useRef(null);
   const ids = { address: useId(), comment: useId(), honeypot: useId() };
@@ -193,8 +193,12 @@ export default function CheckoutPanel({ open, onClose, onOrdered, page = false }
           const l = local.get(`${it.product_id}|${it.variant_hex ?? ''}`);
           return {
             ...it,
-            label: l ? localized(l, 'name', lng) : it.name,
-            variantTag: <VariantTag variant={l?.variant ?? (it.variant_hex ? { hex: it.variant_hex, name_uz: it.variant } : null)} lng={lng} />,
+            label: l ? localized(l, 'name', lng) : it[`name_${lng}`] || it.name,
+            variantTag: it.bundle_id ? (
+              <p className="text-muted">{t('bundles.inBundle', { name: it[`bundle_${lng}`] || it.bundle, percent: it.discount_percent })}</p>
+            ) : (
+              <VariantTag variant={l?.variant ?? (it.variant_hex ? { hex: it.variant_hex, name_uz: it.variant } : null)} lng={lng} />
+            ),
           };
         }),
       });
@@ -203,6 +207,12 @@ export default function CheckoutPanel({ open, onClose, onOrdered, page = false }
       onOrdered?.();
       toast.show(t('interior.checkout.toast'));
     } catch (err) {
+      if (err.code === 'bundle_unavailable' && err.bundles?.length) removeBundles(err.bundles);
+      // A send-lead from before the bundles does not know their lines.
+      if (err.fields?.items && snapshot.some((l) => l.bundle_id)) {
+        setServerError(t('interior.checkout.errors.bundlesOff'));
+        return;
+      }
       if (err.code === 'product_unavailable' && err.products?.length) removeProducts(err.products);
       if (err.fields) {
         setErrors(Object.fromEntries(Object.entries(err.fields).map(([k, code]) => [k === 'message' ? 'comment' : k, leadFieldKey(code)])));
@@ -284,7 +294,7 @@ export default function CheckoutPanel({ open, onClose, onOrdered, page = false }
                     <li key={l.key} className="flex items-start justify-between gap-3 px-4 py-2.5 text-sm">
                       <div className="min-w-0">
                         <p className="truncate text-ink">{localized(l, 'name', lng)}</p>
-                        <VariantTag variant={l.variant} lng={lng} />
+                        {l.bundle_id ? <BundleParts line={l} lng={lng} /> : <VariantTag variant={l.variant} lng={lng} />}
                       </div>
                       <p className="shrink-0 text-right tabular-nums">
                         <span className="text-xs text-muted">{l.qty} × </span>

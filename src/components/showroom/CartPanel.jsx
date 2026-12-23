@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
+import { DiscountTag, OldPrice } from '../interior/BundleCard';
 import ImageWithFallback from '../ui/ImageWithFallback';
 import { ArrowRightIcon, BagIcon, CloseIcon, MinusIcon, PlusIcon, TrashIcon } from '../ui/Icons';
 import { QTY_MAX, useCart } from '../../context/CartContext';
@@ -138,6 +139,19 @@ export function VariantTag({ variant, lng, className = '' }) {
   );
 }
 
+/** "Komplekt −12%" and what is in it. */
+export function BundleParts({ line, lng }) {
+  const { t } = useTranslation();
+  return (
+    <div className="mt-1 text-xs leading-relaxed text-muted">
+      <p className="flex items-center gap-1.5">
+        {t('bundles.one')} <DiscountTag percent={line.discount_percent} className="text-[0.65rem]" />
+      </p>
+      <p className="mt-0.5">{line.items.map((i) => localized(i, 'name', lng) + (i.qty > 1 ? ` ×${i.qty}` : '')).join(', ')}</p>
+    </div>
+  );
+}
+
 /** `page`: opened from the catalogue, not from the 3D hall (no kiosk to walk to). */
 export default function CartPanel({ open, onClose, onCheckout, page = false }) {
   const { t, i18n } = useTranslation();
@@ -180,7 +194,7 @@ export default function CartPanel({ open, onClose, onCheckout, page = false }) {
                 >
                   <div className="flex gap-3.5 py-4">
                     <ImageWithFallback
-                      src={l.thumbnail_url}
+                      src={l.bundle_id ? l.items[0]?.thumbnail_url : l.thumbnail_url}
                       alt=""
                       showLabel={false}
                       className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-xl furn-tile"
@@ -198,10 +212,11 @@ export default function CartPanel({ open, onClose, onCheckout, page = false }) {
                           <TrashIcon className="h-4 w-4" />
                         </button>
                       </div>
-                      <VariantTag variant={l.variant} lng={lng} className="mt-1" />
+                      {l.bundle_id ? <BundleParts line={l} lng={lng} /> : <VariantTag variant={l.variant} lng={lng} className="mt-1" />}
                       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                         <QtyStepper size="sm" value={l.qty} onChange={(q) => setQty(l.key, q)} label={t('interior.cart.qty')} />
                         <div className="text-right">
+                          {l.bundle_id && <OldPrice value={l.list_price * l.qty} className="block text-[0.7rem]" />}
                           <p className="text-sm font-medium text-ink tabular-nums">{formatUzs(l.price * l.qty, t)}</p>
                           {l.qty > 1 && <p className="text-[0.7rem] text-muted tabular-nums">{t('interior.cart.each', { price: formatUzs(l.price, t) })}</p>}
                         </div>

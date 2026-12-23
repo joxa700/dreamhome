@@ -2,13 +2,16 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Page from '../components/Page';
+import BundleCard from '../components/interior/BundleCard';
 import CartDock from '../components/interior/CartDock';
 import FurnitureCard, { FurnitureCardSkeleton } from '../components/interior/FurnitureCard';
 import FurnitureFilters from '../components/interior/FurnitureFilters';
 import { EmptyState, LoadError } from '../components/dashboard/DashboardUI';
 import FilterDrawer from '../components/ui/FilterDrawer';
 import { CubeIcon, SearchIcon, SlidersIcon } from '../components/ui/Icons';
+import { useAddBundle } from '../hooks/useAddBundle';
 import { useAddToCart } from '../hooks/useAddToCart';
+import { useBundles } from '../hooks/useBundles';
 import { useRatings } from '../hooks/useRatings';
 import { useCart } from '../context/CartContext';
 import { fetchShowroomProducts } from '../lib/furniture';
@@ -33,6 +36,8 @@ export default function FurnitureCatalog() {
   const active = furnitureFilterCount(filters);
   const { sync } = useCart();
   const addToCart = useAddToCart();
+  const addBundle = useAddBundle();
+  const bundles = useBundles();
   const { ratings } = useRatings();
   const [products, setProducts] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -92,6 +97,19 @@ export default function FurnitureCatalog() {
           </Link>
         </div>
       </section>
+
+      {/* only on the untouched catalogue: a search is about single pieces */}
+      {bundles.length > 0 && active === 0 && !filters.q && (
+        <section id="bundles" className="container-lux scroll-mt-28 pt-8 lg:pt-12">
+          <h2 className="text-2xl sm:text-3xl">{t('bundles.title')}</h2>
+          <p className="mt-2 max-w-xl text-sm text-ink-soft">{t('bundles.subtitle')}</p>
+          <div className="-mx-5 mt-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
+            {bundles.map((b) => (
+              <BundleCard key={b.id} bundle={b} onAdd={addBundle} className="w-[min(19rem,82vw)] shrink-0 snap-start sm:w-[22rem] lg:w-auto" />
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="container-lux grid gap-10 py-8 lg:grid-cols-[17.5rem_1fr] lg:py-12">
         <aside className="hidden lg:block">

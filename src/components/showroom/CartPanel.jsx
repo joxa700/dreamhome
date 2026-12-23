@@ -32,7 +32,7 @@ export function Drawer({ open, onClose, label, children, wide = false }) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="absolute inset-0 z-50 flex items-end justify-end bg-black/25 backdrop-blur-[2px] sm:items-stretch"
+          className="pointer-events-auto absolute inset-0 z-50 flex items-end justify-end bg-black/25 backdrop-blur-[2px] sm:items-stretch"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -138,7 +138,8 @@ export function VariantTag({ variant, lng, className = '' }) {
   );
 }
 
-export default function CartPanel({ open, onClose, onCheckout }) {
+/** `page`: opened from the catalogue, not from the 3D hall (no kiosk to walk to). */
+export default function CartPanel({ open, onClose, onCheckout, page = false }) {
   const { t, i18n } = useTranslation();
   const lng = i18n.resolvedLanguage;
   const { lines, count, total, setQty, remove } = useCart();
@@ -158,9 +159,9 @@ export default function CartPanel({ open, onClose, onCheckout }) {
             <BagIcon className="h-6 w-6" />
           </span>
           <p className="mt-5 font-serif text-xl text-ink">{t('interior.cart.empty.title')}</p>
-          <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink-soft">{t('interior.cart.empty.text')}</p>
+          <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink-soft">{t(page ? 'interior.cart.empty.textPage' : 'interior.cart.empty.text')}</p>
           <button type="button" onClick={onClose} className="btn btn-outline mt-7" data-autofocus>
-            {t('interior.cart.back')}
+            {t(page ? 'interior.cart.continue' : 'interior.cart.back')}
           </button>
         </div>
       ) : (
@@ -182,7 +183,7 @@ export default function CartPanel({ open, onClose, onCheckout }) {
                       src={l.thumbnail_url}
                       alt=""
                       showLabel={false}
-                      className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-xl bg-ivory"
+                      className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-xl furn-tile"
                       imgClassName="object-contain p-1"
                     />
                     <div className="min-w-0 flex-1">
@@ -226,7 +227,7 @@ export default function CartPanel({ open, onClose, onCheckout }) {
             </div>
             <p className="mt-1 text-xs text-muted">{t('interior.cart.priceNote')}</p>
             <button type="button" onClick={onCheckout} className="btn btn-primary mt-4 w-full justify-center py-3.5" data-autofocus>
-              {t('interior.cart.toKiosk')}
+              {t(page ? 'interior.kiosk.open' : 'interior.cart.toKiosk')}
               <ArrowRightIcon className="h-4 w-4" />
             </button>
           </div>

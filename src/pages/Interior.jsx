@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { buildItems, KIOSK_ID, kioskViewpoint, viewpoint } from '../components/showroom/layout';
@@ -9,7 +9,7 @@ import ProductModal from '../components/showroom/ProductModal';
 import CartPanel from '../components/showroom/CartPanel';
 import CheckoutPanel from '../components/showroom/CheckoutPanel';
 import { initialQuality, saveQuality, savedQuality } from '../components/tour/quality';
-import { BagIcon, BoltIcon, ChevronLeftIcon, CubeIcon, DiamondIcon, MapIcon, SearchIcon } from '../components/ui/Icons';
+import { BagIcon, BoltIcon, ChevronLeftIcon, CubeIcon, DiamondIcon, GridIcon, MapIcon, SearchIcon } from '../components/ui/Icons';
 import { useToast } from '../components/ui/Toast';
 import { useCart } from '../context/CartContext';
 import { fetchShowroomProducts, localized } from '../lib/furniture';
@@ -185,8 +185,13 @@ export default function Interior() {
     if (document.pointerLockElement) document.exitPointerLock?.();
   };
 
+  // /interior?product=<id> (from a product page): walk straight to that piece.
+  const [params] = useSearchParams();
+  const wanted = params.get('product');
   const enter = () => {
     setEntered(true);
+    const item = byId.get(wanted);
+    if (item) rig.goTo = viewpoint(item.place);
     lock();
     setHint(true);
   };
@@ -378,6 +383,12 @@ export default function Interior() {
     [t, cart.count, cart.total, touch]
   );
 
+  const catalog = (
+    <Link to="/interior/catalog" className="btn btn-primary">
+      <GridIcon className="h-4 w-4" />
+      {t('interior.catalog.open')}
+    </Link>
+  );
   const home = (
     <Link to="/" className="btn btn-outline">
       <ChevronLeftIcon className="h-4 w-4" />
@@ -388,6 +399,7 @@ export default function Interior() {
   if (!webgl) {
     return (
       <Message title={t('interior.showroom.noWebgl.title')} text={t('interior.showroom.noWebgl.text')}>
+        {catalog}
         {home}
       </Message>
     );
@@ -663,8 +675,11 @@ export default function Interior() {
                   <button type="button" onClick={entered ? lock : enter} className="btn btn-primary px-8">
                     {entered ? t('interior.showroom.resume') : t('interior.showroom.enter')}
                   </button>
+                  <Link to="/interior/catalog" className="btn btn-outline">
+                    {t('interior.catalog.open')}
+                  </Link>
                   {entered && (
-                    <Link to="/" className="btn btn-outline">
+                    <Link to="/" className="btn btn-ghost">
                       {t('interior.showroom.exit')}
                     </Link>
                   )}

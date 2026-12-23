@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { isMissingSchema } from './dbErrors';
 import { storagePath } from './listings';
 
 /*
@@ -91,6 +92,14 @@ export async function fetchShowroomProducts() {
   return (data ?? []).filter((p) => ZONES.includes(p.zone) && SLOTS.includes(p.slot) && p.model_url);
 }
 
+/** One product for its page; null when it does not exist or is not on sale. */
+export async function fetchProduct(id) {
+  const { data, error } = await supabase.from('furniture_products').select('*').eq('id', id).maybeSingle();
+  if (error?.code === '22P02') return null; // not a uuid
+  if (error) throw error;
+  return data;
+}
+
 /* -------------------------------------------------------------- files */
 
 /** A GLB starts with the ASCII magic "glTF". */
@@ -132,10 +141,14 @@ async function removeFiles(urls) {
 
 /* -------------------------------------------------------------- write */
 
+// Columns of migration 013: a database without them still saves the rest.
+const withoutFilterFields = ({ category, colors, ...rest }) => rest;
+
 /**
  * Creates or updates a product.
  * `modelFile` / `thumbFile` (File or Blob) replace the current files; the old
  * ones are removed from the bucket only after the row is saved.
+ * `partial` in the answer: the database has no category / colors yet (013).
  */
 export async function saveFurniture({ id, row, modelFile, thumbFile, original, onStep }) {
   const productId = id ?? uuid();
@@ -154,17 +167,23 @@ export async function saveFurniture({ id, row, modelFile, thumbFile, original, o
       uploaded.push(patch.thumbnail_url);
     }
     onStep?.('save');
-    const query = id
-      ? supabase.from('furniture_products').update(patch).eq('id', id)
-      : supabase.from('furniture_products').insert({ ...patch, id: productId });
-    const { data, error } = await query.select('*').single();
+    const write = (values) =>
+      (id
+        ? supabase.from('furniture_products').update(values).eq('id', id)
+        : supabase.from('furniture_products').insert({ ...values, id: productId })
+      )
+        .select('*')
+        .single();
+    let { data, error } = await write(patch);
+    const partial = isMissingSchema(error);
+    if (partial) ({ data, error } = await write(withoutFilterFields(patch)));
     if (error) throw toError(error);
 
     const stale = [];
     if (modelFile && original?.model_url) stale.push(original.model_url);
     if (thumbFile && original?.thumbnail_url) stale.push(original.thumbnail_url);
     await removeFiles(stale).catch(() => {});
-    return data;
+    return { ...data, partial };
   } catch (err) {
     // Nothing points at the new files: do not leave them in the bucket.
     await removeFiles(uploaded).catch(() => {});

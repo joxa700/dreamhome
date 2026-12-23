@@ -483,7 +483,9 @@
         "zone": "Zone",
         "slot": "Showroom spot",
         "active": "Show on the site",
-        "thumbnail": "Thumbnail"
+        "thumbnail": "Thumbnail",
+        "category": "Category",
+        "colors": "Original colour"
       },
       "placeholders": {
         "name_uz": "Masalan, Chesterfield divani",
@@ -527,7 +529,8 @@
         "variantMaterialUnnamed": "(unnamed material)",
         "variantMaterialGlass": "glass / light",
         "variantMaterialHint": "For a sofa, for example, only the upholstery (fabric or leather): the legs and frame keep their own colour.",
-        "variantMaterialNoModel": "The list appears once the 3D model has loaded."
+        "variantMaterialNoModel": "The list appears once the 3D model has loaded.",
+        "colorsHint": "Used by the colour filter in the catalogue. Colour variants are added to the filter on their own."
       },
       "variant": {
         "add": "Add colour",
@@ -550,7 +553,8 @@
         "deleted": "Product deleted",
         "activated": "Product is live on the site",
         "deactivated": "Product hidden from the site",
-        "snapshot": "Image taken from the 3D view"
+        "snapshot": "Image taken from the 3D view",
+        "partial": "Saved, but without category and colour: run migration 013"
       },
       "errors": {
         "fix": "Fill in the marked fields",
@@ -567,7 +571,8 @@
         "thumbRequired": "A thumbnail is needed: take one from the 3D view or upload an image",
         "thumbType": "JPG, PNG or WebP images only",
         "thumbSize": "The image must be {{mb}} MB or less",
-        "variant": "Fill in the colour code and the name in all three languages"
+        "variant": "Fill in the colour code and the name in all three languages",
+        "category": "Choose a category"
       }
     },
     "orders": {
@@ -1402,8 +1407,10 @@
       "full": "The cart holds up to 20 different items",
       "empty": {
         "title": "Your cart is empty",
-        "text": "Walk up to a piece, press E and choose “Add to cart” in its card"
-      }
+        "text": "Walk up to a piece, press E and choose “Add to cart” in its card",
+        "textPage": "Pick furniture in the catalogue and add it to the cart."
+      },
+      "continue": "Continue shopping"
     },
     "kiosk": {
       "title": "Smart kiosk",
@@ -1452,6 +1459,51 @@
         "total_other": "Total, {{count}} pcs",
         "thanks": "Thank you for your purchase!"
       }
+    },
+    "catalog": {
+      "title": "Furniture catalogue",
+      "subtitle": "Everything in the showroom as one list: find it by name, price, colour or material.",
+      "open": "Open the catalogue",
+      "toShowroom": "3D showroom",
+      "search": "Search by name",
+      "category": "Category",
+      "all": "All",
+      "price": "Price, UZS",
+      "from": "From",
+      "to": "To",
+      "color": "Colour",
+      "material": "Material",
+      "sortDefault": "By room",
+      "results_one": "{{count}} item",
+      "results_other": "{{count}} items",
+      "addOne": "Add {{name}} to the cart"
+    },
+    "categories": {
+      "sofa": "Sofas and poufs",
+      "chair": "Chairs",
+      "table": "Tables",
+      "bed": "Beds",
+      "storage": "Storage",
+      "lighting": "Lighting",
+      "decor": "Decor"
+    },
+    "colors": {
+      "white": "White",
+      "beige": "Beige",
+      "brown": "Brown",
+      "grey": "Grey",
+      "black": "Black",
+      "gold": "Gold",
+      "orange": "Orange",
+      "red": "Red",
+      "pink": "Pink",
+      "green": "Green",
+      "blue": "Blue"
+    },
+    "product": {
+      "notFound": "Product not found",
+      "notFoundText": "It is no longer on sale or the link is wrong. Pick another one in the catalogue.",
+      "inShowroom": "See it in the 3D showroom"
     }
   },
   "viewings": {
@@ -1514,7 +1566,7 @@
     "mine": {
       "title": "My orders",
       "subtitle": "Furniture you ordered from DREAMHOME Interior and where each order stands",
-      "browse": "Open the showroom",
+      "browse": "Open the catalogue",
       "cancelled": "This order was cancelled. If you have a question, write to us from the Contact page.",
       "empty": {
         "title": "No orders yet",

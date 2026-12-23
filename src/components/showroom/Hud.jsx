@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import ImageWithFallback from '../ui/ImageWithFallback';
-import { CloseIcon, MouseIcon, ReceiptIcon, SearchIcon } from '../ui/Icons';
+import FurnitureFilters from '../interior/FurnitureFilters';
+import { CloseIcon, MouseIcon, ReceiptIcon, SearchIcon, SlidersIcon } from '../ui/Icons';
 import { DOOR, HALL, KIOSK, PARTITIONS, ZONE_IDS, ZONES } from './layout';
 import { localized, parseMaterials } from '../../lib/furniture';
+import { EMPTY_FURNITURE_FILTERS, filterFurniture, furnitureFilterCount, furnitureOptions, FURNITURE_SORTS } from '../../utils/furnitureFilters';
 import { formatUzs } from '../../utils/format';
 import { EASE_LUX } from '../Page';
 
@@ -202,7 +204,7 @@ export function FocusCard({ product, touch, onInspect }) {
             src={product.thumbnail_url}
             alt=""
             showLabel={false}
-            className="h-16 w-16 shrink-0 rounded-xl bg-ivory sm:h-[4.5rem] sm:w-[4.5rem]"
+            className="h-16 w-16 shrink-0 rounded-xl furn-tile sm:h-[4.5rem] sm:w-[4.5rem]"
             imgClassName="object-contain p-1"
           />
           {(() => {
@@ -280,22 +282,22 @@ export function KioskCard({ show, count, total, touch, onOpen }) {
 export function SearchPanel({ open, items, onClose, onGo }) {
   const { t, i18n } = useTranslation();
   const lng = i18n.resolvedLanguage;
-  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState(EMPTY_FURNITURE_FILTERS);
+  const [expanded, setExpanded] = useState(false);
   const input = useRef(null);
 
-  // A fresh query every time the panel opens.
+  // A fresh search every time the panel opens.
   useEffect(() => {
-    if (!open) setQuery('');
+    if (open) return;
+    setFilters(EMPTY_FURNITURE_FILTERS);
+    setExpanded(false);
   }, [open]);
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = items.filter((i) => i.product);
-    if (!q) return list;
-    return list.filter(({ product: p, zone }) =>
-      [p.name_uz, p.name_ru, p.name_en, t(`interior.zones.${zone}`)].some((s) => String(s ?? '').toLowerCase().includes(q))
-    );
-  }, [items, query, t]);
+  const products = useMemo(() => items.filter((i) => i.product).map((i) => i.product), [items]);
+  const options = useMemo(() => furnitureOptions(products), [products]);
+  const results = useMemo(() => filterFurniture(products, filters, (p) => [t(`interior.zones.${p.zone}`)]), [products, filters, t]);
+  const active = furnitureFilterCount(filters);
+  const update = (patch) => setFilters((f) => ({ ...f, ...patch }));
 
   return (
     <AnimatePresence>
@@ -329,9 +331,9 @@ export function SearchPanel({ open, items, onClose, onGo }) {
                 ref={input}
                 autoFocus
                 type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && results[0] && onGo(results[0].product)}
+                value={filters.q}
+                onChange={(e) => update({ q: e.target.value })}
+                onKeyDown={(e) => e.key === 'Enter' && results[0] && onGo(results[0])}
                 placeholder={t('interior.showroom.search.placeholder')}
                 className="min-w-0 flex-1 bg-transparent py-1.5 text-base text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
               />
@@ -344,34 +346,67 @@ export function SearchPanel({ open, items, onClose, onGo }) {
                 <CloseIcon className="h-4 w-4" />
               </button>
             </div>
-            <ul className="flex-1 overflow-y-auto p-2">
-              {results.map(({ key, zone, product }) => {
-                const f = productFacts(product, t, lng);
-                return (
-                  <li key={key}>
-                    <button
-                      type="button"
-                      onClick={() => onGo(product)}
-                      className="flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-ivory focus-visible:bg-ivory"
-                    >
-                      <ImageWithFallback
-                        src={product.thumbnail_url}
-                        alt=""
-                        showLabel={false}
-                        className="h-12 w-12 shrink-0 rounded-lg bg-ivory"
-                        imgClassName="object-contain p-0.5"
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm text-ink">{f.name}</span>
-                        <span className="block truncate text-xs text-muted">{t(`interior.zones.${zone}`)}</span>
-                      </span>
-                      <span className="shrink-0 text-xs font-medium text-ink tabular-nums">{f.price}</span>
-                    </button>
-                  </li>
-                );
-              })}
-              {results.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted">{t('interior.showroom.search.empty')}</li>}
-            </ul>
+            <div className="flex items-center gap-2 border-b border-beige px-4 py-2.5">
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((v) => !v)}
+                className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors ${
+                  expanded || active ? 'border-ink bg-ink text-on-ink' : 'border-beige-dark text-ink-soft hover:border-ink/50'
+                }`}
+              >
+                <SlidersIcon className="h-4 w-4" />
+                {t('catalog.filters.title')}
+                {active > 0 && ` · ${active}`}
+              </button>
+              <select
+                aria-label={t('catalog.sort.label')}
+                value={filters.sort}
+                onChange={(e) => update({ sort: e.target.value })}
+                className="input-lux ml-auto w-auto min-w-0 px-3 py-2 text-xs"
+              >
+                {FURNITURE_SORTS.map((s) => (
+                  <option key={s} value={s}>
+                    {t(s === 'default' ? 'interior.catalog.sortDefault' : `catalog.sort.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+              {expanded && (
+                <div className="border-b border-beige bg-ivory/60 p-4">
+                  <FurnitureFilters filters={filters} options={options} onChange={update} />
+                </div>
+              )}
+              <ul className="p-2">
+                {results.map((product) => {
+                  const f = productFacts(product, t, lng);
+                  return (
+                    <li key={product.id}>
+                      <button
+                        type="button"
+                        onClick={() => onGo(product)}
+                        className="flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-ivory focus-visible:bg-ivory"
+                      >
+                        <ImageWithFallback
+                          src={product.thumbnail_url}
+                          alt=""
+                          showLabel={false}
+                          className="h-12 w-12 shrink-0 rounded-lg furn-tile"
+                          imgClassName="object-contain p-0.5"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm text-ink">{f.name}</span>
+                          <span className="block truncate text-xs text-muted">{t(`interior.zones.${product.zone}`)}</span>
+                        </span>
+                        <span className="shrink-0 text-xs font-medium text-ink tabular-nums">{f.price}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+                {results.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted">{t('interior.showroom.search.empty')}</li>}
+              </ul>
+            </div>
             <p className="border-t border-beige px-4 py-2.5 text-[0.7rem] text-muted">{t('interior.showroom.search.hint')}</p>
           </motion.div>
         </motion.div>

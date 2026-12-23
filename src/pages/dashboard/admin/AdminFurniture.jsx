@@ -273,7 +273,10 @@ export default function AdminFurniture() {
                           </span>
                         </Link>
                       </td>
-                      <td className="px-3 py-3 text-ink-soft">{t(`interior.zones.${p.zone}`)}</td>
+                      <td className="px-3 py-3 text-ink-soft">
+                        {t(`interior.zones.${p.zone}`)}
+                        {p.category && <span className="block text-xs text-muted">{t(`interior.categories.${p.category}`)}</span>}
+                      </td>
                       <td className="px-3 py-3 text-center tabular-nums">{p.slot}</td>
                       <td className="px-3 py-3 text-right whitespace-nowrap tabular-nums">{formatUzs(p.price_uzs, t)}</td>
                       <td className="px-3 py-3">

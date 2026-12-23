@@ -22,6 +22,7 @@ import {
   THUMB_MAX_MB,
   ZONES,
 } from '../../../lib/furniture';
+import { CATEGORIES, COLOR_CODES, COLOR_FAMILIES } from '../../../utils/furnitureFilters';
 import { groupDigits } from '../../../utils/format';
 
 // three.js and the preview scene load only when this form is opened.
@@ -42,6 +43,8 @@ const EMPTY = {
   description_ru: '',
   description_en: '',
   price: '',
+  category: null,
+  colors: [],
   materials: [],
   width: '',
   depth: '',
@@ -61,6 +64,8 @@ const fromProduct = (p) => ({
   description_ru: p.description_ru ?? '',
   description_en: p.description_en ?? '',
   price: p.price_uzs ? String(p.price_uzs) : '',
+  category: p.category ?? null,
+  colors: p.colors ?? [],
   materials: parseMaterials(p.material),
   width: p.width_cm ? String(p.width_cm) : '',
   depth: p.depth_cm ? String(p.depth_cm) : '',
@@ -83,6 +88,7 @@ function validate(form, { hasModel, modelBroken, hasThumb, takenBy }) {
   const price = Number(form.price);
   if (!form.price) e.price = 'validation.required';
   else if (!Number.isInteger(price) || price <= 0 || price > PRICE_MAX) e.price = 'admin.furniture.errors.price';
+  if (!form.category) e.category = 'admin.furniture.errors.category';
   ['width', 'depth', 'height'].forEach((k) => {
     const n = Number(form[k]);
     if (!form[k]) e[k] = 'validation.required';
@@ -131,6 +137,21 @@ function ErrorText({ error }) {
     <p role="alert" className="mt-1.5 text-[0.8rem] text-[#b4483c]">
       {t(error)}
     </p>
+  );
+}
+
+function PickChip({ on, onClick, children }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
+        on ? 'border-ink bg-ink text-on-ink' : 'border-beige-dark text-ink-soft hover:border-ink hover:text-ink'
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -314,6 +335,8 @@ export default function FurnitureForm() {
       description_ru: form.description_ru.trim() || null,
       description_en: form.description_en.trim() || null,
       price_uzs: Number(form.price),
+      category: form.category,
+      colors: form.colors,
       material: form.materials.join(',') || null,
       width_cm: Number(form.width),
       depth_cm: Number(form.depth),
@@ -331,8 +354,8 @@ export default function FurnitureForm() {
     };
 
     try {
-      await saveFurniture({ id: isEdit ? id : null, row, modelFile, thumbFile, original, onStep: setSaving });
-      toast.show(t(isEdit ? 'admin.furniture.toast.updated' : 'admin.furniture.toast.created'));
+      const saved = await saveFurniture({ id: isEdit ? id : null, row, modelFile, thumbFile, original, onStep: setSaving });
+      toast.show(t(saved.partial ? 'admin.furniture.toast.partial' : isEdit ? 'admin.furniture.toast.updated' : 'admin.furniture.toast.created'));
       navigate('/admin/furniture', { replace: true });
     } catch (error) {
       setSaving(null);
@@ -480,6 +503,37 @@ export default function FurnitureForm() {
               ))}
             </div>
           </div>
+
+          <fieldset id="f-category" data-field="category" className="mt-6 scroll-mt-28">
+            <legend className="mb-3 text-sm font-medium text-ink-soft">{t('admin.furniture.fields.category')}</legend>
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES.map((c) => (
+                <PickChip key={c} on={form.category === c} onClick={() => set('category')(c)}>
+                  {t(`interior.categories.${c}`)}
+                </PickChip>
+              ))}
+            </div>
+            <ErrorText error={err('category')} />
+          </fieldset>
+
+          <fieldset className="mt-6">
+            <legend className="mb-3 flex w-full items-baseline justify-between text-sm font-medium text-ink-soft">
+              {t('admin.furniture.fields.colors')}
+              <span className="text-xs font-normal text-muted">{t('admin.furniture.optional')}</span>
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {COLOR_CODES.map((c) => {
+                const on = form.colors.includes(c);
+                return (
+                  <PickChip key={c} on={on} onClick={() => set('colors')(on ? form.colors.filter((x) => x !== c) : [...form.colors, c])}>
+                    <span className="h-3.5 w-3.5 rounded-full border border-black/15 ring-1 ring-white/20" style={{ backgroundColor: COLOR_FAMILIES[c] }} aria-hidden />
+                    {t(`interior.colors.${c}`)}
+                  </PickChip>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-muted">{t('admin.furniture.form.colorsHint')}</p>
+          </fieldset>
 
           <fieldset className="mt-6">
             <legend className="mb-3 flex w-full items-baseline justify-between text-sm font-medium text-ink-soft">

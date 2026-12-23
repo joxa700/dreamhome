@@ -45,7 +45,7 @@ export default function MyOrders({ role }) {
           title={t(items ? 'orders.mine.empty.title' : 'orders.mine.notReady.title')}
           text={t(items ? 'orders.mine.empty.text' : 'orders.mine.notReady.text')}
           action={
-            <Link to="/interior" className="btn btn-primary">
+            <Link to="/interior/catalog" className="btn btn-primary">
               {t('orders.mine.browse')}
             </Link>
           }

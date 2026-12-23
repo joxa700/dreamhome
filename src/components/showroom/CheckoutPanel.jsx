@@ -125,7 +125,8 @@ function Receipt({ order, lng }) {
   );
 }
 
-export default function CheckoutPanel({ open, onClose, onOrdered }) {
+/** `page`: opened from the catalogue, not from the kiosk in the 3D hall. */
+export default function CheckoutPanel({ open, onClose, onOrdered, page = false }) {
   const { t, i18n } = useTranslation();
   const lng = i18n.resolvedLanguage;
   const toast = useToast();
@@ -215,7 +216,7 @@ export default function CheckoutPanel({ open, onClose, onOrdered }) {
   return (
     <Drawer open={open} onClose={onClose} label={t('interior.checkout.title')} wide>
       <DrawerHeader
-        eyebrow={t('interior.kiosk.title')}
+        eyebrow={t(page ? 'interior.brand' : 'interior.kiosk.title')}
         title={order ? t('interior.checkout.done.title') : t('interior.checkout.title')}
         onClose={onClose}
       />
@@ -242,7 +243,7 @@ export default function CheckoutPanel({ open, onClose, onOrdered }) {
                 <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-ink-soft">{t('interior.checkout.done.text')}</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <button type="button" onClick={onClose} className="btn btn-primary" data-autofocus>
-                    {t('interior.checkout.done.back')}
+                    {t(page ? 'interior.cart.continue' : 'interior.checkout.done.back')}
                   </button>
                   <Link to={`/${profile?.role ?? 'buyer'}/orders`} className="btn btn-outline">
                     {t(profile?.role === 'admin' ? 'admin.orders.title' : 'orders.mine.title')}
@@ -256,9 +257,9 @@ export default function CheckoutPanel({ open, onClose, onOrdered }) {
                 <BagIcon className="h-6 w-6" />
               </span>
               <p className="mt-5 font-serif text-xl text-ink">{t('interior.checkout.empty.title')}</p>
-              <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink-soft">{t('interior.checkout.empty.text')}</p>
+              <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink-soft">{t(page ? 'interior.cart.empty.textPage' : 'interior.checkout.empty.text')}</p>
               <button type="button" onClick={onClose} className="btn btn-outline mt-7" data-autofocus>
-                {t('interior.cart.back')}
+                {t(page ? 'interior.cart.continue' : 'interior.cart.back')}
               </button>
             </motion.div>
           ) : (

@@ -42,6 +42,8 @@ const ViewingsPage = lazy(() => import('./pages/dashboard/ViewingsPage'));
 // The 3D tour (and three.js with it) never enters the main bundle.
 const PropertyTour = lazy(() => import('./pages/PropertyTour'));
 // The Interior showroom: its scene chunk (three.js) loads from inside the page.
+const FurnitureCatalog = lazy(() => import('./pages/FurnitureCatalog'));
+const FurnitureProduct = lazy(() => import('./pages/FurnitureProduct'));
 const Interior = lazy(() => import('./pages/Interior'));
 // About carries the calculator, the map and the scroll story: loaded on demand.
 const About = lazy(() => import('./pages/About'));
@@ -129,6 +131,20 @@ export default function App() {
               </Suspense>
             }
           />
+          {[
+            ['interior/catalog', FurnitureCatalog],
+            ['interior/products/:id', FurnitureProduct],
+          ].map(([path, Screen]) => (
+            <Route
+              key={path}
+              path={path}
+              element={
+                <Suspense fallback={<Spinner fullPage />}>
+                  <Screen />
+                </Suspense>
+              }
+            />
+          ))}
           <Route path="contact" element={<Contact />} />
 
           {/* Dashboards (role-protected) */}

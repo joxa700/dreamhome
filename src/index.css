@@ -225,6 +225,14 @@ html.dark .theme-light {
     background-color: #8a3a30;
   }
 
+  /* Behind cut-out furniture photos: light in both themes, black leather must stay readable. */
+  .furn-tile {
+    background: linear-gradient(180deg, #faf8f3, #ece4d6);
+  }
+  html.dark .furn-tile {
+    background: linear-gradient(180deg, #d6cdbe, #b9ae9b);
+  }
+
   /* Lifts 2px on hover — for linked cards and stat tiles. */
   .card-hover {
     transition:

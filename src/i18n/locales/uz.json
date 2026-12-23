@@ -483,7 +483,9 @@
         "zone": "Zona",
         "slot": "Shourumdagi joy",
         "active": "Saytda ko'rsatish",
-        "thumbnail": "Kichik rasm"
+        "thumbnail": "Kichik rasm",
+        "category": "Kategoriya",
+        "colors": "Asl rangi"
       },
       "placeholders": {
         "name_uz": "Masalan, Chesterfield divani",
@@ -527,7 +529,8 @@
         "variantMaterialUnnamed": "(nomsiz material)",
         "variantMaterialGlass": "shisha / chiroq",
         "variantMaterialHint": "Masalan, divan uchun faqat qoplama (mato yoki teri) — oyoqlar va karkas o'z rangida qoladi.",
-        "variantMaterialNoModel": "Ro'yxat 3D model yuklangandan keyin chiqadi."
+        "variantMaterialNoModel": "Ro'yxat 3D model yuklangandan keyin chiqadi.",
+        "colorsHint": "Katalogdagi rang filtri uchun. Rang variantlari filtrga o'zi qo'shiladi."
       },
       "variant": {
         "add": "Rang qo'shish",
@@ -550,7 +553,8 @@
         "deleted": "Jihoz o'chirildi",
         "activated": "Jihoz saytda faol",
         "deactivated": "Jihoz saytdan yashirildi",
-        "snapshot": "Rasm 3D ko'rinishdan olindi"
+        "snapshot": "Rasm 3D ko'rinishdan olindi",
+        "partial": "Saqlandi, lekin kategoriya va rangsiz: 013 migratsiyasini ishga tushiring"
       },
       "errors": {
         "fix": "Belgilangan maydonlarni to'ldiring",
@@ -567,7 +571,8 @@
         "thumbRequired": "Kichik rasm kerak: 3D ko'rinishdan oling yoki yuklang",
         "thumbType": "Faqat JPG, PNG yoki WebP rasm",
         "thumbSize": "Rasm {{mb}} MB dan oshmasin",
-        "variant": "Rang kodi va uchala tildagi nomni to'ldiring"
+        "variant": "Rang kodi va uchala tildagi nomni to'ldiring",
+        "category": "Kategoriyani tanlang"
       }
     },
     "orders": {
@@ -1401,8 +1406,10 @@
       "full": "Savatga 20 xildan ortiq jihoz qo'shib bo'lmaydi",
       "empty": {
         "title": "Savat bo'sh",
-        "text": "Jihozga yaqinlashing, E bosing va ko'rish oynasida «Savatga»ni tanlang"
-      }
+        "text": "Jihozga yaqinlashing, E bosing va ko'rish oynasida «Savatga»ni tanlang",
+        "textPage": "Katalogdan jihoz tanlab, savatga qo'shing."
+      },
+      "continue": "Xaridni davom ettirish"
     },
     "kiosk": {
       "title": "Aqlli kassa",
@@ -1448,6 +1455,51 @@
         "total": "Jami, {{count}} dona",
         "thanks": "Xaridingiz uchun rahmat!"
       }
+    },
+    "catalog": {
+      "title": "Mebel katalogi",
+      "subtitle": "Shourumdagi barcha jihozlar bitta ro'yxatda: nomi, narxi, rangi va materiali bo'yicha toping.",
+      "open": "Katalogni ochish",
+      "toShowroom": "3D shourum",
+      "search": "Jihoz nomi bo'yicha qidirish",
+      "category": "Kategoriya",
+      "all": "Hammasi",
+      "price": "Narx, so'm",
+      "from": "Dan",
+      "to": "Gacha",
+      "color": "Rang",
+      "material": "Material",
+      "sortDefault": "Xonalar bo'yicha",
+      "results_one": "{{count}} ta jihoz",
+      "results_other": "{{count}} ta jihoz",
+      "addOne": "{{name}} — savatga qo'shish"
+    },
+    "categories": {
+      "sofa": "Divan va pufiklar",
+      "chair": "Kreslo va stullar",
+      "table": "Stollar",
+      "bed": "Karavotlar",
+      "storage": "Javon va tumbalar",
+      "lighting": "Chiroqlar",
+      "decor": "Dekor"
+    },
+    "colors": {
+      "white": "Oq",
+      "beige": "Bej",
+      "brown": "Jigarrang",
+      "grey": "Kulrang",
+      "black": "Qora",
+      "gold": "Oltin",
+      "orange": "To'q sariq",
+      "red": "Qizil",
+      "pink": "Pushti",
+      "green": "Yashil",
+      "blue": "Ko'k"
+    },
+    "product": {
+      "notFound": "Jihoz topilmadi",
+      "notFoundText": "U sotuvdan olingan yoki havola noto'g'ri. Katalogdan boshqasini tanlang.",
+      "inShowroom": "3D shourumda ko'rish"
     }
   },
   "viewings": {
@@ -1510,7 +1562,7 @@
     "mine": {
       "title": "Mening buyurtmalarim",
       "subtitle": "DREAMHOME Interior'dan buyurtma qilgan jihozlaringiz va ularning holati",
-      "browse": "Shourumni ochish",
+      "browse": "Katalogni ochish",
       "cancelled": "Buyurtma bekor qilingan. Savolingiz bo'lsa, «Aloqa» sahifasidan yozing.",
       "empty": {
         "title": "Hozircha buyurtma yo'q",

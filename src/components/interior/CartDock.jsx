@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
+import CartPanel from '../showroom/CartPanel';
+import CheckoutPanel from '../showroom/CheckoutPanel';
+import { BagIcon } from '../ui/Icons';
+import { useCart } from '../../context/CartContext';
+import { formatUzs } from '../../utils/format';
+
+/*
+ * The Interior cart outside the 3D hall (catalogue, product page): a
+ * floating button and the showroom's own cart and checkout panels.
+ */
+export default function CartDock() {
+  const { t } = useTranslation();
+  const cart = useCart();
+  const [panel, setPanel] = useState(null); // null | 'cart' | 'checkout'
+
+  useEffect(() => {
+    if (!panel) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [panel]);
+
+  return createPortal(
+    <>
+      {cart.count > 0 && (
+        <button
+          type="button"
+          onClick={() => setPanel('cart')}
+          aria-label={t('interior.cart.open', { count: cart.count })}
+          style={{ bottom: 'calc(max(1.25rem, env(safe-area-inset-bottom)) + var(--dh-bottom-bar, 0px))' }}
+          className="btn btn-primary fixed right-4 z-40 py-3.5 pr-5 pl-4 shadow-xl shadow-black/20 sm:right-8"
+        >
+          <span className="relative">
+            <BagIcon className="h-5 w-5" />
+            <span key={cart.count} className="cart-bump absolute -top-2.5 -right-2.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[0.65rem] font-semibold text-white tabular-nums">
+              {cart.count}
+            </span>
+          </span>
+          <span className="ml-2 tabular-nums">{formatUzs(cart.total, t)}</span>
+        </button>
+      )}
+      <div className="pointer-events-none fixed inset-0 z-[95]">
+        <CartPanel page open={panel === 'cart'} onClose={() => setPanel(null)} onCheckout={() => setPanel('checkout')} />
+        <CheckoutPanel page open={panel === 'checkout'} onClose={() => setPanel(null)} />
+      </div>
+    </>,
+    document.body
+  );
+}

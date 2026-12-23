@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, MeshStandardMaterial, Object3D, Quaternion, SRGBColorSpace, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { getMaterials, pbr, worldUV } from '../tour/materials';
+import { FLOOR_TILE, floorMaterial } from './floor';
 import {
   CLERESTORY,
   DOOR,
@@ -16,7 +17,7 @@ import {
 } from './layout';
 
 /*
- * The showroom hall: microcement floor, white plaster walls, a clerestory
+ * The showroom hall: oak herringbone floor (floor.js), white plaster walls, a clerestory
  * band of glass along the north and south walls and full-height glass at
  * both ends of the aisle, black track lights, low partitions between the
  * vignettes, rugs, accent walls and hanging zone signs (the smart kiosk by
@@ -34,7 +35,7 @@ export function hallMaterials() {
   if (cache) return cache;
   const tour = getMaterials();
   cache = {
-    floor: pbr('plaster', { color: '#a8a39a', roughness: 0.5, normalScale: 0.15, aoMapIntensity: 0.5, envMapIntensity: 1.1 }),
+    floor: floorMaterial(),
     wall: pbr('plaster', {
       color: '#f5f2ec',
       roughness: 1,
@@ -143,7 +144,7 @@ function shellGeometry() {
   }
 
   return {
-    floor: worldUV(box(0, W, -0.1, 0, 0, D), 3),
+    floor: worldUV(box(0, W, -0.1, 0, 0, D), FLOOR_TILE),
     ceiling: worldUV(box(-T, W + T, H, H + 0.12, -T, D + T), 2.4),
     wall: merge(wall, 2.4),
     frame: merge(frame),

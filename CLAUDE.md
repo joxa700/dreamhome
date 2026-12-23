@@ -55,7 +55,7 @@ src/
     interior/             ProductView (360° + rang + soni — shourum modali va mahsulot sahifasi uchun umumiy), FurnitureCard, BundleCard (+ DiscountTag, OldPrice), FurnitureFilters
                           (katalog va shourum qidiruvi uchun), CartDock (shourumdan tashqarida suzuvchi savat tugmasi + savat/kassa panellari), ModelPreview (admin formasidagi GLB ko'rish, lazy chunk, `ref.snapshot()` → WebP)
     showroom/             DREAMHOME Interior 3D shourumi: layout.js (zal rejasi, zonalar, SLOT_CONFIG, placement, to'qnashuvlar —
-                          three'siz), rig.js (o'yinchi holati, page ↔ sahna), Hud (minixarita, fokus kartasi, qidiruv, joystik —
+                          three'siz), floor.js (pol materiali: och eman "archa" parket + oltin chiziqlar, shader), rig.js (o'yinchi holati, page ↔ sahna), Hud (minixarita, fokus kartasi, qidiruv, joystik —
                           three'siz), ProductModal (three'siz) + ProductViewer (360°, lazy), ShowroomCanvas, Hall, Products,
                           Player (WASD/pointer lock/touch, OBB to'qnashuv, nur bilan fokus), model.js (GLB nusxa, real o'lcham, rang),
                           dressingPlan.js (bezaklar rejasi, kolliderlar, orolcha, narx stendi joyi — three'siz),
@@ -84,6 +84,8 @@ public/furniture/         demo jihozlar: models/*.glb (meshopt + WebP), thumbs/*
 scripts/furniture-assets.mjs  demo GLB'larni Poly Haven'dan yuklab optimallashtiradi (deps package.json'da yo'q, fayl boshida yozilgan)
 scripts/furniture-built.mjs   o'zimiz modellagan 3 ta demo jihoz (karavot, tumba, oyna) → GLB (deps xuddi shunday)
 scripts/furniture-split.mjs   bitta materialli o'rindiqlarni (divan, pufik, stul, kreslo) "qoplama" + "karkas" materiallariga ajratadi
+scripts/showroom-floor.mjs    shourum polidagi "archa" parket teksturasini yig'adi (eman skanlari Poly Haven'dan, fayl boshida yozilgan)
+public/showroom/floor/    herringbone_{256,1024,2048}_*.webp — shourum poli (jami ~0.5 MB, CC0, manbasi public/CREDITS.md da)
 public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (ambientCG PBR, 128/512/1024 WebP),
                           env/ (HDRI + deraza ortidagi panorama), CREDITS.md — har bir asset manbasi (hammasi CC0)
   utils/                  format.js, validation.js (i18n kalit qaytaradi), propertyFilters.js, furnitureFilters.js (kategoriya/rang ro'yxatlari, `colorFamily(hex)`,
@@ -401,6 +403,11 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - "Interior" endi katalogni ochadi: `/interior` — katalog, `/interior/showroom` — 3D shourum, `/interior/catalog` → `/interior`. Shourum va rejalashtirgichdan chiqish — `/interior`
 - `FilterTabs` gorizontal surilmaydi, keyingi qatorga o'tadi (barcha dashboard sahifalarida)
 - Telefon: `+998 08…` kabi yo'q kodlar rad etiladi (zayavka, ko'rish, kassa, profil, xodim qo'shish formalari va `send-lead`; `create-staff` funksiyasining o'zi eski yumshoq tekshiruvda). `99 8xx…` raqamlarini formaga kiritib bo'lmasligi ham tuzatildi (`phoneDigits` ularni mamlakat kodi deb o'chirardi)
+
+**Day 21 — shourum poli (`Showroom herringbone floor`)**
+- Kulrang mikrotsement o'rniga och eman "archa" parket (taxta 60 × 12 sm), yo'lak chetlarida (z = 8 va 12 m) ikkita 16 mm oltin chiziq. Material — `showroom/floor.js`, tekstura — `scripts/showroom-floor.mjs`
+- 3,39 m li tayyor tekstura (160 taxta) + shader har taxtaga o'z tusini beradi, shuning uchun takror ko'rinmaydi. Taxta naqshi formulasi ikkala faylda bir xil bo'lishi shart. Chiziqlar ham shaderda (alohida mesh emas), uzoqda miltillamaydi
+- Rang tekstura emas, `floorMaterial()` dagi `color` bilan sozlanadi. Yoritish o'zgarmagan: devor va mebel ranglari oldingi bilan bir xil o'lchandi
 
 ## Ochiq ishlar
 

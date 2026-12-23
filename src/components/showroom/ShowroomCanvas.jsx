@@ -8,6 +8,7 @@ import Products, { disposeModels } from './Products';
 import Player from './Player';
 import Kiosk from './Kiosk';
 import Dressing, { DressingModels, disposeDressing } from './Dressing';
+import { loadFloor } from './floor';
 import { HALL, KIOSK_ID, KIOSK_TARGET, SPAWN, STATIC_COLLIDERS, ZONE_IDS, ZONES } from './layout';
 import { DRESSING_COLLIDERS, STAND_SIZE, aimPoints, featurePlacement, standPlace } from './dressingPlan';
 import { loadTextureSize } from '../tour/materials';
@@ -31,7 +32,7 @@ const Effects = lazy(() => import('../tour/Effects'));
 // Only the texture sets the hall and its dressing use.
 const SETS = ['plaster', 'carpet', 'lightOak', 'walnut', 'linen'];
 let preview = null;
-const previewTextures = () => (preview ??= loadTextureSize(128, 4, SETS));
+const previewTextures = () => (preview ??= Promise.all([loadTextureSize(128, 4, SETS), loadFloor(256, 4)]));
 
 // Zones in loading order: nearest to the entrance first.
 const ZONE_ORDER = [...ZONE_IDS].sort(
@@ -182,7 +183,10 @@ function TextureUpgrade({ ready, quality }) {
   useEffect(() => {
     if (!ready) return;
     const q = QUALITY[quality];
-    loadTextureSize(q.tex, Math.min(q.anisotropy, gl.capabilities.getMaxAnisotropy()), SETS);
+    const maxAniso = gl.capabilities.getMaxAnisotropy();
+    loadTextureSize(q.tex, Math.min(q.anisotropy, maxAniso), SETS);
+    // the floor is seen at a grazing angle: it needs twice the anisotropy
+    loadFloor(q.tex * 2, Math.min(q.anisotropy * 2, maxAniso));
   }, [ready, quality, gl]);
   return null;
 }

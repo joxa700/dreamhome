@@ -1,9 +1,8 @@
 import { supabase } from './supabase';
 import { storagePath } from './listings';
-import { ORDER_TYPE } from './leads';
 
 /*
- * DREAMHOME Interior — furniture catalogue (admin side) and furniture orders.
+ * DREAMHOME Interior — furniture catalogue (orders: lib/orders.js).
  * Products live in furniture_products (migration 006); RLS lets everyone
  * read active rows and only an admin write. Files go to the "furniture"
  * bucket under products/<product id>/. Demo products (seed 007) point at
@@ -202,27 +201,4 @@ export async function deleteFurniture(product) {
   } catch {
     throw new FurnitureError('files');
   }
-}
-
-/* ------------------------------------------------------------- orders */
-
-export async function fetchFurnitureOrders() {
-  const { data, error } = await supabase
-    .from('leads')
-    // '*': address arrives with migration 008; older databases still list their orders
-    .select('*')
-    .eq('type', ORDER_TYPE)
-    .order('created_at', { ascending: false });
-  if (error) throw error;
-  return data ?? [];
-}
-
-export async function fetchNewOrdersCount() {
-  const { count, error } = await supabase
-    .from('leads')
-    .select('id', { count: 'exact', head: true })
-    .eq('type', ORDER_TYPE)
-    .eq('status', 'new');
-  if (error) throw error;
-  return count ?? 0;
 }

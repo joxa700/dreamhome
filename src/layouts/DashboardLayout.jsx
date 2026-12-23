@@ -21,13 +21,14 @@ import { Avatar } from '../components/layout/UserMenu';
 import Spinner from '../components/ui/Spinner';
 import { fetchPendingCount, onPendingChange } from '../lib/listings';
 import { fetchNewLeadsCount, onLeadsChange } from '../lib/leads';
-import { fetchNewOrdersCount } from '../lib/furniture';
+import { fetchNewOrdersCount } from '../lib/orders';
 
 export const DASHBOARD_NAV = {
   buyer: [
     { to: '/buyer', key: 'overview', icon: GridIcon, end: true },
     { to: '/buyer/favorites', key: 'favorites', icon: HeartIcon },
     { to: '/buyer/recent', key: 'recent', icon: EyeIcon },
+    { to: '/buyer/orders', key: 'orders', icon: BagIcon },
     { to: '/buyer/viewings', key: 'viewings', icon: CalendarIcon },
     { to: '/compare', key: 'compare', icon: CompareIcon },
     { to: '/buyer/profile', key: 'profile', icon: SettingsIcon },
@@ -38,6 +39,7 @@ export const DASHBOARD_NAV = {
     { to: '/seller/properties/new', key: 'add', icon: PlusIcon },
     { to: '/seller/leads', key: 'leads', icon: MessageIcon, badge: 'leads' },
     { to: '/seller/viewings', key: 'viewings', icon: CalendarIcon },
+    { to: '/seller/orders', key: 'orders', icon: BagIcon },
     { to: '/seller/profile', key: 'profile', icon: SettingsIcon },
   ],
   admin: [

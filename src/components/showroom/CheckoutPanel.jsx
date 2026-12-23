@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Alert, SubmitButton, TextField } from '../ui/FormControls';
@@ -239,9 +240,14 @@ export default function CheckoutPanel({ open, onClose, onOrdered }) {
               >
                 <p className="font-serif text-2xl leading-snug text-ink">{t('interior.checkout.done.thanks')}</p>
                 <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-ink-soft">{t('interior.checkout.done.text')}</p>
-                <button type="button" onClick={onClose} className="btn btn-primary mt-6" data-autofocus>
-                  {t('interior.checkout.done.back')}
-                </button>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  <button type="button" onClick={onClose} className="btn btn-primary" data-autofocus>
+                    {t('interior.checkout.done.back')}
+                  </button>
+                  <Link to={`/${profile?.role ?? 'buyer'}/orders`} className="btn btn-outline">
+                    {t(profile?.role === 'admin' ? 'admin.orders.title' : 'orders.mine.title')}
+                  </Link>
+                </div>
               </motion.div>
             </motion.div>
           ) : lines.length === 0 ? (

@@ -239,7 +239,8 @@
         "recent": "Recently viewed",
         "compare": "Compare",
         "profile": "My profile",
-        "viewings": "My viewings"
+        "viewings": "My viewings",
+        "orders": "My orders"
       },
       "stats": {
         "favorites": "Favorite homes",
@@ -257,7 +258,8 @@
         "leads": "Leads",
         "settings": "Settings",
         "profile": "My profile",
-        "viewings": "Viewing requests"
+        "viewings": "Viewing requests",
+        "orders": "My orders"
       },
       "stats": {
         "active": "Active listings",
@@ -1493,6 +1495,35 @@
       "emptyBuyer": "Book a viewing on a listing page.",
       "emptyStaff": "No viewing requests yet.",
       "browse": "Browse listings"
+    }
+  },
+  "orders": {
+    "status": {
+      "accepted": "Accepted",
+      "assembling": "Being assembled",
+      "on_the_way": "On the way",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "statusLabel": "Order status",
+    "progress": "Order progress",
+    "toast": {
+      "status": "Order status: {{status}}",
+      "notReady": "The database has no order status column. Run migration 012."
+    },
+    "mine": {
+      "title": "My orders",
+      "subtitle": "Furniture you ordered from DREAMHOME Interior and where each order stands",
+      "browse": "Open the showroom",
+      "cancelled": "This order was cancelled. If you have a question, write to us from the Contact page.",
+      "empty": {
+        "title": "No orders yet",
+        "text": "Pick furniture in the showroom and place an order. Its status will show here."
+      },
+      "notReady": {
+        "title": "The order list is not switched on yet",
+        "text": "You can still place an order: a manager will contact you."
+      }
     }
   }
 }

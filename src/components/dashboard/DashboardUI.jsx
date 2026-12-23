@@ -126,7 +126,7 @@ export function FilterTabs({ tabs, value, onChange, label }) {
           }`}
         >
           {text}
-          {count != null && <span className={`text-xs ${value === key ? 'text-white/60' : 'text-muted'}`}>{count}</span>}
+          {count != null && <span className={`text-xs ${value === key ? 'text-on-ink/60' : 'text-muted'}`}>{count}</span>}
         </button>
       ))}
     </div>

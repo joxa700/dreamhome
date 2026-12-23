@@ -37,6 +37,7 @@ const AdminFurniture = lazy(() => import('./pages/dashboard/admin/AdminFurniture
 const FurnitureForm = lazy(() => import('./pages/dashboard/admin/FurnitureForm'));
 const AdminOrders = lazy(() => import('./pages/dashboard/admin/AdminOrders'));
 const LeadsPage = lazy(() => import('./pages/dashboard/LeadsPage'));
+const MyOrders = lazy(() => import('./pages/dashboard/MyOrders'));
 const ViewingsPage = lazy(() => import('./pages/dashboard/ViewingsPage'));
 // The 3D tour (and three.js with it) never enters the main bundle.
 const PropertyTour = lazy(() => import('./pages/PropertyTour'));
@@ -135,6 +136,7 @@ export default function App() {
             ['favorites', <BuyerFavorites />],
             ['recent', <BuyerRecent />],
             ['viewings', <ViewingsPage role="buyer" />],
+            ['orders', <MyOrders role="buyer" />],
             ['profile', <ProfilePage role="buyer" />],
             ['settings', <Navigate to="/buyer/profile" replace />],
           ])}
@@ -144,6 +146,7 @@ export default function App() {
             ['properties/:id/edit', <PropertyForm key="edit" />],
             ['leads', <LeadsPage role="seller" />],
             ['viewings', <ViewingsPage role="seller" />],
+            ['orders', <MyOrders role="seller" />],
             ['profile', <ProfilePage role="seller" />],
             ['settings', <Navigate to="/seller/profile" replace />],
           ])}

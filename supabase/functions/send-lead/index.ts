@@ -25,7 +25,8 @@
 // 3. sends a Telegram message to the team chat. If Telegram fails the lead is
 //    still saved and the visitor still gets { ok: true }.
 // An order answers { ok, id, items, total_uzs, created_at } — the receipt the
-// showroom prints is the server's, not the cart's.
+// showroom prints is the server's, not the cart's. It is saved with the caller's
+// user_id (migration 012), which is how "Mening buyurtmalarim" finds it.
 //
 // Secrets (Dashboard → Edge Functions → Secrets, or `supabase secrets set`):
 //   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SITE_URL
@@ -113,8 +114,12 @@ const TYPE_LABELS: Record<LeadType, string> = {
 
 interface OrderItem {
   product_id: string;
-  name: string;
+  name: string; // Uzbek, for the team (Telegram, admin)
+  name_ru: string;
+  name_en: string;
   variant: string | null;
+  variant_ru: string | null;
+  variant_en: string | null;
   variant_hex: string | null;
   qty: number;
   price: number; // one unit, so'm — from furniture_products
@@ -122,6 +127,8 @@ interface OrderItem {
 
 interface Variant {
   name_uz?: string;
+  name_ru?: string;
+  name_en?: string;
   hex?: string;
 }
 
@@ -380,7 +387,7 @@ Deno.serve(async (req) => {
     const ids = [...new Set(cart.lines.map((l) => l.product_id))];
     const { data, error } = await db
       .from("furniture_products")
-      .select("id, name_uz, price_uzs, variants, is_active")
+      .select("id, name_uz, name_ru, name_en, price_uzs, variants, is_active")
       .in("id", ids);
     if (error) {
       console.error("send-lead: product lookup failed", error.message);
@@ -408,7 +415,11 @@ Deno.serve(async (req) => {
       items.push({
         product_id: p.id,
         name: String(p.name_uz),
+        name_ru: String(p.name_ru),
+        name_en: String(p.name_en),
         variant: variant ? String(variant.name_uz ?? variant.hex) : null,
+        variant_ru: variant?.name_ru ?? null,
+        variant_en: variant?.name_en ?? null,
         variant_hex: variant ? String(variant.hex).toLowerCase() : null,
         qty: line.qty,
         price,
@@ -447,20 +458,29 @@ Deno.serve(async (req) => {
   }
   if ((count ?? 0) >= RATE_LIMIT) return json({ error: "rate_limited" }, 429);
 
-  const { data: lead, error: insertError } = await db
-    .from("leads")
-    .insert({
-      type,
-      name,
-      phone,
-      message: message || null,
-      property_id: property?.id ?? null,
-      property_title: property?.title ?? null,
-      ...(order ? { items: order.items, total_uzs: order.total, address } : {}),
-    })
+  const row = {
+    type,
+    name,
+    phone,
+    message: message || null,
+    property_id: property?.id ?? null,
+    property_title: property?.title ?? null,
     // (only an order touches the columns of migrations 006 / 008)
-    .select(order ? "id, type, name, phone, message, address, items, total_uzs, created_at" : "id, type, name, phone, message, created_at")
-    .single();
+    ...(order ? { items: order.items, total_uzs: order.total, address } : {}),
+  };
+  const insertLead = (values: Record<string, unknown>) =>
+    db
+      .from("leads")
+      .insert(values)
+      .select(order ? "id, type, name, phone, message, address, items, total_uzs, created_at" : "id, type, name, phone, message, created_at")
+      .single();
+  // An order belongs to the caller (the JWT decides, not the body). Before
+  // migration 012 the column does not exist: the order is still accepted.
+  let { data: lead, error: insertError } = await insertLead(order ? { ...row, user_id: auth.user.id } : row);
+  if (order && insertError && ["PGRST204", "42703"].includes(insertError.code)) {
+    console.warn("send-lead: leads.user_id is missing, run migration 012");
+    ({ data: lead, error: insertError } = await insertLead(row));
+  }
   if (insertError || !lead) {
     console.error("send-lead: insert failed", insertError?.message);
     return json({ error: "server_error" }, 500);

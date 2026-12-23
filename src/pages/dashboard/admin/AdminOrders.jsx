@@ -6,17 +6,40 @@ import Page from '../../../components/Page';
 import { EmptyState, FilterTabs, LoadError, PageHeader } from '../../../components/dashboard/DashboardUI';
 import { BagIcon, PhoneIcon, PinIcon, SearchIcon } from '../../../components/ui/Icons';
 import { useToast } from '../../../components/ui/Toast';
-import { LeadStatusBadge, StatusSwitch } from '../LeadsPage';
-import { fetchFurnitureOrders } from '../../../lib/furniture';
-import { formatUzPhone, LEAD_STATUSES, notifyLeadsChange, updateLeadStatus } from '../../../lib/leads';
-import { formatDateTime, formatUzs } from '../../../utils/format';
+import { OrderItems, OrderNumber, OrderStatusBadge } from '../../../components/orders/OrderParts';
+import { isMissingSchema } from '../../../lib/dbErrors';
+import { formatUzPhone, notifyLeadsChange } from '../../../lib/leads';
+import { fetchFurnitureOrders, ORDER_STATUSES, updateOrderStatus } from '../../../lib/orders';
+import { formatDateTime } from '../../../utils/format';
 
-const STATUS_TABS = ['all', ...LEAD_STATUSES];
+const STATUS_TABS = ['all', ...ORDER_STATUSES];
+
+/** One column of five statuses: the admin picks, RLS decides whether it sticks. */
+function StatusPicker({ value, busy, onChange }) {
+  const { t } = useTranslation();
+  return (
+    <div role="radiogroup" aria-label={t('orders.statusLabel')} className="grid gap-1 rounded-2xl border border-beige bg-ivory p-1 sm:grid-cols-5 lg:grid-cols-1">
+      {ORDER_STATUSES.map((s) => (
+        <button
+          key={s}
+          type="button"
+          role="radio"
+          aria-checked={value === s}
+          disabled={busy}
+          onClick={() => value !== s && onChange(s)}
+          className={`min-h-10 rounded-xl px-3 text-left text-xs font-medium transition-colors duration-300 sm:text-center lg:text-left ${
+            value === s ? 'bg-ink text-on-ink' : 'text-ink-soft hover:text-ink'
+          }`}
+        >
+          {t(`orders.status.${s}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function OrderCard({ order, busy, onStatus }) {
   const { t, i18n } = useTranslation();
-  const items = Array.isArray(order.items) ? order.items : [];
-  const qty = items.reduce((n, it) => n + (Number(it.qty) || 0), 0);
 
   return (
     <motion.li
@@ -24,12 +47,13 @@ function OrderCard({ order, busy, onStatus }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className={`card-lux overflow-hidden ${order.status === 'new' ? 'border-l-[3px] border-l-gold' : ''}`}
+      className={`card-lux overflow-hidden ${order.order_status === 'accepted' ? 'border-l-[3px] border-l-gold' : ''}`}
     >
       <div className="flex flex-col gap-5 p-4 sm:p-6 lg:flex-row">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <LeadStatusBadge status={order.status} />
+            <OrderStatusBadge status={order.order_status} />
+            <OrderNumber id={order.id} />
             <span className="text-xs text-muted">{formatDateTime(order.created_at, i18n.resolvedLanguage)}</span>
           </div>
 
@@ -56,38 +80,15 @@ function OrderCard({ order, busy, onStatus }) {
             </p>
           )}
 
-          <div className="mt-4 overflow-hidden rounded-2xl border border-beige">
-            <ul className="divide-y divide-beige">
-              {items.map((it, i) => {
-                const price = Number(it.price) || 0;
-                const n = Number(it.qty) || 0;
-                return (
-                  <li key={`${it.product_id}-${i}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-4 py-3 text-sm">
-                    <p className="min-w-0 font-medium text-ink">{it.name || '—'}</p>
-                    <p className="text-right whitespace-nowrap tabular-nums">{formatUzs(price * n, t)}</p>
-                    <p className="flex items-center gap-1.5 text-xs text-muted">
-                      {it.variant_hex && (
-                        <span className="h-3 w-3 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: it.variant_hex }} aria-hidden />
-                      )}
-                      {[it.variant, t('admin.orders.qtyPrice', { qty: n, price: formatUzs(price, t) })].filter(Boolean).join(' · ')}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="flex items-baseline justify-between gap-4 bg-ivory px-4 py-3">
-              <span className="text-sm text-ink-soft">{t('admin.orders.total', { count: qty })}</span>
-              <span className="text-lg font-medium whitespace-nowrap tabular-nums">{formatUzs(order.total_uzs, t)}</span>
-            </div>
-          </div>
+          <OrderItems order={order} className="mt-4" />
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-beige pt-4 sm:flex-row sm:items-center sm:justify-between lg:w-60 lg:flex-col lg:items-stretch lg:justify-start lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+        <div className="flex flex-col gap-3 border-t border-beige pt-4 lg:w-60 lg:justify-start lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
           <a href={`tel:${order.phone}`} className="btn btn-primary px-5 py-2.5 text-xs">
             <PhoneIcon className="h-4 w-4" />
             {t('leads.dashboard.call')}
           </a>
-          <StatusSwitch value={order.status} busy={busy} onChange={(s) => onStatus(order, s)} />
+          <StatusPicker value={order.order_status} busy={busy} onChange={(s) => onStatus(order, s)} />
         </div>
       </div>
     </motion.li>
@@ -120,8 +121,9 @@ export default function AdminOrders() {
   }, [load]);
 
   const counts = useMemo(() => {
-    const c = { all: items.length, new: 0, contacted: 0, closed: 0 };
-    items.forEach((o) => (c[o.status] += 1));
+    const c = Object.fromEntries(STATUS_TABS.map((k) => [k, 0]));
+    c.all = items.length;
+    items.forEach((o) => (c[o.order_status] += 1));
     return c;
   }, [items]);
 
@@ -130,7 +132,7 @@ export default function AdminOrders() {
     const qDigits = q.replace(/\D/g, '');
     return items.filter(
       (o) =>
-        (status === 'all' || o.status === status) &&
+        (status === 'all' || o.order_status === status) &&
         (!q ||
           o.name?.toLowerCase().includes(q) ||
           o.address?.toLowerCase().includes(q) ||
@@ -140,16 +142,16 @@ export default function AdminOrders() {
   }, [items, status, query]);
 
   const changeStatus = async (order, next) => {
-    const prev = order.status;
+    const prev = order.order_status;
     setBusyId(order.id);
-    setItems((list) => list.map((o) => (o.id === order.id ? { ...o, status: next } : o)));
+    setItems((list) => list.map((o) => (o.id === order.id ? { ...o, order_status: next } : o)));
     try {
-      await updateLeadStatus(order.id, next);
+      await updateOrderStatus(order.id, next);
       notifyLeadsChange();
-      toast.show(t('leads.toast.status', { status: t(`leads.status.${next}`) }));
-    } catch {
-      setItems((list) => list.map((o) => (o.id === order.id ? { ...o, status: prev } : o)));
-      toast.show(t('leads.toast.error'));
+      toast.show(t('orders.toast.status', { status: t(`orders.status.${next}`) }));
+    } catch (err) {
+      setItems((list) => list.map((o) => (o.id === order.id ? { ...o, order_status: prev } : o)));
+      toast.show(t(isMissingSchema(err) ? 'orders.toast.notReady' : 'leads.toast.error'));
     } finally {
       setBusyId(null);
     }
@@ -163,12 +165,12 @@ export default function AdminOrders() {
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <FilterTabs
-          label={t('leads.dashboard.statusLabel')}
+          label={t('orders.statusLabel')}
           value={status}
           onChange={(key) => setParams(key === 'all' ? {} : { status: key }, { replace: true })}
           tabs={STATUS_TABS.map((key) => ({
             key,
-            text: key === 'all' ? t('leads.dashboard.all') : t(`leads.status.${key}`),
+            text: key === 'all' ? t('leads.dashboard.all') : t(`orders.status.${key}`),
             count: loading ? null : counts[key],
           }))}
         />

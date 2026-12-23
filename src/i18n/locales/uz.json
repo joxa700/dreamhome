@@ -239,7 +239,8 @@
         "recent": "Yaqinda ko'rilganlar",
         "compare": "Taqqoslash",
         "profile": "Mening profilim",
-        "viewings": "Mening uchrashuvlarim"
+        "viewings": "Mening uchrashuvlarim",
+        "orders": "Mening buyurtmalarim"
       },
       "stats": {
         "favorites": "Saralangan uylar",
@@ -257,7 +258,8 @@
         "leads": "Zayavkalar",
         "settings": "Sozlamalar",
         "profile": "Mening profilim",
-        "viewings": "Ko'rishga so'rovlar"
+        "viewings": "Ko'rishga so'rovlar",
+        "orders": "Mening buyurtmalarim"
       },
       "stats": {
         "active": "Faol e'lonlar",
@@ -1489,6 +1491,35 @@
       "emptyBuyer": "E'lon sahifasida \"Ko'rishga yozilish\" orqali uchrashuv belgilang.",
       "emptyStaff": "Hozircha ko'rishga so'rovlar kelmagan.",
       "browse": "E'lonlarni ko'rish"
+    }
+  },
+  "orders": {
+    "status": {
+      "accepted": "Qabul qilindi",
+      "assembling": "Yig'ilmoqda",
+      "on_the_way": "Yo'lda",
+      "delivered": "Yetkazildi",
+      "cancelled": "Bekor qilindi"
+    },
+    "statusLabel": "Buyurtma holati",
+    "progress": "Buyurtma bosqichlari",
+    "toast": {
+      "status": "Buyurtma holati: {{status}}",
+      "notReady": "Bazada buyurtma holati ustuni yo'q. 012 migratsiyasini ishga tushiring."
+    },
+    "mine": {
+      "title": "Mening buyurtmalarim",
+      "subtitle": "DREAMHOME Interior'dan buyurtma qilgan jihozlaringiz va ularning holati",
+      "browse": "Shourumni ochish",
+      "cancelled": "Buyurtma bekor qilingan. Savolingiz bo'lsa, «Aloqa» sahifasidan yozing.",
+      "empty": {
+        "title": "Hozircha buyurtma yo'q",
+        "text": "Shourumda jihoz tanlab, buyurtma bering. Uning holati shu yerda ko'rinadi."
+      },
+      "notReady": {
+        "title": "Buyurtmalar ro'yxati hali yoqilmagan",
+        "text": "Buyurtma berishingiz mumkin: menejer siz bilan bog'lanadi."
+      }
     }
   }
 }

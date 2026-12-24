@@ -819,10 +819,10 @@
     "here_other": "{{count}} listings here",
     "approximate": "Approximate location",
     "approximateHint": {
-      "district": "The exact place is not marked, so the map shows the centre of the district.",
-      "city": "The exact place is not marked, so the map shows the centre of the city."
+      "district": "The exact place is not marked. The point is only roughly placed around the centre of the district.",
+      "city": "The exact place is not marked. The point is only roughly placed around the centre of the city."
     },
-    "legend": "A price with a dashed edge is an approximate location: the exact place is not marked, so it sits at the centre of the district or city.",
+    "legend": "A price with a dashed edge is an approximate location: the exact place is not marked, so the point is only roughly placed around the centre of the district or city.",
     "missing_one": "{{count}} listing has no known place. Find it in the list.",
     "missing_other": "{{count}} listings have no known place. Find them in the list.",
     "failed": "The map did not load. Check your connection and refresh the page.",
@@ -1030,7 +1030,7 @@
     },
     "place": {
       "label": "Place on the map (optional)",
-      "hint": "Click the map where the home is. You can drag the pin. Without a pin, the listing appears at the centre of its district or city as an approximate location.",
+      "hint": "Click the map where the home is. You can drag the pin. Without a pin, the listing appears near the centre of its district or city as an approximate location.",
       "empty": "Not marked",
       "marked": "Marked",
       "remove": "Remove the pin",

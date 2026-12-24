@@ -22,7 +22,7 @@ UI languages: Uzbek (default), Russian, English.
 
 **Catalogue and listings**
 - Catalogue with filters and sorting kept in the URL, "show more" paging, and a listing page with a gallery and lightbox
-- List / map switch: every filter also works on the map (Leaflet + OpenStreetMap, no API key). Prices are the pins. A listing without a marked place is shown at the centre of its district or city as an approximate location.
+- List / map switch: every filter also works on the map (Leaflet + OpenStreetMap, no API key). Prices are the pins. A listing without a marked place gets its own point near the centre of its district or city and is labelled as approximate.
 - Favourites with optimistic hearts
 - Compare up to 3 listings side by side (the best value in each row is marked) and a list of the 10 most recently viewed listings
 

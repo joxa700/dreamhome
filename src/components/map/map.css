@@ -124,6 +124,15 @@ html.dark .leaflet-tile-pane {
 .map-pin__drop circle {
   fill: #fff;
 }
+.map-pin.is-approx .map-pin__drop path {
+  fill: var(--color-surface);
+  stroke: var(--color-gold-dark);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+.map-pin.is-approx .map-pin__drop circle {
+  fill: var(--color-gold-dark);
+}
 .map-area {
   stroke: var(--color-gold-dark);
   fill: var(--color-gold);

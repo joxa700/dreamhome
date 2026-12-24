@@ -1,8 +1,8 @@
 /*
  * Where a listing goes on the map. A listing with a marked place
  * (properties.latitude / longitude, migration 019) is shown exactly there;
- * the others go to the centre of their district or city and are always
- * labelled as approximate.
+ * the others belong to the centre of their district or city, get a point
+ * around it (scatter.js) and are always labelled as approximate.
  *
  * Centres: OpenStreetMap (© OpenStreetMap contributors, ODbL), 2026-12-24.
  */
@@ -45,6 +45,8 @@ const TASHKENT_DISTRICTS = [
   { at: [41.18886, 69.21524], names: ['yangihayot', 'янгихает'] },
 ];
 
+export const TASHKENT_CENTRES = TASHKENT_DISTRICTS.map((d) => d.at);
+
 /** "Mirzo-Ulug‘bek tumani" → "mirzoulugbektumani": case, apostrophes, hyphens and spaces never matter. */
 const fold = (value) =>
   String(value ?? '')
@@ -67,7 +69,7 @@ const districtOf = (value) => {
 };
 
 /**
- * → { lat, lng, level: 'exact' | 'district' | 'city' }, or null when the place is not
+ * → { lat, lng, level: 'exact' | 'district' | 'city', city }, or null when the place is not
  * marked and the city is not one we know the centre of.
  */
 export function locate({ latitude, longitude, city, district }) {
@@ -77,5 +79,5 @@ export function locate({ latitude, longitude, city, district }) {
   if (!known) return null;
   const inDistrict = known === 'Toshkent' && districtOf(district);
   const [lat, lng] = inDistrict ? inDistrict.at : CITY_PLACES[known].at;
-  return { lat, lng, level: inDistrict ? 'district' : 'city' };
+  return { lat, lng, level: inDistrict ? 'district' : 'city', city: known };
 }

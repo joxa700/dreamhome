@@ -49,10 +49,10 @@ export function createMap(el, t, options) {
   return map;
 }
 
-/** The pin of one exact place. */
-export const pinIcon = () =>
+/** The pin of one place; an approximate one has the dashed edge of the price labels. */
+export const pinIcon = ({ approximate = false } = {}) =>
   L.divIcon({
-    className: 'map-pin',
+    className: approximate ? 'map-pin is-approx' : 'map-pin',
     iconSize: [0, 0],
     html: '<svg class="map-pin__drop" viewBox="0 0 32 42" aria-hidden="true"><path d="M16 1C7.7 1 1 7.6 1 15.8 1 27 16 41 16 41s15-14 15-25.2C31 7.6 24.3 1 16 1z"/><circle cx="16" cy="15.5" r="5.5"/></svg>',
   });

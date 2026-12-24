@@ -8,7 +8,6 @@ import LazyMap, { ListingsMap } from '../components/map/LazyMap';
 import FilterDrawer from '../components/ui/FilterDrawer';
 import { GridIcon, MapIcon, SearchIcon, SlidersIcon } from '../components/ui/Icons';
 import { PAGE_SIZE, fetchLocations, fetchMapProperties, searchProperties } from '../lib/properties';
-import { locate } from '../utils/geo';
 import { EMPTY_FILTERS, SORTS, activeFilterCount, readFilters, toSearchParams } from '../utils/propertyFilters';
 
 const VIEWS = [
@@ -19,7 +18,7 @@ const VIEWS = [
 /** The map with what it cannot show: approximate places and listings of unknown cities. */
 function MapView({ listings, busy, viewKey }) {
   const { t } = useTranslation();
-  const items = useMemo(() => listings.map((p) => ({ ...p, place: locate(p) })).filter((p) => p.place), [listings]);
+  const items = useMemo(() => listings.filter((p) => p.place), [listings]);
   const missing = listings.length - items.length;
   return (
     <div>
@@ -65,6 +64,13 @@ export default function Properties() {
     fetchLocations()
       .then(setLocations)
       .catch(() => setLocations([]));
+  }, []);
+
+  // Opened straight on the map (a link, a refresh, back from a listing): all of it must be in view.
+  useEffect(() => {
+    if (view === 'map') toolbar.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    // Only on arrival; switchView() does it for the button.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // First page (or everything for the map) whenever the URL changes.
@@ -152,7 +158,7 @@ export default function Properties() {
 
         <div className="min-w-0">
           {/* Toolbar */}
-          <div ref={toolbar} className="mb-7 flex scroll-mt-24 flex-wrap items-center justify-between gap-3">
+          <div ref={toolbar} className="mb-7 flex scroll-mt-28 flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-ink-soft" aria-live="polite">
               {status === 'ready' ? t('catalog.results', { count: total }) : t('common.loading')}
             </p>

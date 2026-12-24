@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link, useNavigationType } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '../ui/ImageWithFallback';
 import { CloseIcon } from '../ui/Icons';
@@ -9,7 +9,7 @@ import { formatArea, formatPrice, placeLabel } from '../../utils/format';
 import { COUNTRY, createMap, L, MAX_ZOOM } from './leaflet';
 import { groupByPixels } from './groups';
 
-/** Where the visitor left the map: coming back from a listing shows the same place. */
+/** Where the visitor left the map: the Back button from a listing shows the same place again. */
 let lastView = null;
 
 const isExact = (item) => item.place.level === 'exact';
@@ -77,11 +77,12 @@ function List({ items, t }) {
 }
 
 /**
- * items: listings with `place` from locate(). `viewKey` names the current
+ * items: listings with `place` from withPlaces(). `viewKey` names the current
  * filters: when it changes, the map moves to show the new results.
  */
 export default function ListingsMap({ items, viewKey }) {
   const { t } = useTranslation();
+  const [cameBack] = useState(useNavigationType() === 'POP');
   const box = useRef(null);
   const [map, setMap] = useState(null);
   const [popupEl] = useState(() => document.createElement('div'));
@@ -101,13 +102,19 @@ export default function ListingsMap({ items, viewKey }) {
     // below must never see a map that has just been removed.
   }, [popupEl]);
 
-  // First view, and a new one for every change of the filters.
+  // Opened, or the filters changed: every listing must be in view.
   useEffect(() => {
     if (!map) return undefined;
-    if (lastView?.key === viewKey) map.setView(lastView.center, lastView.zoom, { animate: false });
+    if (cameBack && lastView?.key === viewKey) map.setView(lastView.center, lastView.zoom, { animate: false });
     else {
       const bounds = items.length ? L.latLngBounds(items.map((p) => [p.place.lat, p.place.lng])) : COUNTRY;
-      map.fitBounds(bounds, { padding: [56, 40], maxZoom: 14, animate: false });
+      map.fitBounds(bounds, {
+        // Half a label on every side, and the zoom buttons on the right.
+        paddingTopLeft: [72, 28],
+        paddingBottomRight: [112, 44],
+        maxZoom: 14,
+        animate: false,
+      });
     }
     const remember = () => {
       lastView = { key: viewKey, center: map.getCenter(), zoom: map.getZoom() };
@@ -115,7 +122,7 @@ export default function ListingsMap({ items, viewKey }) {
     remember();
     map.on('moveend', remember);
     return () => map.off('moveend', remember);
-  }, [map, items, viewKey]);
+  }, [map, items, viewKey, cameBack]);
 
   // Labels: grouped again at every zoom level.
   useEffect(() => {

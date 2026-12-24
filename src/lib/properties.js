@@ -1,6 +1,8 @@
 import { supabase } from './supabase';
 import { isMissingSchema } from './dbErrors';
 import { fetchAll } from './fetchAll';
+import { locate } from '../utils/geo';
+import { scatter } from '../utils/scatter';
 import { PROPERTY_TYPES } from '../utils/propertyFilters';
 
 /*
@@ -74,17 +76,66 @@ export async function searchProperties(filters = {}, { offset = 0, limit = PAGE_
 const MAP_COLUMNS =
   'id, title, price, listing_type, property_type, city, district, bedrooms, area_m2, property_images(url, sort_order)';
 
-/** Every listing that matches the filters, for the map. */
-export async function fetchMapProperties(filters = {}) {
-  const load = (columns) =>
-    fetchAll(() => withCoverImage(applyFilters(publicProperties(columns), filters).order('id')));
+/** Runs a query with the coordinates; without migration 019 nothing is marked, so without them. */
+async function withCoordinates(columns, load) {
   try {
-    return (await load(`latitude, longitude, ${MAP_COLUMNS}`)).map(normalize);
+    return await load(`latitude, longitude, ${columns}`);
   } catch (error) {
-    // No migration 019 yet: nothing is marked, every place is approximate.
     if (!isMissingSchema(error)) throw error;
-    return (await load(MAP_COLUMNS)).map(normalize);
+    return load(columns);
   }
+}
+
+/*
+ * Approximate points are shared out among all public listings, oldest first
+ * (scatter.js), so the whole list is needed, whatever the filters are. It is
+ * small, and kept for five minutes.
+ */
+const ROSTER_MS = 5 * 60 * 1000;
+let roster = null; // { at, rows: Promise }
+
+function fetchRoster(fresh) {
+  if (fresh || !roster || Date.now() - roster.at > ROSTER_MS) {
+    const rows = withCoordinates('id, city, district', (columns) =>
+      fetchAll(() => publicProperties(columns).order('created_at').order('id'))
+    );
+    const entry = { at: Date.now(), rows };
+    roster = entry;
+    rows.catch(() => {
+      if (roster === entry) roster = null;
+    });
+  }
+  return roster.rows;
+}
+
+/** Adds `place` to each listing: the marked place, its own point around the centre, or null (unknown city). */
+export async function withPlaces(listings) {
+  const open = listings.filter((p) => ['district', 'city'].includes(locate(p)?.level));
+  let points = new Map();
+  if (open.length) {
+    const unknownIn = (rows) => {
+      const byId = new Map(rows.map((r) => [r.id, r]));
+      return open.filter((p) => {
+        const r = byId.get(p.id);
+        return !r || r.latitude != null || r.city !== p.city || r.district !== p.district;
+      });
+    };
+    let rows = await fetchRoster(false);
+    if (unknownIn(rows).length) rows = await fetchRoster(true);
+    // Still unknown: not public (an admin looks at a pending listing). It gets a free point after the others.
+    const rest = unknownIn(rows);
+    const restIds = new Set(rest.map((p) => p.id));
+    points = scatter([...rows.filter((r) => !restIds.has(r.id)), ...rest]);
+  }
+  return listings.map((p) => ({ ...p, place: points.get(p.id) ?? locate(p) }));
+}
+
+/** Every listing that matches the filters, with its `place`, for the map. */
+export async function fetchMapProperties(filters = {}) {
+  const rows = await withCoordinates(MAP_COLUMNS, (columns) =>
+    fetchAll(() => withCoverImage(applyFilters(publicProperties(columns), filters).order('id')))
+  );
+  return withPlaces(rows.map(normalize));
 }
 
 export async function fetchFeatured(limit = 6) {

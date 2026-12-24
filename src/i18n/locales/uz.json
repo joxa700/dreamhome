@@ -819,10 +819,10 @@
     "here_other": "Shu yerda {{count}} ta e'lon",
     "approximate": "Taxminiy joylashuv",
     "approximateHint": {
-      "district": "Aniq joy belgilanmagan, tuman markazi ko'rsatilgan.",
-      "city": "Aniq joy belgilanmagan, shahar markazi ko'rsatilgan."
+      "district": "Aniq joy belgilanmagan, nuqta tuman markazi atrofida taxminan qo'yilgan.",
+      "city": "Aniq joy belgilanmagan, nuqta shahar markazi atrofida taxminan qo'yilgan."
     },
-    "legend": "Uzuq chiziqli narx: taxminiy joylashuv. Aniq joy belgilanmagan, tuman yoki shahar markazi ko'rsatilgan.",
+    "legend": "Uzuq chiziqli narx: taxminiy joylashuv. Aniq joy belgilanmagan, nuqta tuman yoki shahar markazi atrofida taxminan qo'yilgan.",
     "missing_one": "{{count}} ta e'lonning joyi noma'lum, uni ro'yxatda ko'ring.",
     "missing_other": "{{count}} ta e'lonning joyi noma'lum, ularni ro'yxatda ko'ring.",
     "failed": "Xarita yuklanmadi. Internetni tekshirib, sahifani yangilang.",
@@ -1030,7 +1030,7 @@
     },
     "place": {
       "label": "Xaritadagi joyi (majburiy emas)",
-      "hint": "Uy turgan joyni xaritada bosing. Belgini sudrab to'g'rilash mumkin. Belgilanmasa, e'lon tuman yoki shahar markazida «taxminiy joylashuv» deb chiqadi.",
+      "hint": "Uy turgan joyni xaritada bosing. Belgini sudrab to'g'rilash mumkin. Belgilanmasa, e'lon tuman yoki shahar markazi atrofida «taxminiy joylashuv» deb chiqadi.",
       "empty": "Belgilanmagan",
       "marked": "Belgilangan",
       "remove": "Belgini o'chirish",

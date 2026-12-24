@@ -101,7 +101,7 @@ scripts/showroom-floor.mjs    shourum polidagi "archa" parket teksturasini yig'a
 public/showroom/floor/    herringbone_{256,1024,2048}_*.webp — shourum poli (jami ~0.5 MB, CC0, manbasi public/CREDITS.md da)
 public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (ambientCG PBR, 128/512/1024 WebP),
                           env/ (HDRI + deraza ortidagi panorama), CREDITS.md — har bir asset manbasi (hammasi CC0)
-  utils/                  geo.js (`locate(p)` → aniq joy yoki tuman/shahar markazi; shaharlar va Toshkent tumanlari markazlari, `COORD_LIMITS`), format.js, validation.js (i18n kalit qaytaradi), listingRules.js (e'lon qoidalari: `validateStep`, `CITIES` — forma va import uchun umumiy), propertyFilters.js, furnitureFilters.js (kategoriya/rang ro'yxatlari, `colorFamily(hex)`,
+  utils/                  geo.js (`locate(p)` → aniq joy yoki tuman/shahar markazi; shaharlar va Toshkent tumanlari markazlari, `COORD_LIMITS`), scatter.js (taxminiy e'lonlarni markaz atrofida tarqatish), format.js, validation.js (i18n kalit qaytaradi), listingRules.js (e'lon qoidalari: `validateStep`, `CITIES` — forma va import uchun umumiy), propertyFilters.js, furnitureFilters.js (kategoriya/rang ro'yxatlari, `colorFamily(hex)`,
                           qidiruv va filtr — brauzerda, chunki faol jihozlar ko'pi bilan 20 ta)
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
@@ -466,11 +466,17 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 
 **Day 25 — xarita (`Listings map`)**
 - Katalogda "Ro'yxat / Xarita" (`?view=map`), e'lon sahifasida "Joylashuv", formada joyni bosib belgilash, admin ko'rigida ham xarita. Excel'da ixtiyoriy «Kenglik» va «Uzunlik» ustunlari (eski namunalar ham o'qiladi)
-- Joyi belgilanmagan e'lon `utils/geo.js` → `locate()` bilan tuman (faqat Toshkent) yoki shahar markaziga qo'yiladi va doim «Taxminiy joylashuv» deb yoziladi. Markazi noma'lum shahar (masalan, Chirchiq) xaritaga chiqmaydi, ostida nechtaligi aytiladi. Yangi shahar yoki tuman shu faylga qo'shiladi; `CITIES` ham undan olinadi
+- Joyi belgilanmagan e'lon `utils/geo.js` → `locate()` bilan tuman (faqat Toshkent) yoki shahar markazi atrofiga qo'yiladi (Day 25.1) va doim «Taxminiy joylashuv» deb yoziladi. Markazi noma'lum shahar (masalan, Chirchiq) xaritaga chiqmaydi, ostida nechtaligi aytiladi. Yangi shahar yoki tuman shu faylga qo'shiladi; `CITIES` ham undan olinadi
 - Koordinata "kontent": sotuvchi belgini o'zgartirsa, e'lon qayta tekshiruvga ketadi (004 triggeri)
 - 019 yo'q bo'lsa: hamma joy taxminiy, saqlash va import ishlaydi, belgi esa saqlanmaydi va bu toast'da aytiladi (`writeListings` → `placeLost`)
 - Leaflet xaritasi til o'zgarganda qayta yaratiladi (`LazyMap` dagi `key`); `t` ni xarita yaratadigan effektga qo'shmang, aks holda qolgan effektlar o'chirilgan xaritaga yozib yiqiladi
 - OSM tile qoidalari (2026-12-24 da o'qilgan, operations.osmfoundation.org/policies/tiles): tijoriy sayt taqiqlanmagan, lekin kafolat yo'q va ogohlantirishsiz yopilishi mumkin. Shart: attribution doim ko'rinsin, `Referer` yuborilsin (saytga `Referrer-Policy: no-referrer` qo'ymang), tile'lar oldindan yuklanmasin yoki ommaviy ko'chirilmasin. Provayderni almashtirish: Vercel'da `VITE_MAP_TILE_URL` va qayta deploy
+
+**Day 25.1 — taxminiy nuqtalar (`Spread approximate map points`)**
+- `utils/scatter.js`: shahar bo'ylab bitta 400 m li to'r, joyni e'lon id'si tanlaydi (markazga yaqin 96 ta joydan), band bo'lsa keyingi bo'sh joy. Istalgan ikki taxminiy e'lon orasi ≥ 310 m, tumanda 30 tagacha e'lon bo'lsa markazdan ≤ 2,3 km (300 ta bo'lsa ~4 km)
+- `scatter()` ga doim **barcha** ommaviy e'lonlar, eskisidan yangisiga tartibda beriladi (`lib/properties.js` → `withPlaces`, 5 daqiqa keshlanadi). Filtrlangan ro'yxat berilsa nuqtalar sakraydi. Yangi e'lon eskisini siljitmaydi; eskisi o'chsa, yashirilsa yoki kechroq tasdiqlansa, u bilan bir joyni tanlagan e'lon siljishi mumkin
+- `SPACING`, `JITTER`, `HOME` yoki tuman markazlari o'zgarsa, hamma taxminiy nuqta ko'chadi
+- Xarita ochilganda va filtr o'zgarganda filtrdagi barcha e'lonlar ko'rinadigan masshtab tanlanadi va xarita ekranga to'liq suriladi. Oldingi joy faqat brauzerning «Orqaga» tugmasi bilan e'londan qaytganda tiklanadi
 
 ## Ochiq ishlar
 

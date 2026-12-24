@@ -1,6 +1,7 @@
-import { Component, lazy, Suspense, useRef } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { withPlaces } from '../../lib/properties';
 import { locate } from '../../utils/geo';
 
 /*
@@ -39,6 +40,24 @@ export default function LazyMap({ className = '', children }) {
   );
 }
 
+/** The same point as on the catalogue's map. Mounted when the box is near, so the points are not loaded before. */
+function OwnPoint({ property, centre }) {
+  const [point, setPoint] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    withPlaces([property])
+      .then(([p]) => alive && setPoint(p.place))
+      .catch(() => alive && setPoint(centre));
+    return () => {
+      alive = false;
+    };
+    // `centre` is worked out from the same property.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [property]);
+  if (!point) return <div className="h-full animate-pulse bg-beige/70" aria-hidden />;
+  return <LocationMap lat={point.lat} lng={point.lng} level={point.level} centreLat={centre.lat} centreLng={centre.lng} />;
+}
+
 /** Where a listing is, with a note when only its district or city is known. Nothing when even that is unknown. */
 export function PropertyLocation({ property, className = 'h-72 sm:h-80' }) {
   const { t } = useTranslation();
@@ -47,7 +66,7 @@ export function PropertyLocation({ property, className = 'h-72 sm:h-80' }) {
   return (
     <div>
       <LazyMap className={className}>
-        <LocationMap {...place} />
+        <OwnPoint property={property} centre={place} />
       </LazyMap>
       {place.level !== 'exact' && (
         <p className="mt-3 text-sm text-ink-soft">

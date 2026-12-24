@@ -7,6 +7,7 @@ import ImageWithFallback from '../../components/ui/ImageWithFallback';
 import { EmptyState, FilterTabs, LoadError, PageHeader } from '../../components/dashboard/DashboardUI';
 import { ArrowRightIcon, KeyIcon, MessageIcon, PhoneIcon, SearchIcon } from '../../components/ui/Icons';
 import { useToast } from '../../components/ui/Toast';
+import EstimateDetails from '../../components/estimate/EstimateDetails';
 import { fetchLeads, formatUzPhone, LEAD_STATUSES, LEAD_TYPES, notifyLeadsChange, updateLeadStatus } from '../../lib/leads';
 import { sized } from '../../lib/images';
 import { formatDateTime, formatPrice } from '../../utils/format';
@@ -105,6 +106,8 @@ function LeadCard({ lead, busy, onStatus, showType }) {
             </div>
           )}
 
+          {lead.estimate && <EstimateDetails lead={lead} />}
+
           {title && (
             <div className="mt-4 flex items-center gap-3 rounded-2xl bg-ivory p-2.5 pr-4">
               <ImageWithFallback src={sized(lead.image, 200)} alt="" showLabel={false} className="h-11 w-14 shrink-0 rounded-lg" />
@@ -183,7 +186,7 @@ export default function LeadsPage({ role }) {
   }, [byType]);
 
   const typeCounts = useMemo(() => {
-    const c = { all: items.length, property_inquiry: 0, contact: 0, sell_request: 0 };
+    const c = { all: items.length, ...Object.fromEntries(LEAD_TYPES.map((k) => [k, 0])) };
     items.forEach((l) => (c[l.type] += 1));
     return c;
   }, [items]);

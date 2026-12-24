@@ -633,6 +633,22 @@
         "save": "It was not saved. Please try again.",
         "delete": "It was not deleted. Please try again."
       }
+    },
+    "rate": {
+      "title": "USD exchange rate",
+      "text": "The furnishing estimate on listing pages uses this rate. Visitors see the rate and its date.",
+      "unset": "No rate has been entered. Until then, estimates do not add up the home and the furniture.",
+      "missing": "To store a rate, run the migration 017_furnishing_estimate.sql in Supabase.",
+      "current": "1 USD = {{rate}} UZS",
+      "value": "UZS for 1 USD",
+      "date": "Rate date",
+      "save": "Save the rate",
+      "saved": "Rate saved",
+      "errors": {
+        "value": "Enter a number from {{min}} to {{max}}",
+        "date": "Choose today or a past date",
+        "save": "Could not save the rate. Try again."
+      }
     }
   },
   "search": {
@@ -1011,7 +1027,8 @@
     "types": {
       "property_inquiry": "Property inquiry",
       "contact": "Message",
-      "sell_request": "Sell request"
+      "sell_request": "Sell request",
+      "furnishing_estimate": "Furnishing estimate"
     },
     "status": {
       "new": "New",
@@ -1038,7 +1055,8 @@
       "text": {
         "property_inquiry": "The seller will call the number you left shortly",
         "contact": "Our manager will contact you during working hours",
-        "sell_request": "A manager will call to go through the details of your property"
+        "sell_request": "A manager will call to go through the details of your property",
+        "furnishing_estimate": "The figures above were recalculated on the server. Our manager will call you during working hours."
       },
       "again": "Write again",
       "close": "Close"
@@ -1062,7 +1080,7 @@
       "title": "Leads",
       "subtitle": {
         "seller": "Requests from clients about your listings",
-        "admin": "Every lead on the site: property inquiries, messages and sell requests"
+        "admin": "Every request on the site: listing questions, general messages, sell requests and furnishing estimates"
       },
       "statusLabel": "Status",
       "typeLabel": "Lead type",
@@ -1733,6 +1751,77 @@
       "inCart_one": "{{count}} item added to the cart",
       "inCart_other": "{{count}} items added to the cart",
       "partly": "The cart is full: {{count}} did not fit"
+    }
+  },
+  "estimate": {
+    "title": "Furnishing estimate",
+    "intro": "Three ready packages for the {{rooms}} in this listing: {{plan}}. You can swap or remove any piece and change quantities.",
+    "capped": "The packages cover {{count}} bedrooms; the other rooms are not included.",
+    "packages": "Packages",
+    "package": {
+      "economy": {
+        "name": "Economy",
+        "text": "The furniture you need to move in"
+      },
+      "comfort": {
+        "name": "Comfort",
+        "text": "Adds an armchair, a lamp, a chest and a mirror"
+      },
+      "premium": {
+        "name": "Premium",
+        "text": "Every room fully furnished, with decor"
+      }
+    },
+    "saves": "Saves {{price}}",
+    "edited": "Edited",
+    "reset": "Restore the original package",
+    "empty": "There is no furniture left in the estimate.",
+    "room": {
+      "living": "Living room",
+      "bedroom": "Bedroom",
+      "kitchen": "Kitchen",
+      "office": "Study",
+      "decor": "Decor"
+    },
+    "qty": "{{name}}, quantity",
+    "remove": "Remove {{name}} from the estimate",
+    "split": "Choose the pieces separately (no discount)",
+    "swap": {
+      "button": "Swap",
+      "label": "Swap {{name}}",
+      "title": "Swap for what?",
+      "subtitle": "Now: {{name}}, {{price}}",
+      "similar": "The same kind",
+      "other": "Other pieces"
+    },
+    "about": "≈ {{value}}",
+    "sum": {
+      "home": "Home price",
+      "rent": "Rent",
+      "list": "Furniture before discounts",
+      "discount": "Bundle discounts",
+      "furniture": "Furniture total, {{count}} pcs",
+      "furnitureOnce": "Furniture, one-off, {{count}} pcs",
+      "total": "Approximate total"
+    },
+    "rate": "Rate: 1 USD = {{rate}} UZS, {{date}}",
+    "note": {
+      "sale": "The total is approximate: the exchange rate and prices may change before you buy.",
+      "rent": "Rent is paid monthly and furniture once, so the two are not added together.",
+      "noRate": "There is no exchange rate yet, so the home and furniture prices are not added up."
+    },
+    "toCart": "Add all to cart",
+    "send": {
+      "button": "Send the estimate",
+      "title": "Send the estimate",
+      "subtitle": "Leave your number and our manager will call you about this estimate.",
+      "placeholder": "For example: I'd like the sofa in another colour",
+      "submit": "Send"
+    },
+    "errors": {
+      "tooMany": "No more than 10 of the same piece",
+      "changed": "Some furniture is no longer on sale. The estimate has been updated: check it and send it again.",
+      "notReady": "Sending estimates is not switched on yet. You can add the furniture to the cart and order it."
     }
   }
 }

@@ -101,23 +101,25 @@ export function CartProvider({ children }) {
   );
 
   /**
-   * Adds many at once: [{ product, variant, qty }]. Returns how many pieces
-   * did not fit (20 different lines, 10 of each).
+   * Adds many at once: [{ product, variant, qty }], or { bundle, qty } for a
+   * whole bundle. Returns how many pieces did not fit (20 different products
+   * and 5 bundles, 10 of each).
    */
   const addMany = useCallback(
     (entries) => {
       let next = lines;
       let left = 0;
-      for (const { product, variant, qty } of entries) {
-        const key = lineKey(product.id, variant?.hex);
+      for (const { product, variant, bundle, qty } of entries) {
+        const key = bundle ? bundleKey(bundle.id) : lineKey(product.id, variant?.hex);
+        const each = bundle ? pieces({ ...bundleLine(bundle), qty: 1 }) : 1;
         const old = next.find((l) => l.key === key);
-        if (!old && !hasRoom(next, false)) {
-          left += qty;
+        if (!old && !hasRoom(next, Boolean(bundle))) {
+          left += qty * each;
           continue;
         }
         const sum = clampQty((old?.qty ?? 0) + qty);
-        left += (old?.qty ?? 0) + qty - sum;
-        const line = productLine(product, variant, sum);
+        left += ((old?.qty ?? 0) + qty - sum) * each;
+        const line = bundle ? { ...bundleLine(bundle), qty: sum } : productLine(product, variant, sum);
         next = old ? next.map((l) => (l === old ? line : l)) : [...next, line];
       }
       setLines(next);

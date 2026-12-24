@@ -633,6 +633,22 @@
         "save": "Saqlanmadi. Qayta urinib ko'ring.",
         "delete": "O'chirilmadi. Qayta urinib ko'ring."
       }
+    },
+    "rate": {
+      "title": "Dollar kursi",
+      "text": "Uy sahifasidagi jihozlash smetasi shu kurs bo'yicha hisoblanadi. Kurs va sanasi mijozga ko'rinadi.",
+      "unset": "Kurs hali kiritilmagan. Kiritilguncha smetada uy va jihozlar narxi qo'shilmaydi.",
+      "missing": "Kursni saqlash uchun Supabase'da 017_furnishing_estimate.sql migratsiyasini ishga tushiring.",
+      "current": "1 USD = {{rate}} so'm",
+      "value": "1 USD necha so'm",
+      "date": "Kurs sanasi",
+      "save": "Kursni saqlash",
+      "saved": "Kurs saqlandi",
+      "errors": {
+        "value": "{{min}} dan {{max}} gacha son kiriting",
+        "date": "Bugungi yoki o'tgan sanani tanlang",
+        "save": "Kursni saqlab bo'lmadi. Qayta urinib ko'ring."
+      }
     }
   },
   "search": {
@@ -1011,7 +1027,8 @@
     "types": {
       "property_inquiry": "Uy bo'yicha so'rov",
       "contact": "Murojaat",
-      "sell_request": "Sotish arizasi"
+      "sell_request": "Sotish arizasi",
+      "furnishing_estimate": "Jihozlash smetasi"
     },
     "status": {
       "new": "Yangi",
@@ -1038,7 +1055,8 @@
       "text": {
         "property_inquiry": "Sotuvchi tez orada siz qoldirgan raqamga qo'ng'iroq qiladi",
         "contact": "Menejerimiz ish vaqtida siz bilan bog'lanadi",
-        "sell_request": "Menejerimiz qo'ng'iroq qilib, mulkingiz tafsilotlarini aniqlaydi"
+        "sell_request": "Menejerimiz qo'ng'iroq qilib, mulkingiz tafsilotlarini aniqlaydi",
+        "furnishing_estimate": "Yuqoridagi summa serverda qayta hisoblangan. Menejerimiz ish vaqtida qo'ng'iroq qiladi."
       },
       "again": "Yana yozish",
       "close": "Yopish"
@@ -1062,7 +1080,7 @@
       "title": "Zayavkalar",
       "subtitle": {
         "seller": "E'lonlaringiz bo'yicha mijozlar qoldirgan so'rovlar",
-        "admin": "Saytdagi barcha so'rovlar: uylar bo'yicha, umumiy murojaatlar va sotish arizalari"
+        "admin": "Saytdagi barcha so'rovlar: uylar bo'yicha, umumiy murojaatlar, sotish arizalari va jihozlash smetalari"
       },
       "statusLabel": "Holat",
       "typeLabel": "So'rov turi",
@@ -1729,6 +1747,77 @@
       "inCart_one": "{{count}} ta jihoz savatga qo'shildi",
       "inCart_other": "{{count}} ta jihoz savatga qo'shildi",
       "partly": "Savat to'ldi: {{count}} ta jihoz sig'madi"
+    }
+  },
+  "estimate": {
+    "title": "Jihozlash smetasi",
+    "intro": "E'londagi {{rooms}} asosida uchta tayyor paket: {{plan}}. Har bir buyumni almashtirish, olib tashlash yoki sonini o'zgartirish mumkin.",
+    "capped": "Paketlarda {{count}} ta yotoqxona hisoblangan, qolgan xonalar kiritilmagan.",
+    "packages": "Paketlar",
+    "package": {
+      "economy": {
+        "name": "Tejamkor",
+        "text": "Yashash uchun eng kerakli mebel"
+      },
+      "comfort": {
+        "name": "Qulay",
+        "text": "Kreslo, chiroq, komod va oyna bilan"
+      },
+      "premium": {
+        "name": "Premium",
+        "text": "Har bir xona to'liq jihozlangan, dekor bilan"
+      }
+    },
+    "saves": "Chegirma {{price}}",
+    "edited": "O'zgartirilgan",
+    "reset": "Paketni asl holiga qaytarish",
+    "empty": "Smetada jihoz qolmadi.",
+    "room": {
+      "living": "Mehmonxona",
+      "bedroom": "Yotoqxona",
+      "kitchen": "Oshxona",
+      "office": "Ish xonasi",
+      "decor": "Dekor"
+    },
+    "qty": "{{name}}, soni",
+    "remove": "{{name}}: smetadan olib tashlash",
+    "split": "Buyumlarni alohida tanlash (chegirmasiz)",
+    "swap": {
+      "button": "Almashtirish",
+      "label": "{{name}}: almashtirish",
+      "title": "Nimaga almashtiramiz?",
+      "subtitle": "Hozir: {{name}}, {{price}}",
+      "similar": "Shu turdagi buyumlar",
+      "other": "Boshqa buyumlar"
+    },
+    "about": "≈ {{value}}",
+    "sum": {
+      "home": "Uy narxi",
+      "rent": "Ijara haqi",
+      "list": "Jihozlar, chegirmasiz",
+      "discount": "Komplekt chegirmasi",
+      "furniture": "Jihozlar jami, {{count}} dona",
+      "furnitureOnce": "Jihozlar, bir martalik, {{count}} dona",
+      "total": "Taxminiy jami"
+    },
+    "rate": "Kurs: 1 USD = {{rate}} so'm, {{date}}",
+    "note": {
+      "sale": "Jami taxminiy: dollar kursi va narxlar xarid kunigacha o'zgarishi mumkin.",
+      "rent": "Ijara har oy, jihozlar esa bir marta to'lanadi, shuning uchun ular qo'shilmagan.",
+      "noRate": "Dollar kursi hozircha yo'q, shuning uchun uy va jihozlar narxi qo'shilmagan."
+    },
+    "toCart": "Hammasini savatga",
+    "send": {
+      "button": "Smetani yuborish",
+      "title": "Smetani yuborish",
+      "subtitle": "Raqamingizni qoldiring, menejerimiz smeta bo'yicha qo'ng'iroq qiladi.",
+      "placeholder": "Masalan: divanni boshqa rangda xohlayman",
+      "submit": "Yuborish"
+    },
+    "errors": {
+      "tooMany": "Bitta buyumdan ko'pi bilan 10 ta qo'shish mumkin",
+      "changed": "Ayrim jihozlar sotuvdan olingan. Smeta yangilandi: tekshirib, qayta yuboring.",
+      "notReady": "Smeta yuborish hali yoqilmagan. Jihozlarni savatga qo'shib buyurtma bera olasiz."
     }
   }
 }

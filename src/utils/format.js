@@ -11,6 +11,15 @@ export const groupDigits = (value) =>
 /** "12 490 000 so'm" · "12 490 000 сум" · "12 490 000 UZS" */
 export const formatUzs = (value, t) => t('interior.price', { amount: groupDigits(value) });
 
+/** An exchange rate keeps its tiyin: 12650 → "12 650", 12047.5 → "12 047,50" ("12 047.50" in English). */
+export function formatRate(value, lng) {
+  const [whole, tiyin] = (Number(value) || 0).toFixed(2).split('.');
+  return groupDigits(whole) + (tiyin === '00' ? '' : (lng === 'en' ? '.' : ',') + tiyin);
+}
+
+/** "2026-12-24" as a local day (new Date() alone would read it as UTC midnight). */
+export const formatDay = (day, lng) => formatDate(`${day}T00:00:00`, lng);
+
 /** "$125,000" for sale, "$800/oy" (/мес, /mo) for rent. */
 export function formatPrice(price, listingType, t) {
   const amount = formatUsd(price);

@@ -4,18 +4,21 @@
 // off so CORS preflight passes); no valid user → 401 { error: "unauthorized" }.
 //
 // POST { type, name, phone, message?, property_id?, address?, items?, website? }
-//   type         'property_inquiry' | 'contact' | 'sell_request' | 'furniture_order'
+//   type         'property_inquiry' | 'contact' | 'sell_request' | 'furniture_order' | 'furnishing_estimate'
 //   phone        Uzbek mobile number, +998 and 9 digits (spaces/dashes are fine);
 //                the operator codes are listed in ../_shared/phone.js
 //   message      up to 1000 characters (the comment of an order)
-//   property_id  required for 'property_inquiry' (an approved, visible listing)
+//   property_id  required for 'property_inquiry' and 'furnishing_estimate' (an approved, visible listing)
 //   address      required for 'furniture_order': delivery address, 5–300 characters
-//   items        required for 'furniture_order': [{ product_id, variant: hex | null, qty: 1–10 }],
+//   items        required for 'furniture_order' and 'furnishing_estimate':
+//                [{ product_id, variant: hex | null, qty: 1–10 }],
 //                1–20 lines. Prices sent by the browser are ignored: every price
 //                is read again from furniture_products and the total is computed here.
 //                A line may also be a bundle (migration 015): { bundle_id, qty: 1–10 },
 //                up to 5 of them. Its products and its discount are read from the
 //                database; a price or a percent in the request is ignored.
+//   package      'furnishing_estimate' only: 'economy' | 'comfort' | 'premium', which
+//   edited       package it started from and whether the visitor changed it (labels only)
 //   website      honeypot: real people never fill it in
 //
 // POST { type: 'viewing_request', property_id, name, phone, date: 'YYYY-MM-DD',
@@ -31,6 +34,9 @@
 // An order answers { ok, id, items, total_uzs, created_at } — the receipt the
 // showroom prints is the server's, not the cart's. It is saved with the caller's
 // user_id (migration 012), which is how "Mening buyurtmalarim" finds it.
+// An estimate (migration 017) is priced the same way; the home price comes from the
+// listing and the USD rate from exchange_rate. It answers { ok, id, items, total_uzs,
+// estimate, created_at }, or 503 { error: "not_ready" } until 017 has been run.
 //
 // Secrets (Dashboard → Edge Functions → Secrets, or `supabase secrets set`):
 //   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SITE_URL
@@ -41,6 +47,7 @@
 
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
+import { estimateTotals } from "../_shared/estimate.js";
 import { normalizeUzMobile } from "../_shared/phone.js";
 
 const corsHeaders = {
@@ -49,7 +56,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const TYPES = ["property_inquiry", "contact", "sell_request", "furniture_order"] as const;
+const TYPES = ["property_inquiry", "contact", "sell_request", "furniture_order", "furnishing_estimate"] as const;
 type LeadType = (typeof TYPES)[number];
 
 const NAME_MIN = 2;
@@ -104,12 +111,36 @@ const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD",
 /** 37470000 → "37 470 000 so'm" (plain spaces: Telegram keeps them). */
 const uzs = (v: number) => `${String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} so'm`;
 
+/** 12650 → "12 650 so'm", 12047.5 → "12 047,50 so'm": a rate keeps its tiyin. */
+const rateUzs = (v: number) => {
+  const whole = Math.trunc(v);
+  const tiyin = Math.round((v - whole) * 100);
+  return tiyin ? uzs(whole).replace(" so'm", `,${String(tiyin).padStart(2, "0")} so'm`) : uzs(whole);
+};
+
 const TYPE_LABELS: Record<LeadType, string> = {
   property_inquiry: "🏠 Uy bo'yicha so'rov",
   contact: "✉️ Umumiy murojaat",
   sell_request: "💼 Mulk sotish arizasi",
   furniture_order: "🛋 Yangi buyurtma",
+  furnishing_estimate: "🧾 Jihozlash smetasi",
 };
+
+const PACKAGE_LABELS: Record<string, string> = { economy: "Tejamkor", comfort: "Qulay", premium: "Premium" };
+
+/** What leads.estimate keeps (migration 017). */
+interface Estimate {
+  package: string | null;
+  edited: boolean;
+  listing_type: "sale" | "rent";
+  home_usd: number;
+  list_total_uzs: number; // furniture before the bundle discounts
+  discount_uzs: number;
+  usd_uzs: number | null; // null: no admin has entered a rate yet
+  rate_date: string | null;
+  total_uzs: number | null; // home + furniture; null for a rental or without a rate
+  total_usd: number | null;
+}
 
 interface OrderItem {
   product_id: string;
@@ -192,6 +223,19 @@ interface BundleRow {
   items: { product_id: string; qty: number; sort_order: number }[];
 }
 
+interface SavedLead {
+  id: string;
+  type: LeadType;
+  name: string;
+  phone: string;
+  message: string | null;
+  created_at: string;
+  items?: OrderItem[] | null;
+  total_uzs?: number | null;
+  address?: string | null;
+  estimate?: Estimate | null;
+}
+
 interface Property {
   id: string;
   title: string;
@@ -209,9 +253,16 @@ function telegramText(lead: {
   address?: string | null;
   items?: OrderItem[] | null;
   total_uzs?: number | null;
+  estimate?: Estimate | null;
   created_at: string;
 }, property: Property | null): string {
   const lines: string[] = [`<b>${TYPE_LABELS[lead.type]}</b>`, ""];
+
+  const est = lead.estimate;
+  if (est) {
+    const label = est.package ? PACKAGE_LABELS[est.package] : "—";
+    lines.push(`<b>Paket:</b> ${label}${est.edited ? " (mijoz o'zgartirgan)" : ""}`, "");
+  }
 
   if (lead.items?.length) {
     lead.items.forEach((it, i) => {
@@ -222,7 +273,10 @@ function telegramText(lead: {
       lines.push(`${i + 1}. <b>${escapeHtml(it.name)}</b>${variant}`);
       lines.push(`    ${it.qty} × ${uzs(it.price)} = ${uzs(it.price * it.qty)}`);
     });
-    lines.push("", `<b>Jami:</b> ${uzs(Number(lead.total_uzs) || 0)}`, "");
+    if (est && est.discount_uzs > 0) {
+      lines.push("", `Chegirmasiz: ${uzs(est.list_total_uzs)}`, `Komplekt chegirmasi: −${uzs(est.discount_uzs)}`);
+    }
+    lines.push("", `<b>${est ? "Jihozlar jami" : "Jami"}:</b> ${uzs(Number(lead.total_uzs) || 0)}`, "");
   }
 
   if (property) {
@@ -237,6 +291,13 @@ function telegramText(lead: {
     lines.push(`<b>Narx:</b> ${property.listing_type === "rent" ? `${price} / oy` : price}`);
     const place = [property.district, property.city].filter(Boolean).join(", ");
     if (place) lines.push(`<b>Hudud:</b> ${escapeHtml(place)}`);
+    if (est) {
+      if (est.listing_type === "rent") lines.push("Ijara haqi va jihozlar qo'shilmagan: ijara har oy, jihozlar bir marta to'lanadi.");
+      else if (est.total_uzs != null) {
+        lines.push(`<b>Taxminiy jami (uy + jihozlar):</b> ≈ ${uzs(est.total_uzs)} (≈ ${usd.format(est.total_usd ?? 0)})`);
+        lines.push(`Kurs: 1 USD = ${rateUzs(est.usd_uzs ?? 0)}, ${est.rate_date?.split("-").reverse().join(".")}`);
+      } else lines.push("Dollar kursi kiritilmagan, umumiy jami hisoblanmadi.");
+    }
     lines.push("");
   }
 
@@ -401,6 +462,8 @@ Deno.serve(async (req) => {
   const message = clean(body.message);
   const propertyId = typeof body.property_id === "string" ? body.property_id.trim() : "";
   const isOrder = type === "furniture_order";
+  const isEstimate = type === "furnishing_estimate";
+  const aboutProperty = type === "property_inquiry" || isEstimate;
   const address = isOrder ? clean(body.address).replace(/\s+/g, " ") : "";
 
   const fields: Record<string, string> = {};
@@ -411,14 +474,14 @@ Deno.serve(async (req) => {
   if (message.length > MESSAGE_MAX) fields.message = "message_long";
   if (isOrder && address.length < ADDRESS_MIN) fields.address = "address_short";
   else if (isOrder && address.length > ADDRESS_MAX) fields.address = "address_long";
-  if (type === "property_inquiry" && !UUID_RE.test(propertyId)) return json({ error: "invalid_input" }, 400);
-  const cart = isOrder ? parseItems(body.items) : null;
+  if (aboutProperty && !UUID_RE.test(propertyId)) return json({ error: "invalid_input" }, 400);
+  const cart = isOrder || isEstimate ? parseItems(body.items) : null;
   if (cart && !cart.ok) return json({ error: "invalid_input", fields: { items: "items_invalid" } }, 400);
   if (Object.keys(fields).length) return json({ error: "invalid_input", fields }, 400);
 
-  // An order: every product active, every variant one of the product's,
+  // An order or an estimate: every product active, every variant one of the product's,
   // and every price read again from the catalogue.
-  let order: { items: OrderItem[]; total: number } | null = null;
+  let priced: { items: OrderItem[]; total: number } | null = null;
   if (cart?.ok) {
     // Bundles first: what is in them and how much they take off, from the database.
     const bundles = new Map<string, BundleRow>();
@@ -509,12 +572,12 @@ Deno.serve(async (req) => {
       }
     }
     if (items.length > ORDER_ITEMS_MAX) return json({ error: "invalid_input", fields: { items: "items_invalid" } }, 400);
-    order = { items, total: items.reduce((s, it) => s + it.price * it.qty, 0) };
+    priced = { items, total: items.reduce((s, it) => s + it.price * it.qty, 0) };
   }
 
   // The listing must be public right now.
   let property: Property | null = null;
-  if (type === "property_inquiry") {
+  if (aboutProperty) {
     const { data, error } = await db
       .from("properties")
       .select("id, title, price, listing_type, city, district, status, is_hidden")
@@ -526,6 +589,36 @@ Deno.serve(async (req) => {
     }
     if (!data || data.status !== "approved" || data.is_hidden) return json({ error: "property_unavailable" }, 404);
     property = data as Property;
+  }
+
+  // The home price and the rate are read here too, never taken from the browser.
+  let estimate: Estimate | null = null;
+  if (isEstimate && priced && property) {
+    const { data: rate, error } = await db.from("exchange_rate").select("usd_uzs, rate_date").maybeSingle();
+    if (error) {
+      if (["42P01", "PGRST205"].includes(error.code)) {
+        console.warn("send-lead: exchange_rate is missing, run migration 017");
+        return json({ error: "not_ready" }, 503);
+      }
+      console.error("send-lead: rate lookup failed", error.message);
+      return json({ error: "server_error" }, 500);
+    }
+    const listTotal = priced.items.reduce((s, it) => s + (it.list_price ?? it.price) * it.qty, 0);
+    const homeUsd = Number(property.price) || 0;
+    const usdUzs = rate ? Number(rate.usd_uzs) : null;
+    const sums = estimateTotals({ homeUsd, listingType: property.listing_type, furnitureUzs: priced.total, rate: usdUzs });
+    estimate = {
+      package: typeof body.package === "string" && Object.hasOwn(PACKAGE_LABELS, body.package) ? body.package : null,
+      edited: body.edited === true,
+      listing_type: property.listing_type,
+      home_usd: homeUsd,
+      list_total_uzs: listTotal,
+      discount_uzs: listTotal - priced.total,
+      usd_uzs: usdUzs,
+      rate_date: rate?.rate_date ?? null,
+      total_uzs: sums.total_uzs,
+      total_usd: sums.total_usd,
+    };
   }
 
   // Spam protection: at most 3 leads per phone in 10 minutes.
@@ -548,19 +641,25 @@ Deno.serve(async (req) => {
     message: message || null,
     property_id: property?.id ?? null,
     property_title: property?.title ?? null,
-    // (only an order touches the columns of migrations 006 / 008)
-    ...(order ? { items: order.items, total_uzs: order.total, address } : {}),
+    // (only priced leads touch the columns of migrations 006 / 008 / 017)
+    ...(priced ? { items: priced.items, total_uzs: priced.total } : {}),
+    ...(isOrder ? { address } : {}),
+    ...(estimate ? { estimate } : {}),
   };
+  const columns = ["id, type, name, phone, message, created_at"];
+  if (priced) columns.push("items, total_uzs");
+  if (isOrder) columns.push("address");
+  if (estimate) columns.push("estimate");
   const insertLead = (values: Record<string, unknown>) =>
     db
       .from("leads")
       .insert(values)
-      .select(order ? "id, type, name, phone, message, address, items, total_uzs, created_at" : "id, type, name, phone, message, created_at")
+      .select<string, SavedLead>(columns.join(", "))
       .single();
   // An order belongs to the caller (the JWT decides, not the body). Before
   // migration 012 the column does not exist: the order is still accepted.
-  let { data: lead, error: insertError } = await insertLead(order ? { ...row, user_id: auth.user.id } : row);
-  if (order && insertError && ["PGRST204", "42703"].includes(insertError.code)) {
+  let { data: lead, error: insertError } = await insertLead(isOrder ? { ...row, user_id: auth.user.id } : row);
+  if (isOrder && insertError && ["PGRST204", "42703"].includes(insertError.code)) {
     console.warn("send-lead: leads.user_id is missing, run migration 012");
     ({ data: lead, error: insertError } = await insertLead(row));
   }
@@ -571,11 +670,19 @@ Deno.serve(async (req) => {
 
   // The lead is saved: a Telegram failure never turns into an error for the visitor.
   const notified = await notifyTelegram(
-    telegramText({ ...lead, message: lead.message ?? "" } as Parameters<typeof telegramText>[0], property),
+    telegramText({ ...lead, message: lead.message ?? "" }, property),
   );
 
-  if (order) {
-    return json({ ok: true, id: lead.id, notified, items: lead.items, total_uzs: lead.total_uzs, created_at: lead.created_at });
+  if (priced) {
+    return json({
+      ok: true,
+      id: lead.id,
+      notified,
+      items: lead.items,
+      total_uzs: lead.total_uzs,
+      ...(estimate ? { estimate } : {}),
+      created_at: lead.created_at,
+    });
   }
   return json({ ok: true, id: lead.id, notified });
 });

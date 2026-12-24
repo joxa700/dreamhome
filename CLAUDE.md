@@ -44,6 +44,8 @@ src/
     orders.js             jihoz buyurtmalari: ORDER_STATUSES, admin ro'yxati/holati, `fetchMyOrders` (012 yo'q bo'lsa null), yangi buyurtmalar soni
     reviews.js            jihoz sharhlari: o'qish (6 tadan), saqlash, o'chirish, `fetchRatings` (014 yo'q bo'lsa null)
     bundles.js            komplektlar: narx (`discounted` — send-lead'dagi bilan bir xil bo'lsin), ommaviy va admin ro'yxati, saqlash (RPC)
+    estimate.js           jihozlash smetasi: `canFurnish`, xonalar rejasi, 3 paket (rol → mahsulot, arzonroq bo'lsa komplektga yig'adi), almashtirish/ajratish, jami (React'siz mantiq)
+    exchangeRate.js       USD → so'm kursi (017 yo'q bo'lsa `ready: false`), admin saqlashi
     dbErrors.js           `isMissingSchema(error)` — migratsiya hali ishga tushirilmagan (ustun/jadval yo'q); sahifalar shu bilan yiqilmay ishlaydi
     images.js             Unsplash o'lcham yordamchisi, marketing rasmlari
   components/
@@ -71,7 +73,9 @@ src/
     orders/OrderParts.jsx OrderStatusBadge, OrderProgress (4 qadam), OrderItems, OrderNumber — xaridor va admin sahifalari uchun
     planner/              xona rejalashtirgich: plan.js (qoidalar: OBB to'qnashuv, devor, stol ustidagi mayda buyumlar, joy topish, localStorage
                           `dh_room_plan` — three'siz), PlannerScene (3D xona, sudrash va burish tutqichi; `frameloop="demand"`)
+    estimate/             FurnishingEstimate (e'lon sahifasidagi bo'lim, lazy), EstimateSummary, EstimateModals (almashtirish, yuborish), EstimateDetails (zayavkalar sahifasi)
     reviews/              Reviews (mahsulot sahifasidagi bo'lim), Stars (Stars, RatingBadge, StarInput)
+    dashboard/ExchangeRateCard.jsx   Admin → Umumiy ko'rinish: dollar kursi va sanasi
     dashboard/DashboardUI.jsx   PageHeader, StatCard, StatusBadge, EmptyState, ConfirmModal, FilterTabs
     ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, OtpInput (6 katak, paste), BrandLoader (sessiya tiklanguncha butun ekran), ImageWithFallback, FilterDrawer (telefonda filtrlar paneli)
   layouts/                MainLayout (Navbar + Footer + CompareBar), DashboardLayout (sidebar)
@@ -93,13 +97,14 @@ public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
   schema.sql              to'liq sxema (idempotent)
-  migrations/             002, 004, 005, 006, 008, 009, 010, 011, 012, 013, 014, 015 (pastga qarang)
+  migrations/             002, 004, 005, 006, 008, 009, 010, 011, 012, 013, 014, 015, 017 (pastga qarang)
   templates/              confirm-signup.html, reset-password.html — Supabase email shablonlari (spam-xavfsiz: oddiy HTML, rasm/havolasiz; Subject 1-qatorda), dashboard'ga qo'lda
   seed/003_demo_properties.sql   21 ta demo e'lon
   seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy), o'rindiqlarda `variant_material`
   seed/016_demo_bundles.sql      3 ta demo komplekt
   functions/create-staff/ admin uchun xodimlarni boshqarish
   functions/_shared/phone.js  O'zbekiston mobil operator kodlari — yagona ro'yxat, saytdagi formalar ham, `send-lead` ham shundan oladi
+  functions/_shared/estimate.js  smeta arifmetikasi (uy USD + jihoz so'm) — sayt ham, `send-lead` ham shundan oladi
   functions/send-lead/    ommaviy zayavka: validatsiya, spam himoyasi, insert, Telegram xabari
 ```
 
@@ -146,6 +151,8 @@ supabase/
 | `furniture_products` | name_uz/ru/en, description_uz/ru/en, price_uzs (int, so'm), material (vergul bilan kodlar: `oak,leather`), width_cm, depth_cm, height_cm, zone (living/bedroom/kitchen/office/decor), slot (1–4), model_url, thumbnail_url, variants jsonb `[{name_uz,name_ru,name_en,hex}]` (≤ 8), variant_material (008: GLB material nomi — rang faqat shunga tushadi; null = eng katta material), category (013: sofa/chair/table/bed/storage/lighting/decor), colors text[] (013: asl rang oilalari; variantlarniki brauzerda hex'dan topiladi), is_active, created_at, updated_at. Faol mahsulotlar orasida (zone, slot) unikal (`furniture_active_slot_key`) |
 | `leads` (006, 008) | + type `furniture_order`, items jsonb `[{product_id,name,variant,variant_hex,qty,price}]` (name/variant — o'zbekcha, price — bir dona, so'm, serverda qayta o'qilgan), total_uzs bigint, address (008, ≤ 300). Buyurtmada items (1–50), total va address (≥ 5) majburiy |
 | `leads` (012) | + user_id (buyurtma egasi, `send-lead` JWT'dan yozadi; 012 dan oldingi buyurtmalarda null — ularni faqat admin ko'radi), order_status (accepted → assembling → on_the_way → delivered, yoki cancelled; faqat `furniture_order` da, boshqa turlarda null). `items` qatorlarida name_ru/name_en, variant_ru/variant_en ham bor |
+| `leads` (017) | + type `furnishing_estimate` (property bor, items/total_uzs buyurtmadagidek), estimate jsonb `{package, edited, listing_type, home_usd, list_total_uzs, discount_uzs, usd_uzs, rate_date, total_uzs, total_usd}` (total_* ijarada va kurssiz null) |
+| `exchange_rate` (017) | id (doim true — bitta qator), usd_uzs, rate_date (kelajak sana rad etiladi), updated_at. Migratsiya kurs kiritmaydi — admin kiritguncha bo'sh |
 | `furniture_reviews` (014) | product_id, user_id (birga unikal), author_name ("Aziz K." — bazadagi trigger profildan yozadi, email chiqmaydi), rating 1–5, comment (≤ 1000, ixtiyoriy), created_at, updated_at |
 | `furniture_ratings` (view, 014) | product_id, average, reviews — `security_invoker` |
 | `furniture_bundles` (015) | name_uz/ru/en, description_uz/ru/en, discount_percent (1–70), is_active. Narx saqlanmaydi — mahsulotlardan hisoblanadi |
@@ -174,6 +181,7 @@ Storage bucketlari (public read):
 - **furniture_products (006):** kirgan foydalanuvchi `is_active` ni o'qiydi, admin hammasini o'qiydi/yozadi. Furniture buyurtmalari (`leads`) property'siz — egasi (012) va admin ko'radi; `items`/`total_uzs`/`address` ni hech kim o'zgartira olmaydi (column grant + `protect_lead_fields`).
 - **furniture_reviews (014):** kirgan har kim o'qiydi; faqat o'z nomidan, faol jihozga, bittadan yozadi; o'zinikini tahrirlaydi (faqat `rating`, `comment` granti); o'chirish — egasi yoki admin.
 - **furniture_bundles / _items (015):** kirgan foydalanuvchi faqat faol komplektlarni o'qiydi, yozish — admin (`save_furniture_bundle` RPC: komplekt va tarkibi bitta tranzaksiyada).
+- **exchange_rate (017):** kirgan har kim o'qiydi, faqat admin yozadi, o'chirish yo'q. `furnishing_estimate` zayavkasini admin va o'sha e'lon sotuvchisi o'qiydi (005 siyosati), `estimate` ni brauzerdan o'zgartirib bo'lmaydi.
 - **Storage:** bucketlar URL orqali ommaviy o'qiladi (009 da o'zgarmagan; URL'lar faqat himoyalangan API orqali topiladi). `property-images` ga faqat `<o'z id>/<o'z e'loni id>/` ichiga yuklash; o'chirish — egasi yoki admin. `avatars` — faqat o'z papkasi.
 
 Frontend RLS'ga tayanadi, lekin ommaviy so'rovlar baribir `approved` + `!is_hidden` ni aniq filtrlaydi (`lib/properties.js`), chunki sotuvchi/admin RLS bo'yicha ko'proq ko'radi.
@@ -197,8 +205,9 @@ SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. T
 13. `supabase/migrations/013_furniture_filters.sql` — jihoz kategoriyasi va ranglari (seed 007 dan keyin: 20 ta demo jihozni ham to'ldiradi)
 14. `supabase/migrations/014_reviews.sql` — jihoz sharhlari va o'rtacha baho
 15. `supabase/migrations/015_bundles.sql` — komplektlar, keyin `supabase/seed/016_demo_bundles.sql` (3 ta demo komplekt) va `send-lead` ni qayta deploy
+16. `supabase/migrations/017_furnishing_estimate.sql` — `exchange_rate`, `furnishing_estimate` zayavkasi; keyin `send-lead` ni qayta deploy va Admin → Umumiy ko'rinish'da kursni kiritish
 
-Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (010 schema.sql ga kiritilgan; 004, 005, 006, 008, 009, 011, 012, 013, 014, 015 kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
+Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (010 schema.sql ga kiritilgan; 004, 005, 006, 008, 009, 011, 012, 013, 014, 015, 017 kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, (006 qayta ishga tushirilsa 017 ni ham: ikkalasi `leads_type_check` ni yozadi) aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
 
 ## Deploy (Vercel)
 
@@ -216,6 +225,8 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
 - Telefon: faqat haqiqiy mobil operator kodlari (`supabase/functions/_shared/phone.js`, `normalizeUzMobile`). Ro'yxat o'zgarsa `send-lead` ni qayta deploy qiling.
 - `furniture_order`: brauzer faqat `items: [{product_id, variant: hex|null, qty}]` (1–20 qator, qty 1–10, bir xil qatorlar qo'shiladi), `address` (5–300), `message` (izoh) yuboradi. Funksiya narxni **har doim** `furniture_products` dan qayta o'qiydi (faol bo'lishi shart), variant hex mahsulotnikida bo'lishi shart, `total_uzs` ni o'zi hisoblaydi va `{ ok, id, items, total_uzs, created_at }` qaytaradi
   (komplekt qatori `items` ichida `{bundle_id, qty}`, ko'pi bilan 5 xil: tarkib va chegirma foizi bazadan o'qiladi, brauzerdan kelgan narx/foiz e'tiborsiz; javobda har mahsulot alohida, `bundle_id/bundle/discount_percent/list_price` bilan) — chek shu javobdan chiziladi. Telegram: «🛋 Yangi buyurtma», qatorlar (nom, rang, soni × narx), jami so'mda, ism, telefon, manzil, izoh, Toshkent vaqti.
+
+- `furnishing_estimate` (017): `property_id`, `items` (buyurtmadagidek), `package`, `edited`. Uy narxi e'londan, kurs `exchange_rate` dan, chegirma komplektdan o'qiladi; brauzerdagi summalar e'tiborsiz. 017 yo'q bo'lsa 503 `not_ready`. Javob: `{ ok, id, items, total_uzs, estimate, created_at }`.
 
 ## Dizayn tizimi
 
@@ -409,7 +420,15 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - 3,39 m li tayyor tekstura (160 taxta) + shader har taxtaga o'z tusini beradi, shuning uchun takror ko'rinmaydi. Taxta naqshi formulasi ikkala faylda bir xil bo'lishi shart. Chiziqlar ham shaderda (alohida mesh emas), uzoqda miltillamaydi
 - Rang tekstura emas, `floorMaterial()` dagi `color` bilan sozlanadi. Yoritish o'zgarmagan: devor va mebel ranglari oldingi bilan bir xil o'lchandi
 
+**Day 22 — jihozlash smetasi (`Furnishing estimate`)**
+- E'lon sahifasida `#furnishing`: Tejamkor / Qulay / Premium paketlari xonalar soni bo'yicha (`properties.bedrooms` = jami xonalar: 1 mehmonxona, 4 xonadan boshlab 1 ish xonasi, qolgani yotoqxona, ko'pi bilan 5 ta). Mahsulot rol bo'yicha tanlanadi (zona + kategoriya + o'lcham), id kodga yozilmagan; bar stoliga faqat bar stuli tushadi
+- Ko'rsatilmaydi: qulayliklarda `furniture` bor, `needs_repair`, xonalar soni noma'lum yoki 15 dan ko'p, katalogda divan/karavot/oshxona stoli yo'q. Barcha demo ijara e'lonlari mebelli, shuning uchun ularda chiqmaydi
+- Almashtirish, olib tashlash, soni (1–10); komplektni alohida buyumlarga ajratish mumkin (chegirma yo'qoladi). Sotuvda uy + jihoz «Taxminiy jami» (kurs va sanasi bilan), ijarada qo'shilmaydi, kurs yo'q bo'lsa jami yo'q
+- «Hammasini savatga» (`addMany` endi `{ bundle, qty }` ni ham oladi), «Smetani yuborish» → `send-lead` → Telegram va Zayavkalar
+
 ## Ochiq ishlar
+
+- Day 22 (017, yangi `send-lead`) production'da, haqiqiy Telegram bot va haqiqiy telefonda sinalmagan: lokal Postgres + PostgREST va headless Chromium'da tekshirildi
 
 - Day 15–20 (012–015 migratsiyalar, yangi `send-lead`) production'da va haqiqiy telefonda sinalmagan: lokal Postgres + PostgREST va headless Chromium'da tekshirildi
 

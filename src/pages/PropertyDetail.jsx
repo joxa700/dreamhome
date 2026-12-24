@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Page, { Reveal } from '../components/Page';
@@ -20,6 +20,7 @@ import {
   MessageIcon,
   PinIcon,
   ShieldIcon,
+  SofaIcon,
   StairsIcon,
 } from '../components/ui/Icons';
 import { fetchProperty, fetchSeller, fetchSimilar } from '../lib/properties';
@@ -27,6 +28,21 @@ import { formatArea, formatDate, formatPrice, placeLabel } from '../utils/format
 import { useFavorites } from '../context/FavoritesContext';
 import { useCompare } from '../hooks/useCompare';
 import { pushRecent } from '../lib/localList';
+import { canFurnish } from '../lib/estimate';
+
+// Brings the Interior cart with it: only listings that can be furnished load it.
+const FurnishingEstimate = lazy(() => import('../components/estimate/FurnishingEstimate'));
+
+/** The estimate is an extra: if it fails, the listing stays on screen without it. */
+class EstimateBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 // Start downloading the tour (and three.js) as soon as the visitor reaches for the button.
 const preloadTour = () => import('./PropertyTour').then((m) => m.preloadScene());
@@ -69,6 +85,8 @@ export default function PropertyDetail() {
   const [similar, setSimilar] = useState([]);
   const [error, setError] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
+  const [estimateFor, setEstimateFor] = useState(null); // id of the listing whose estimate is on screen
+  const onEstimateReady = useCallback(() => setEstimateFor(id), [id]);
 
   useEffect(() => {
     let alive = true;
@@ -291,6 +309,14 @@ export default function PropertyDetail() {
                 </ul>
               </Reveal>
             )}
+
+            {canFurnish(p) && (
+              <EstimateBoundary key={p.id}>
+                <Suspense fallback={null}>
+                  <FurnishingEstimate property={p} onReady={onEstimateReady} />
+                </Suspense>
+              </EstimateBoundary>
+            )}
           </div>
 
           {/* Sidebar */}
@@ -307,6 +333,15 @@ export default function PropertyDetail() {
                     <CalculatorIcon className="h-4 w-4" />
                     <span className="link-underline">{t('detail.actions.mortgage')}</span>
                   </Link>
+                )}
+                {estimateFor === p.id && (
+                  <a
+                    href="#furnishing"
+                    className="group mt-1 flex min-h-11 items-center gap-2 text-sm text-gold-dark transition-colors hover:text-ink"
+                  >
+                    <SofaIcon className="h-4 w-4" />
+                    <span className="link-underline">{t('estimate.title')}</span>
+                  </a>
                 )}
               </div>
               <div className="hidden lg:block">{actions}</div>

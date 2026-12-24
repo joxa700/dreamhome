@@ -1,4 +1,5 @@
 import { hasMobileCode, normalizeUzMobile } from '../../supabase/functions/_shared/phone.js';
+import { isMissingSchema } from './dbErrors';
 import { supabase } from './supabase';
 
 /*
@@ -8,7 +9,8 @@ import { supabase } from './supabase';
  * read them straight from the table; RLS decides whose rows come back.
  */
 
-export const LEAD_TYPES = ['property_inquiry', 'contact', 'sell_request'];
+export const ESTIMATE_TYPE = 'furnishing_estimate';
+export const LEAD_TYPES = ['property_inquiry', 'contact', 'sell_request', ESTIMATE_TYPE];
 // Furniture orders are leads too (migration 006) but have their own admin page.
 export const ORDER_TYPE = 'furniture_order';
 export const LEAD_STATUSES = ['new', 'contacted', 'closed'];
@@ -68,6 +70,28 @@ export function sendOrder({ name, phone, address, message, lines, website }) {
   });
 }
 
+/**
+ * A furnishing estimate of a listing (lib/estimate.js). Ids and quantities only,
+ * like an order: send-lead reads the prices, discounts, home price and rate itself.
+ * → { ok, id, items, total_uzs, estimate, created_at }
+ */
+export async function sendEstimate({ lines, packageCode, edited, ...form }) {
+  try {
+    return await sendLead({
+      ...form,
+      type: ESTIMATE_TYPE,
+      package: packageCode,
+      edited,
+      items: lines.map((l) => (l.bundle ? { bundle_id: l.bundle.id, qty: l.qty } : { product_id: l.product.id, variant: null, qty: l.qty })),
+    });
+  } catch (err) {
+    // A send-lead deployed before migration 017 does not know the type.
+    if (err.code === 'invalid_input' && !err.fields) throw new LeadError('not_ready');
+    if (err.code === 'product_unavailable' || err.code === 'bundle_unavailable') throw new LeadError('estimate_changed');
+    throw err;
+  }
+}
+
 export const ADDRESS_MIN = 5;
 export const ADDRESS_MAX = 300;
 
@@ -77,6 +101,8 @@ const ERROR_KEYS = {
   property_unavailable: 'leads.errors.propertyUnavailable',
   product_unavailable: 'interior.checkout.errors.unavailable',
   bundle_unavailable: 'interior.checkout.errors.bundleUnavailable',
+  estimate_changed: 'estimate.errors.changed',
+  not_ready: 'estimate.errors.notReady',
   invalid_input: 'leads.errors.invalidInput',
   network: 'leads.errors.network',
 };
@@ -121,15 +147,16 @@ export const phoneE164 = (value) => normalizeUzMobile(phoneDigits(value));
 
 /* ---------------------------------------------------- dashboard side */
 
+const LEAD_COLUMNS =
+  'id, type, status, name, phone, message, property_id, property_title, created_at, updated_at, ' +
+  'property:properties(id, title, price, listing_type, city, district, status, is_hidden, property_images(url, sort_order))';
+
 export async function fetchLeads() {
-  const { data, error } = await supabase
-    .from('leads')
-    .select(
-      'id, type, status, name, phone, message, property_id, property_title, created_at, updated_at, ' +
-        'property:properties(id, title, price, listing_type, city, district, status, is_hidden, property_images(url, sort_order))'
-    )
-    .neq('type', ORDER_TYPE)
-    .order('created_at', { ascending: false });
+  const read = (columns) =>
+    supabase.from('leads').select(columns).neq('type', ORDER_TYPE).order('created_at', { ascending: false });
+  let { data, error } = await read(`${LEAD_COLUMNS}, items, total_uzs, estimate`);
+  // Before migration 017 there are no estimates to show.
+  if (isMissingSchema(error)) ({ data, error } = await read(LEAD_COLUMNS));
   if (error) throw error;
   return (data ?? []).map((lead) => {
     const images = [...(lead.property?.property_images ?? [])].sort((a, b) => a.sort_order - b.sort_order);

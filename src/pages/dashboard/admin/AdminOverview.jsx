@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, Responsiv
 import Page from '../../../components/Page';
 import { LoadError, PageHeader, StatCard } from '../../../components/dashboard/DashboardUI';
 import { ArrowRightIcon, CheckIcon, CubeIcon, ShieldIcon, UsersIcon } from '../../../components/ui/Icons';
+import ExchangeRateCard from '../../../components/dashboard/ExchangeRateCard';
 import { fetchAdminStats } from '../../../lib/listings';
 
 /*
@@ -238,6 +239,7 @@ export default function AdminOverview() {
           </div>
         </>
       )}
+      <ExchangeRateCard />
     </Page>
   );
 }

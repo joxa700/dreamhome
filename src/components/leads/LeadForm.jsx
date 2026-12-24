@@ -71,7 +71,8 @@ function SuccessState({ title, text, actionLabel, onAction }) {
 
 /**
  * Lead form used by the listing modal and the /contact page.
- * `type`: property_inquiry | contact | sell_request.
+ * `type`: property_inquiry | contact | sell_request | furnishing_estimate.
+ * `send`: replaces sendLead when the lead carries more than the form's fields.
  */
 export default function LeadForm({
   type,
@@ -81,6 +82,7 @@ export default function LeadForm({
   submitLabel,
   onDone,
   doneLabel,
+  send = sendLead,
 }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -120,7 +122,7 @@ export default function LeadForm({
 
     setLoading(true);
     try {
-      await sendLead({
+      await send({
         type,
         name: name.trim(),
         phone: phoneE164(phone),

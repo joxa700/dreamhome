@@ -498,7 +498,7 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 
 ## Ochiq ishlar
 
-- Day 26: `post-to-channel` deploy qilinmagan va 020 production'ga qo'yilmagan, haqiqiy bot va kanal bilan sinalmagan. Haqiqiy Postgres + PostgREST, Deno'dagi funksiya, soxta Telegram va headless Chromium'da tekshirildi. Haqiqiy kanalda WebP rasm chiqishini ko'rish kerak
+- Day 26: `post-to-channel` deploy qilingan (2026-12-24), 020 production'ga qo'yilmagan, haqiqiy bot va kanal bilan sinalmagan. Haqiqiy Postgres + PostgREST, Deno'dagi funksiya, soxta Telegram va headless Chromium'da tekshirildi. Haqiqiy kanalda WebP rasm chiqishini ko'rish kerak
 
 - Day 25: 019 production'da bor (2026-12-24 da tekshirildi). PGlite (haqiqiy migratsiyalar) va headless Chromium'da tekshirildi, haqiqiy telefonda va haqiqiy akkauntlar bilan sinalmagan. Trafik oshsa, pullik yoki kafolatli tile provayderiga o'tish kerak
 

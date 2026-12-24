@@ -59,6 +59,10 @@
     "heroEyebrow": "Sotuv va ijara",
     "heroTitle": "Toshkent, Samarqand va Buxorodagi uylar",
     "heroSubtitle": "Kvartiralar, hovli uylar va villalar. Har bir e'lonni moderator ko'rib chiqadi, ayrim kvartiralarni esa 3D turda xonama-xona aylanib ko'rish mumkin.",
+    "heroSlides": {
+      "label": "Bosh sahifa rasmlari",
+      "goTo": "{{number}}-rasmni ko'rsatish (jami {{total}} ta)"
+    },
     "featured": {
       "eyebrow": "Katalogdan",
       "title": "Yangi e'lonlar",

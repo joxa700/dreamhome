@@ -20,7 +20,6 @@ export function sized(url, width) {
 const unsplash = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=80`;
 
 export const SITE_IMAGES = {
-  hero: unsplash('1600585154340-be6161a56a0c'),
   apartment: unsplash('1545324418-cc1a3fa10c00'),
   house: unsplash('1570129477492-45c003edd2be'),
   villa: unsplash('1613490493576-7fde63acd811'),

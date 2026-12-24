@@ -6,6 +6,21 @@
 - License: Pexels License (free for commercial use, no attribution required) — https://www.pexels.com/license/
 - Edited by us: played forward then in reverse for a seamless ~13 s loop, re-encoded (H.264 + VP9; 1920×1080 desktop, 1280×720 phones), no audio.
 
+## Home page hero slides — `public/home/hero/*.webp`
+
+Four photos from Pexels, checked on 24 December 2026.
+
+| Slide | Photo | Author |
+|---|---|---|
+| 1. `tashkent` | Tashkent skyline: Tashkent City with the Nest One tower, the TV tower, Minor Mosque (location on Pexels: Tashkent, Uzbekistan) — https://www.pexels.com/photo/aerial-view-of-tashkent-cityscape-at-day-38057064/ | Zokir |
+| 2. `building` | Modern apartment buildings — https://www.pexels.com/photo/a-modern-apartment-building-with-balconies-and-balconies-27307397/ | Volker Thimm |
+| 3. `living` | Living room in a modern apartment — https://www.pexels.com/photo/interior-of-living-room-in-modern-apartment-7214166/ | Max Vakhtbovych |
+| 4. `kitchen` | Kitchen with a dining table — https://www.pexels.com/photo/a-dining-table-and-chairs-near-the-kitchen-cabinets-8134987/ | Max Vakhtbovych |
+
+- License: Pexels License (free for commercial use, no attribution required, editing allowed) — https://www.pexels.com/license/
+- Slide 2 is a stock photo, not a building in Uzbekistan: do not caption it as one.
+- Edited by us: cropped to 16:9 and 3:5 (phones), resized, WebP (`scripts/hero-images.mjs`).
+
 ## Showroom floor — `public/showroom/floor/herringbone_*.webp`
 
 - Source: Silver Oak Veneer 01 and Silver Oak Veneer 02 by Jenelle van Heerden (Poly Haven) — https://polyhaven.com/a/silver_oak_veneer_01, https://polyhaven.com/a/silver_oak_veneer_02

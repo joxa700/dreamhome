@@ -59,6 +59,10 @@
     "heroEyebrow": "For sale and for rent",
     "heroTitle": "Homes in Tashkent, Samarkand and Bukhara",
     "heroSubtitle": "Apartments, houses and villas. A moderator checks every listing, and some apartments you can walk through room by room in a 3D tour.",
+    "heroSlides": {
+      "label": "Home page photos",
+      "goTo": "Show photo {{number}} of {{total}}"
+    },
     "featured": {
       "eyebrow": "From the catalog",
       "title": "New listings",

@@ -33,6 +33,27 @@
           }
         } catch (e) {}
       })();
+      // Signed-in visitor on the home page: fetch the first hero photo before the app itself.
+      // Same files and sizes as src/lib/heroSlides.js.
+      (function () {
+        try {
+          var signedIn = [localStorage, sessionStorage].some(function (s) {
+            return Object.keys(s).some(function (k) { return /^sb-.+-auth-token$/.test(k); });
+          });
+          if (location.pathname !== '/' || !signedIn) return;
+          var phone = window.matchMedia('(max-width: 639px)').matches;
+          var name = '/home/hero/tashkent-' + (phone ? 'tall-' : '');
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'image';
+          link.type = 'image/webp';
+          link.fetchPriority = 'high';
+          link.imageSizes = phone ? 'max(100vw, 26rem)' : 'max(100vw, 82rem)';
+          link.imageSrcset = (phone ? [640, 828] : [1440, 1920, 2560])
+            .map(function (w) { return name + w + '.webp ' + w + 'w'; }).join(', ');
+          document.head.appendChild(link);
+        } catch (e) {}
+      })();
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />

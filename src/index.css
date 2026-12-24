@@ -286,6 +286,45 @@ html.dark .theme-light {
   }
 }
 
+/* ---------------------------------------------------------- Home hero slider */
+@layer components {
+  /* 6 s on screen + the 1.6 s crossfade out. */
+  .hero-zoom {
+    animation: hero-zoom 8s linear forwards;
+  }
+  @keyframes hero-zoom {
+    to {
+      transform: scale(1.045);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-zoom {
+      animation: none;
+    }
+  }
+  /* Keeps the light text readable (at least 4.5:1) on every photo. On phones and tablets the text spans
+     the photo, so the shade is even; from 1024px it sits on the text side and the rest stays bright. */
+  .hero-scrim {
+    background: rgb(0 0 0 / var(--shade));
+  }
+  .hero-scrim-soft {
+    --shade: 0.54;
+  }
+  .hero-scrim-strong {
+    --shade: 0.62;
+  }
+  @media (min-width: 1024px) {
+    .hero-scrim {
+      background:
+        linear-gradient(to top, rgb(0 0 0 / 0.3), transparent 35%),
+        linear-gradient(to right, rgb(0 0 0 / var(--shade)) 55%, rgb(0 0 0 / 0.2));
+    }
+  }
+  .hero-text {
+    text-shadow: 0 0 1.25rem rgb(0 0 0 / 0.45);
+  }
+}
+
 /* ---------------------------------------------------------- 3D tour */
 @layer components {
   .tour-label {

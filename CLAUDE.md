@@ -54,8 +54,10 @@ src/
     channel.js            `post-to-channel` klienti, `fetchChannelPosts` (020 yo'q bo'lsa null), xato kodlari
     dbErrors.js           `isMissingSchema(error)` — migratsiya hali ishga tushirilmagan (ustun/jadval yo'q); sahifalar shu bilan yiqilmay ishlaydi
     images.js             Unsplash o'lcham yordamchisi, marketing rasmlari
+    heroSlides.js         bosh sahifa slayderi: rasmlar tartibi, srcset, qoplama kuchi (`index.html` dagi preload bilan bir xil bo'lsin)
   components/
     layout/               Navbar, Footer, UserMenu (Avatar), LanguageSwitcher, Logo
+    home/                 HeroSlider (bosh sahifa fonidagi 4 ta rasm va nuqtalar), SearchPanel
     property/             PropertyCard (FavoriteButton), Gallery, FiltersPanel, CompareBar, amenities.js
     map/                  LazyMap.jsx (xaritaga yagona kirish: ekranga yaqinlashganda yuklaydi, xatoda matn; `PropertyLocation` — e'lon sahifasi va admin ko'rigi),
                           leaflet.js (`createMap`: tile manzili, attribution, tugmalar — Leaflet'ni faqat shu papka import qiladi), map.css (qorong'i mavzu, narx yozuvlari),
@@ -100,6 +102,8 @@ scripts/furniture-assets.mjs  demo GLB'larni Poly Haven'dan yuklab optimallashti
 scripts/furniture-built.mjs   o'zimiz modellagan 3 ta demo jihoz (karavot, tumba, oyna) → GLB (deps xuddi shunday)
 scripts/furniture-split.mjs   bitta materialli o'rindiqlarni (divan, pufik, stul, kreslo) "qoplama" + "karkas" materiallariga ajratadi
 scripts/showroom-floor.mjs    shourum polidagi "archa" parket teksturasini yig'adi (eman skanlari Poly Haven'dan, fayl boshida yozilgan)
+scripts/hero-images.mjs       bosh sahifa slayderi rasmlarini Pexels'dan olib, 16:9 va 3:5 (telefon) WebP qiladi
+public/home/hero/         slayder rasmlari, manba va litsenziya public/CREDITS.md da
 public/showroom/floor/    herringbone_{256,1024,2048}_*.webp — shourum poli (jami ~0.5 MB, CC0, manbasi public/CREDITS.md da)
 public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (ambientCG PBR, 128/512/1024 WebP),
                           env/ (HDRI + deraza ortidagi panorama), CREDITS.md — har bir asset manbasi (hammasi CC0)
@@ -496,7 +500,15 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Rasm avval URL bilan yuboriladi; Telegram rad etsa, faqat o'z bucket'imizdagi fayl yuklab yuboriladi (sotuvchi yozgan begona manzilni server ochmaydi), u ham o'tmasa — matn
 - Avval tasdiqlangan e'lonlarda «Kanalga yuborish», xatodan keyin «Kanalga qayta yuborish» tugmasi. 020 yo'q bo'lsa tugmalar ko'rinmaydi, tasdiqlash ishlaydi va 020 haqida xabar chiqadi
 
+**Day 27 — bosh sahifa slayderi (`Home hero slider`)**
+- 4 ta Pexels rasmi: Toshkent silueti, zamonaviy turar-joy binosi, mehmonxona, oshxona. Har 6 s da 1,6 s crossfade va 4,5% zoom, nuqtalar matn va qidiruv paneli orasida. Hammasi `absolute`, sarlavha va panel qimirlamaydi
+- Rasmlar navbat bilan yuklanadi (oldingisi tushgach keyingisi), yuklanmagani tashlab ketiladi. Birinchisini kirgan foydalanuvchi uchun `index.html` dagi skript JS bilan bir vaqtda so'raydi: fayl nomi, o'lchamlar va `sizes` `lib/heroSlides.js` bilan bir xil bo'lmasa, rasm ikki marta yuklanadi
+- Eski rasm crossfade tugaguncha tagida to'liq turadi (`stack`), aks holda o'rtada fon qorayib ko'rinadi. "Harakatni kamaytirish" yoqilgan bo'lsa almashmaydi va zoom yo'q, nuqtalar ishlaydi
+- Matn kontrasti `.hero-scrim-soft | -strong` bilan ta'minlanadi (piksel bo'yicha o'lchangan). Yangi rasm qo'yilsa, kontrastni qayta tekshiring. `/home/hero/*` 30 kun keshlanadi: rasm almashsa, fayl nomini ham o'zgartiring
+
 ## Ochiq ishlar
+
+- Day 27: headless Chromium'da (320–1920px, soxta Supabase API) tekshirildi, haqiqiy telefonda va Safari'da sinalmagan
 
 - Day 26: `post-to-channel` deploy qilingan (2026-12-24), 020 production'ga qo'yilmagan, haqiqiy bot va kanal bilan sinalmagan. Haqiqiy Postgres + PostgREST, Deno'dagi funksiya, soxta Telegram va headless Chromium'da tekshirildi. Haqiqiy kanalda WebP rasm chiqishini ko'rish kerak
 

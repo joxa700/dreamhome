@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Page, { EASE_LUX, Reveal } from '../components/Page';
+import HeroSlider from '../components/home/HeroSlider';
 import SearchPanel from '../components/home/SearchPanel';
 import PropertyCard, { PropertyCardSkeleton } from '../components/property/PropertyCard';
 import ImageWithFallback from '../components/ui/ImageWithFallback';
@@ -68,20 +69,10 @@ export default function Home() {
       {/* ------------------------------------------------ Hero */}
       <section className="relative">
         <div className="relative min-h-[40rem] overflow-hidden sm:min-h-[44rem] lg:min-h-[46rem]">
-          <div className="absolute inset-0">
-            <ImageWithFallback
-              src={sized(SITE_IMAGES.hero, 2400)}
-              alt=""
-              loading="eager"
-              fetchPriority="high"
-              showLabel={false}
-              className="h-full w-full"
-            />
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/70" />
+          <HeroSlider />
 
-          <div className="container-lux relative flex min-h-[40rem] flex-col justify-center pt-16 pb-56 sm:min-h-[44rem] sm:pb-48 lg:min-h-[46rem] lg:pb-40">
-            <motion.p {...rise(0)} className="eyebrow text-gold">
+          <div className="hero-text container-lux relative flex min-h-[40rem] flex-col justify-center pt-16 pb-56 sm:min-h-[44rem] sm:pb-48 lg:min-h-[46rem] lg:pb-40">
+            <motion.p {...rise(0)} className="eyebrow text-[#f0dfb8]">
               {t('home.heroEyebrow')}
             </motion.p>
             <motion.h1
@@ -90,7 +81,7 @@ export default function Home() {
             >
               {t('home.heroTitle')}
             </motion.h1>
-            <motion.p {...rise(0.12)} className="mt-6 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
+            <motion.p {...rise(0.12)} className="mt-6 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
               {t('home.heroSubtitle')}
             </motion.p>
           </div>

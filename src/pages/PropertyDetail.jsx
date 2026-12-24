@@ -287,7 +287,7 @@ export default function PropertyDetail() {
             </Reveal>
 
             <Reveal>
-              <ViewingCard key={p.id} propertyId={p.id} />
+              <ViewingCard key={`viewing-${p.id}`} propertyId={p.id} />
             </Reveal>
 
             {p.amenities?.length > 0 && (
@@ -311,7 +311,7 @@ export default function PropertyDetail() {
             )}
 
             {canFurnish(p) && (
-              <EstimateBoundary key={p.id}>
+              <EstimateBoundary key={`estimate-${p.id}`}>
                 <Suspense fallback={null}>
                   <FurnishingEstimate property={p} onReady={onEstimateReady} />
                 </Suspense>

@@ -1908,5 +1908,111 @@
       "changed": "Ayrim jihozlar sotuvdan olingan. Smeta yangilandi: tekshirib, qayta yuboring.",
       "notReady": "Smeta yuborish hali yoqilmagan. Jihozlarni savatga qo'shib buyurtma bera olasiz."
     }
+  },
+  "assistant": {
+    "open": "Yordamchini ochish",
+    "close": "Yordamchini yopish",
+    "title": "Yordamchi",
+    "subtitle": "Saytdagi e'lon va jihozlardan topib beradi",
+    "clear": "Suhbatni tozalash",
+    "log": "Suhbat",
+    "hello": "Qanday uy yoki jihoz kerakligini oddiy so'zlar bilan yozing. Shahar, narx va xonalar sonini qo'shsangiz, aniqroq topaman.",
+    "examplesTitle": "Masalan",
+    "examples": [
+      "Yunusobodda 130 ming dollargacha 3 xonali uy",
+      "Samarqandda ijaraga 2 xonali kvartira",
+      "Basseynli villa, eng arzoni",
+      "10 mln so'mgacha stul yoki kreslo"
+    ],
+    "privacy": "Savolingizni Google Gemini AI o'qiydi. Telefon, manzil yoki hujjat raqamini yozmang.",
+    "placeholder": "Qanday uy yoki jihoz kerak?",
+    "send": "Yuborish",
+    "thinking": "Qidiryapman…",
+    "left": "Bugun yana {{count}} ta savol berish mumkin",
+    "tooLong": "{{count}} / {{max}} belgi",
+    "greeting": "Salom! Qanday uy yoki jihoz qidiryapsiz?",
+    "offTopic": "Men faqat DREAMHOME'dagi uylar va jihozlarni topishda yordam beraman. Qanday uy yoki jihoz kerakligini yozing.",
+    "help": {
+      "capabilities": {
+        "text": "Saytdagi tasdiqlangan e'lonlar va sotuvdagi jihozlardan shartlaringizga moslarini topaman: shahar, tuman, narx, xonalar, maydon, qulayliklar, jihoz turi va rangi.",
+        "link": ""
+      },
+      "contact": {
+        "text": "Bunga aniq javob bera olmayman. Menejerimizga yozing yoki e'lon sahifasidagi \"Sotuvchi bilan bog'lanish\" tugmasini bosing.",
+        "link": "Menejerga yozish"
+      },
+      "sell": {
+        "text": "Mulkingizni sotish yoki ijaraga berish uchun ariza qoldiring.",
+        "link": "Ariza qoldirish"
+      },
+      "mortgage": {
+        "text": "Oylik to'lovni ipoteka kalkulyatorida hisoblang. Foiz stavkasini o'zingiz kiritasiz.",
+        "link": "Kalkulyatorni ochish"
+      },
+      "showroom": {
+        "text": "Jihozlarni 3D shourumda aylanib ko'rish mumkin.",
+        "link": "Shourumni ochish"
+      },
+      "planner": {
+        "text": "Jihozlar xonangizga sig'ishini 3D rejalashtirgichda tekshiring.",
+        "link": "Rejalashtirgichni ochish"
+      },
+      "orders": {
+        "text": "Jihoz buyurtmalaringiz va ularning holati kabinetingizda.",
+        "link": "Buyurtmalarimni ko'rish"
+      }
+    },
+    "property": {
+      "found_one": "{{count}} ta mos e'lon topdim.",
+      "found_other": "{{count}} ta mos e'lon topdim.",
+      "close": "Hamma shartga mos e'lon yo'q. Eng yaqinlari ({{what}}):",
+      "none": "Bu shartlarga mos e'lon topilmadi. Narx, hudud yoki xonalar sonini kengroq olib ko'ring.",
+      "noCity": "{{city}} bo'yicha hozircha e'lon yo'q. E'lonlar bor shaharlar: {{cities}}."
+    },
+    "furniture": {
+      "found_one": "{{count}} ta mos jihoz topdim.",
+      "found_other": "{{count}} ta mos jihoz topdim.",
+      "close": "Hamma shartga mos jihoz yo'q. Eng yaqinlari ({{what}}):",
+      "none": "Bu shartlarga mos jihoz topilmadi. Narx yoki turini kengroq olib ko'ring."
+    },
+    "relaxed": {
+      "extras": "qo'shimcha shartlarsiz",
+      "area": "maydoni boshqacha",
+      "district": "boshqa tumanlarda",
+      "rooms": "xonalar soni boshqacha",
+      "type": "mulk turi boshqacha",
+      "price": "narxi byudjetdan tashqarida",
+      "size": "o'lchami boshqacha",
+      "room": "boshqa xona uchun",
+      "material": "materiali boshqacha",
+      "color": "rangi boshqacha",
+      "name": "nomi boshqacha"
+    },
+    "filters": "Qidiruv shartlari",
+    "from": "{{value}} dan",
+    "to": "{{value}} gacha",
+    "roomsExact": "{{value}} xona",
+    "roomsRange": "{{from}}–{{to}} xona",
+    "roomsFrom": "kamida {{value}} xona",
+    "roomsTo": "ko'pi bilan {{value}} xona",
+    "area": "{{value}} m²",
+    "width": "eni {{value}} sm gacha",
+    "noRate": "Dollar kursi kiritilmagan, shuning uchun narx sharti hisobga olinmadi.",
+    "unsupported": "Bu shartni tekshira olmadim: {{list}}. E'lon tavsifidan qarang yoki sotuvchidan so'rang.",
+    "redacted": "Shaxsiy ma'lumotga o'xshagan qism AI'ga yuborilmadi.",
+    "seeAll": "Katalogda ko'rish",
+    "homes": "Uylar katalogi",
+    "interior": "Jihozlar katalogi",
+    "errors": {
+      "dailyLimit": "Bugungi {{limit}} ta savol tugadi. Ertaga yana yozishingiz mumkin, hozircha katalogdan qidiring.",
+      "aiLimit": "AI xizmatining limiti hozircha tugadi. Birozdan keyin qayta yozing yoki katalogdan qidiring. Bu savol hisobga olinmadi.",
+      "unavailable": "AI xizmati hozir javob bermayapti. Birozdan keyin qayta yozing yoki katalogdan qidiring. Bu savol hisobga olinmadi.",
+      "notReady": "Yordamchi hali yoqilmagan. Hozircha katalogdan qidiring.",
+      "tooLong": "Xabar juda uzun. {{max}} belgigacha yozing.",
+      "unauthorized": "Sessiya tugagan. Qaytadan kiring.",
+      "network": "Internet aloqasi yo'q. Tekshirib, qayta yuboring.",
+      "generic": "Javob olib bo'lmadi. Qayta yuborib ko'ring."
+    },
+    "retry": "Qayta yuborish"
   }
 }

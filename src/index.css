@@ -246,6 +246,14 @@ html.dark .theme-light {
     border-color: var(--color-beige-dark);
   }
 
+  /* The assistant's chat from 640px up; on a phone it fills the screen. */
+  @media (min-width: 640px) {
+    .assistant-panel {
+      bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + var(--dh-bottom-bar, 0px));
+      height: min(40rem, calc(100dvh - 7rem - var(--dh-bottom-bar, 0px)));
+    }
+  }
+
   .link-underline {
     position: relative;
   }

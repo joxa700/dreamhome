@@ -1912,5 +1912,112 @@
       "changed": "Some furniture is no longer on sale. The estimate has been updated: check it and send it again.",
       "notReady": "Sending estimates is not switched on yet. You can add the furniture to the cart and order it."
     }
+  },
+  "assistant": {
+    "open": "Open the assistant",
+    "close": "Close the assistant",
+    "title": "Assistant",
+    "subtitle": "Searches this site's listings and furniture",
+    "clear": "Clear the chat",
+    "log": "Chat",
+    "hello": "Describe the home or furniture you need in plain words. A city, a price and a number of rooms help me find it faster.",
+    "examplesTitle": "For example",
+    "examples": [
+      "3-room home in Yunusobod up to $130,000",
+      "2-room apartment for rent in Samarkand",
+      "Villa with a pool, cheapest first",
+      "Chair under 10 million UZS"
+    ],
+    "privacy": "Google Gemini AI reads your question. Do not write a phone number, an address or document numbers.",
+    "placeholder": "What are you looking for?",
+    "send": "Send",
+    "thinking": "Searching…",
+    "left_one": "You can ask {{count}} more question today",
+    "left_other": "You can ask {{count}} more questions today",
+    "tooLong": "{{count}} / {{max}} characters",
+    "greeting": "Hello! What home or furniture are you looking for?",
+    "offTopic": "I can only help you find homes and furniture on DREAMHOME. Tell me what you are looking for.",
+    "help": {
+      "capabilities": {
+        "text": "I search the approved listings and the furniture on sale by your conditions: city, district, price, rooms, area, amenities, type and colour of furniture.",
+        "link": ""
+      },
+      "contact": {
+        "text": "I do not have a reliable answer to that. Write to our manager, or use \"Contact seller\" on the listing page.",
+        "link": "Write to a manager"
+      },
+      "sell": {
+        "text": "To sell or rent out your property, leave a request.",
+        "link": "Leave a request"
+      },
+      "mortgage": {
+        "text": "Work out the monthly payment in the mortgage calculator. You enter the interest rate yourself.",
+        "link": "Open the calculator"
+      },
+      "showroom": {
+        "text": "You can walk around the furniture in the 3D showroom.",
+        "link": "Open the showroom"
+      },
+      "planner": {
+        "text": "Check in the 3D planner whether the furniture fits your room.",
+        "link": "Open the planner"
+      },
+      "orders": {
+        "text": "Your furniture orders and their status are in your dashboard.",
+        "link": "See my orders"
+      }
+    },
+    "property": {
+      "found_one": "I found {{count}} matching listing.",
+      "found_other": "I found {{count}} matching listings.",
+      "close": "No listing meets every condition. The closest ones ({{what}}):",
+      "none": "Nothing matches these conditions. Try a wider price, area or number of rooms.",
+      "noCity": "There are no listings in {{city}} yet. Cities with listings: {{cities}}."
+    },
+    "furniture": {
+      "found_one": "I found {{count}} matching piece.",
+      "found_other": "I found {{count}} matching pieces.",
+      "close": "No piece meets every condition. The closest ones ({{what}}):",
+      "none": "No furniture matches these conditions. Try a wider price or another type."
+    },
+    "relaxed": {
+      "extras": "without the extra conditions",
+      "area": "different size",
+      "district": "other districts",
+      "rooms": "different number of rooms",
+      "type": "different property type",
+      "price": "outside your budget",
+      "size": "different size",
+      "room": "for another room",
+      "material": "different material",
+      "color": "different colour",
+      "name": "different name"
+    },
+    "filters": "Search conditions",
+    "from": "from {{value}}",
+    "to": "up to {{value}}",
+    "roomsExact": "rooms: {{value}}",
+    "roomsRange": "rooms: {{from}}–{{to}}",
+    "roomsFrom": "rooms: {{value}} or more",
+    "roomsTo": "rooms: up to {{value}}",
+    "area": "{{value}} m²",
+    "width": "up to {{value}} cm wide",
+    "noRate": "No dollar rate has been set, so I left the price condition out.",
+    "unsupported": "I could not check this: {{list}}. Look in the listing's description or ask the seller.",
+    "redacted": "The part that looked like personal data was not sent to the AI.",
+    "seeAll": "See in the catalogue",
+    "homes": "Homes catalogue",
+    "interior": "Furniture catalogue",
+    "errors": {
+      "dailyLimit": "You have used all {{limit}} questions for today. You can ask again tomorrow; until then, search the catalogue.",
+      "aiLimit": "The AI service has reached its limit for now. Try again a little later or search the catalogue. This question was not counted.",
+      "unavailable": "The AI service is not responding. Try again a little later or search the catalogue. This question was not counted.",
+      "notReady": "The assistant is not switched on yet. Search the catalogue for now.",
+      "tooLong": "The message is too long. Keep it under {{max}} characters.",
+      "unauthorized": "Your session has ended. Log in again.",
+      "network": "You are offline. Check your connection and send it again.",
+      "generic": "Could not get an answer. Send it again."
+    },
+    "retry": "Send again"
   }
 }

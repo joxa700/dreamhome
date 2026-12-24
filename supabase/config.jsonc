@@ -508,6 +508,13 @@
       "verify_jwt": false,
       "import_map": "./functions/send-lead/deno.json",
       "entrypoint": "./functions/send-lead/index.ts"
+    },
+    "assistant": {
+      "enabled": true,
+      // Checks the user JWT itself, like send-lead.
+      "verify_jwt": false,
+      "import_map": "./functions/assistant/deno.json",
+      "entrypoint": "./functions/assistant/index.ts"
     }
   }
 }

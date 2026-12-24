@@ -35,8 +35,9 @@ export default function CartDock({ ref, button = true }) {
           type="button"
           onClick={() => setPanel('cart')}
           aria-label={t('interior.cart.open', { count: cart.count })}
+          // Left of the assistant's button (AssistantWidget).
           style={{ bottom: 'calc(max(1.25rem, env(safe-area-inset-bottom)) + var(--dh-bottom-bar, 0px))' }}
-          className="btn btn-primary fixed right-4 z-40 py-3.5 pr-5 pl-4 shadow-xl shadow-black/20 sm:right-8"
+          className="btn btn-primary fixed right-[5.25rem] z-40 h-14 pr-5 pl-4 shadow-xl shadow-black/20 sm:right-[6.25rem]"
         >
           <span className="relative">
             <BagIcon className="h-5 w-5" />

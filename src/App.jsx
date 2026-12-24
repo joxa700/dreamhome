@@ -13,6 +13,7 @@ import { TourLoader } from './components/tour/TourLoader';
 import NotFound from './pages/NotFound';
 import Spinner from './components/ui/Spinner';
 import BrandLoader from './components/ui/BrandLoader';
+import AssistantWidget from './components/assistant/AssistantWidget';
 import { useAuth } from './context/AuthContext';
 import { useReloadOnNewBuild } from './lib/freshness';
 import Login from './pages/auth/Login';
@@ -92,6 +93,7 @@ export default function App() {
   if (loading) return <BrandLoader />;
 
   return (
+    <>
     <Routes>
       {/* The whole site requires login (migration 009). Guests get only the auth pages. */}
       <Route element={<ProtectedRoute />}>
@@ -204,5 +206,8 @@ export default function App() {
         </Route>
       </Route>
     </Routes>
+    {/* Beside the routes: the conversation survives a page change. */}
+    <AssistantWidget />
+    </>
   );
 }

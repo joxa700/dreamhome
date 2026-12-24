@@ -15,7 +15,7 @@ Foydalanuvchi bilan muloqot tili — o'zbekcha.
 - read-excel-file (o'qish) va write-excel-file (namuna) — Excel import, faqat import sahifasida, fayl tanlanganda yoki namuna so'ralganda yuklanadi. npm'dagi `xlsx` va `exceljs` ishlatilmasin: `npm audit` ikkalasida ham zaiflik ko'rsatadi
 - three + @react-three/fiber + @react-three/drei — faqat 3D chunk'larda (`TourCanvas`, `ShowroomCanvas`, `ModelPreview`), asosiy paketga tushmaydi
 - @react-three/postprocessing + postprocessing (N8AO, Bloom, ACES, Vignette, SMAA) — alohida `Effects` chunk'i, tur ekranga chiqqandan keyin yuklanadi
-- Edge Functions: `create-staff` (admin), `send-lead` (ommaviy, zayavka → Telegram)
+- Edge Functions: `create-staff` (admin), `send-lead` (ommaviy, zayavka → Telegram), `assistant` (AI yordamchi → Gemini API)
 
 Buyruqlar: `npm run dev`, `npm run build`, `npm run preview`. Node `>=20.19` (`package.json` → `engines`). Test va linter sozlanmagan — har o'zgarishdan keyin `npm run build` ishlatiladi.
 
@@ -49,6 +49,7 @@ src/
     bundles.js            komplektlar: narx (`discounted` — send-lead'dagi bilan bir xil bo'lsin), ommaviy va admin ro'yxati, saqlash (RPC)
     estimate.js           jihozlash smetasi: `canFurnish`, xonalar rejasi, 3 paket (rol → mahsulot, arzonroq bo'lsa komplektga yig'adi), almashtirish/ajratish, jami (React'siz mantiq)
     exchangeRate.js       USD → so'm kursi (017 yo'q bo'lsa `ready: false`), admin saqlashi
+    assistant.js          `assistant` funksiyasi klienti, xato kodlari
     dbErrors.js           `isMissingSchema(error)` — migratsiya hali ishga tushirilmagan (ustun/jadval yo'q); sahifalar shu bilan yiqilmay ishlaydi
     images.js             Unsplash o'lcham yordamchisi, marketing rasmlari
   components/
@@ -77,6 +78,7 @@ src/
     planner/              xona rejalashtirgich: plan.js (qoidalar: OBB to'qnashuv, devor, stol ustidagi mayda buyumlar, joy topish, localStorage
                           `dh_room_plan` — three'siz), PlannerScene (3D xona, sudrash va burish tutqichi; `frameloop="demand"`)
     estimate/             FurnishingEstimate (e'lon sahifasidagi bo'lim, lazy), EstimateSummary, EstimateModals (almashtirish, yuborish), EstimateDetails (zayavkalar sahifasi)
+    assistant/            AssistantWidget (burchakdagi tugma, suhbat xotirada; `App.jsx` da marshrutlar yonida), ChatPanel (lazy oyna), Answer (javob: kartochkalar, matnlar faqat i18n'dan)
     reviews/              Reviews (mahsulot sahifasidagi bo'lim), Stars (Stars, RatingBadge, StarInput)
     dashboard/ExchangeRateCard.jsx   Admin → Umumiy ko'rinish: dollar kursi va sanasi
     dashboard/DashboardUI.jsx   PageHeader, StatCard, StatusBadge, EmptyState, ConfirmModal, FilterTabs
@@ -100,7 +102,7 @@ public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
   schema.sql              to'liq sxema (idempotent)
-  migrations/             002, 004, 005, 006, 008, 009, 010, 011, 012, 013, 014, 015, 017 (pastga qarang)
+  migrations/             002, 004, 005, 006, 008, 009, 010, 011, 012, 013, 014, 015, 017, 018 (pastga qarang)
   templates/              confirm-signup.html, reset-password.html — Supabase email shablonlari (spam-xavfsiz: oddiy HTML, rasm/havolasiz; Subject 1-qatorda), dashboard'ga qo'lda
   seed/003_demo_properties.sql   21 ta demo e'lon
   seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy), o'rindiqlarda `variant_material`
@@ -108,6 +110,9 @@ supabase/
   functions/create-staff/ admin uchun xodimlarni boshqarish
   functions/_shared/phone.js  O'zbekiston mobil operator kodlari — yagona ro'yxat, saytdagi formalar ham, `send-lead` ham shundan oladi
   functions/_shared/estimate.js  smeta arifmetikasi (uy USD + jihoz so'm) — sayt ham, `send-lead` ham shundan oladi
+  functions/_shared/colors.js  jihoz rang oilalari (`colorFamily`, `productColors`) — katalog filtri ham, `assistant` ham shundan oladi
+  functions/_shared/redact.js  AI'ga ketadigan matndan telefon, email, havola, hujjat raqami va aytilgan ismni olib tashlaydi (narxlar qoladi)
+  functions/assistant/    AI yordamchi: index.ts (JWT, limit, Gemini, bazadan qidiruv), plan.js (AI javobi sxemasi, prompt, tekshirish, shartlarni yumshatish — tarmoqsiz, Node'da sinaladi)
   functions/send-lead/    ommaviy zayavka: validatsiya, spam himoyasi, insert, Telegram xabari
 ```
 
@@ -160,6 +165,7 @@ supabase/
 | `furniture_ratings` (view, 014) | product_id, average, reviews — `security_invoker` |
 | `furniture_bundles` (015) | name_uz/ru/en, description_uz/ru/en, discount_percent (1–70), is_active. Narx saqlanmaydi — mahsulotlardan hisoblanadi |
 | `furniture_bundle_items` (015) | bundle_id, product_id, qty (1–10), sort_order; komplektda 2–6 xil mahsulot |
+| `ai_usage` (018) | (user_id, day) PK, requests — AI yordamchiga kunlik savollar soni (Toshkent kuni). Savol matni saqlanmaydi |
 | `public_profiles` (view) | sotuvchi/admin ismi va avatari — telefonsiz |
 
 Yordamchi funksiyalar: `is_admin()`, `user_role()` (SECURITY DEFINER, RLS rekursiyasiz).
@@ -185,6 +191,7 @@ Storage bucketlari (public read):
 - **furniture_reviews (014):** kirgan har kim o'qiydi; faqat o'z nomidan, faol jihozga, bittadan yozadi; o'zinikini tahrirlaydi (faqat `rating`, `comment` granti); o'chirish — egasi yoki admin.
 - **furniture_bundles / _items (015):** kirgan foydalanuvchi faqat faol komplektlarni o'qiydi, yozish — admin (`save_furniture_bundle` RPC: komplekt va tarkibi bitta tranzaksiyada).
 - **exchange_rate (017):** kirgan har kim o'qiydi, faqat admin yozadi, o'chirish yo'q. `furnishing_estimate` zayavkasini admin va o'sha e'lon sotuvchisi o'qiydi (005 siyosati), `estimate` ni brauzerdan o'zgartirib bo'lmaydi.
+- **ai_usage (018):** RLS yoqilgan, siyosat yo'q: faqat service role. `ai_take_request` / `ai_return_request` funksiyalari ham faqat service role uchun.
 - **Storage:** bucketlar URL orqali ommaviy o'qiladi (009 da o'zgarmagan; URL'lar faqat himoyalangan API orqali topiladi). `property-images` ga faqat `<o'z id>/<o'z e'loni id>/` ichiga yuklash; o'chirish — egasi yoki admin. `avatars` — faqat o'z papkasi.
 
 Frontend RLS'ga tayanadi, lekin ommaviy so'rovlar baribir `approved` + `!is_hidden` ni aniq filtrlaydi (`lib/properties.js`), chunki sotuvchi/admin RLS bo'yicha ko'proq ko'radi.
@@ -209,8 +216,9 @@ SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. T
 14. `supabase/migrations/014_reviews.sql` — jihoz sharhlari va o'rtacha baho
 15. `supabase/migrations/015_bundles.sql` — komplektlar, keyin `supabase/seed/016_demo_bundles.sql` (3 ta demo komplekt) va `send-lead` ni qayta deploy
 16. `supabase/migrations/017_furnishing_estimate.sql` — `exchange_rate`, `furnishing_estimate` zayavkasi; keyin `send-lead` ni qayta deploy va Admin → Umumiy ko'rinish'da kursni kiritish
+17. `supabase/migrations/018_ai_assistant.sql` — AI yordamchi kunlik limiti (`ai_usage`)
 
-Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (010 schema.sql ga kiritilgan; 004, 005, 006, 008, 009, 011, 012, 013, 014, 015, 017 kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, (006 qayta ishga tushirilsa 017 ni ham: ikkalasi `leads_type_check` ni yozadi) aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
+Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (010 schema.sql ga kiritilgan; 004, 005, 006, 008, 009, 011, 012, 013, 014, 015, 017, 018 kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, (006 qayta ishga tushirilsa 017 ni ham: ikkalasi `leads_type_check` ni yozadi) aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
 
 ## Deploy (Vercel)
 
@@ -221,7 +229,7 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
 
 ## Edge Functions va secretlar
 
-- Deploy: `npx supabase functions deploy <nom> --remote=dkseutvhviwhfcptcegl --no-verify-jwt --use-api` (ikkala funksiyada `verify_jwt` o'chiq, `supabase/config.jsonc` — JWT'ni funksiyaning o'zi tekshiradi).
+- Deploy: `npx supabase functions deploy <nom> --remote=dkseutvhviwhfcptcegl --no-verify-jwt --use-api` (barcha funksiyalarda `verify_jwt` o'chiq, `supabase/config.jsonc` — JWT'ni funksiyaning o'zi tekshiradi).
 - Migratsiyani CLI bilan qo'llash: `npx supabase db query --remote -f supabase/migrations/<fayl>.sql` (agent rejimida `--yes` kerak; faqat o'qish uchun `--read-only`).
 - `send-lead` secretlari: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `SITE_URL` — faqat `supabase secrets set` orqali, hech qachon frontend yoki gitga emas.
 - `send-lead` qoidalari (009): `Authorization: Bearer <user JWT>` majburiy (`auth.getUser`), yo'q yoki yaroqsiz bo'lsa — 401 `unauthorized` (frontend: `leads.errors.unauthorized`); honeypot maydoni `website` (to'lsa — soxta muvaffaqiyat, hech narsa saqlanmaydi); bitta telefondan 10 daqiqada ko'pi bilan 3 ta (buyurtmalar ham shu hisobda); Telegram xatosi foydalanuvchiga ko'rsatilmaydi (zayavka baribir saqlanadi). Xato kodlari: `unauthorized`, `invalid_input` (+`fields`), `rate_limited`, `property_unavailable`, `product_unavailable` (+`products`: id'lar), `bundle_unavailable` (+`bundles`), `server_error`.
@@ -230,6 +238,11 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
   (komplekt qatori `items` ichida `{bundle_id, qty}`, ko'pi bilan 5 xil: tarkib va chegirma foizi bazadan o'qiladi, brauzerdan kelgan narx/foiz e'tiborsiz; javobda har mahsulot alohida, `bundle_id/bundle/discount_percent/list_price` bilan) — chek shu javobdan chiziladi. Telegram: «🛋 Yangi buyurtma», qatorlar (nom, rang, soni × narx), jami so'mda, ism, telefon, manzil, izoh, Toshkent vaqti.
 
 - `furnishing_estimate` (017): `property_id`, `items` (buyurtmadagidek), `package`, `edited`. Uy narxi e'londan, kurs `exchange_rate` dan, chegirma komplektdan o'qiladi; brauzerdagi summalar e'tiborsiz. 017 yo'q bo'lsa 503 `not_ready`. Javob: `{ ok, id, items, total_uzs, estimate, created_at }`.
+
+- `assistant` secretlari: `GEMINI_API_KEY` (majburiy), ixtiyoriy `GEMINI_MODEL` (standart `gemini-3.5-flash-lite`, 2026-12-24 da rasmiy hujjatdan: barqaror, bepul tarifda, o'chirish sanasi yo'q) va `AI_DAILY_LIMIT` (standart 20). Modelni almashtirish: `npx supabase secrets set GEMINI_MODEL=<nom> --remote=dkseutvhviwhfcptcegl`, qayta deploy kerak emas.
+- `assistant` qoidasi: Gemini **faqat gapni filtrlarga aylantiradi** (`plan.js` sxemasi). E'lon, narx va sonlar bazadan, javob matni i18n'dan (`assistant.*`), modelning matni saytga chiqmaydi. Yangi imkoniyat qo'shganda shu qoida saqlansin.
+- `assistant` so'rovi: `{ message (≤ 500), history? (oxirgi 3 tasi: { text, plan }) }`. Xato kodlari: `unauthorized`, `invalid_input`, `message_long`, `daily_limit` (429, foydalanuvchi limiti), `ai_limit` (503, Gemini 429), `ai_unavailable`, `not_ready` (018 yoki kalit yo'q), `server_error`. Gemini javob bermasa savol limitdan qaytariladi.
+- Gemini'ga foydalanuvchi id'si, emaili va profili yuborilmaydi. Bepul tarifda Google so'rov matnini o'z mahsulotlarini yaxshilashda ishlatishi mumkin, shuning uchun chatda ogohlantirish bor.
 
 ## Dizayn tizimi
 
@@ -437,7 +450,16 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - «125,000» kabi ikki xil o'qiladigan son, sanaga aylangan katak — xato; ro'yxatda yo'q shahar — faqat ogohlantirish. Namunadagi misol qator sarlavhasidan tanilib, tashlab ketiladi
 - Rasm: `/admin/properties/:id/edit` (`PropertyForm role="admin"`) — storage siyosati sabab faqat o'z e'loniga; admin tahriri holatni o'zgartirmaydi. Rasmsiz kelgan e'lonni admin rasmsiz ham saqlay oladi, sotuvchida rasm majburiy. Admin ro'yxatida «Rasmsiz» belgisi, 50 tadan ko'rsatiladi
 
+**Day 24 — AI yordamchi (`AI assistant`)**
+- Pastki o'ng burchakda chat tugmasi: oddiy gap (uz/ru/en) → e'lon va jihoz kartochkalari, tushunilgan shartlar ro'yxati, katalogga havola. 3D sahifalarda, `/admin` va `/seller` da ko'rinmaydi (formalarning saqlash paneli shu burchakda)
+- Hech narsa mos kelmasa, shartlar navbat bilan yumshatiladi (`PROPERTY_STEPS`: avval qulaylik va maydon, keyin tuman, xona ±1, oxirida narx ×1.5 gacha) va qaysi biri buzilgani aytiladi. Shahar va sotuv/ijara hech qachon almashtirilmaydi
+- Sotuv/ijara aytilmasa, byudjetdan aniqlanadi: $10 000 dan sotuv, kami ijara. So'mdagi narx `exchange_rate` kursi bilan o'giriladi
+- Migratsiya 018, limit bitta SQL so'rovida sanaladi (30 ta parallel so'rovda ham aniq 20 ta o'tadi)
+- `CartDock` tugmasi chat tugmasining chap tomoniga surildi; `PropertyDetail` dagi takror React key tuzatildi
+
 ## Ochiq ishlar
+
+- Day 24: haqiqiy Gemini javoblari sinalmagan (kalit faqat Supabase secret'da). Lokal Postgres + PostgREST, soxta Gemini va headless Chromium'da tekshirildi; 018 dan keyin saytda uch tilda sinash kerak
 
 - Day 23 production'da haqiqiy admin akkaunti va haqiqiy Excel'da saqlangan fayl bilan sinalmagan: PGlite (haqiqiy migratsiyalar) va headless Chromium'da soxta API bilan tekshirildi
 - E'lonlar 1000 tadan oshsa: `fetchLocations`, `fetchPlatformStats` (`lib/properties.js`) va `fetchAdminStats` faqat birinchi 1000 qatorni sanaydi — `fetchAll` ga o'tkazish kerak

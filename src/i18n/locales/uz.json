@@ -413,8 +413,10 @@
         "preview": "Ko'rish",
         "approve": "Tasdiqlash",
         "reject": "Rad etish",
-        "delete": "O'chirish"
+        "delete": "O'chirish",
+        "edit": "Tahrirlash"
       },
+      "noPhotos": "Rasmsiz",
       "reject": {
         "title": "E'lonni rad etish",
         "text": "«{{title}}» sotuvchiga sabab bilan qaytariladi",
@@ -937,6 +939,7 @@
     "next": "Keyingi qadam",
     "submit": "Tekshiruvga yuborish",
     "submitEdit": "Saqlash va qayta yuborish",
+    "submitAdmin": "Saqlash",
     "uploading": "Rasmlar yuklanmoqda: {{done}} / {{total}}",
     "yes": "Ha",
     "no": "Yo'q",
@@ -952,7 +955,8 @@
       "location": "Narx AQSh dollarida. Uy raqamini yozish shart emas.",
       "details": "Xonalar, maydon, qavat va holat — taqqoslashda shu ma'lumotlar ishlatiladi",
       "photos": "Birinchi rasm muqova bo'ladi. Tartibni sudrab yoki tugmalar bilan o'zgartiring.",
-      "review": "Hammasini tekshiring va administratorga yuboring"
+      "review": "Hammasini tekshiring va administratorga yuboring",
+      "reviewAdmin": "Hammasini tekshiring va saqlang"
     },
     "fields": {
       "title": "Sarlavha",
@@ -1014,13 +1018,98 @@
     "review": {
       "edit": "O'zgartirish",
       "moderation": "Yuborilgach e'lon «Tekshiruvda» holatiga o'tadi va administrator tasdiqlagach katalogda chiqadi",
-      "reapproval": "Diqqat: bu e'lon hozir katalogda. Saqlangandan so'ng u qayta tekshiruvga yuboriladi va tasdiqlanguncha yashiriladi."
+      "reapproval": "Diqqat: bu e'lon hozir katalogda. Saqlangandan so'ng u qayta tekshiruvga yuboriladi va tasdiqlanguncha yashiriladi.",
+      "admin": "Saqlangach e'lon hozirgi holatida qoladi. Tasdiqlangan bo'lsa, o'zgarish saytda darhol ko'rinadi."
     },
     "toast": {
       "fix": "Maydonlarni tekshiring",
       "submitted": "Admin tekshiruviga yuborildi",
       "error": "E'lonni saqlab bo'lmadi. Qayta urinib ko'ring — yuklangan rasmlar saqlanib qoladi.",
       "saved": "O'zgarishlar saqlandi"
+    }
+  },
+  "listingImport": {
+    "open": "Excel'dan import",
+    "title": "E'lonlarni Excel'dan import qilish",
+    "subtitle": "Namunani to'ldiring va yuklang. Bitta faylda ko'pi bilan {{max}} ta e'lon.",
+    "template": "Namuna yuklab olish",
+    "templateError": "Namunani tayyorlab bo'lmadi. Qayta urinib ko'ring.",
+    "fileName": "dreamhome-elonlar-namuna.xlsx",
+    "drop": "Excel faylni shu yerga tashlang",
+    "dropHint": "Faqat .xlsx, {{mb}} MB gacha. Avval natijani ko'rasiz, tasdiqlamaguningizcha hech narsa qo'shilmaydi.",
+    "choose": "Fayl tanlash",
+    "chooseAnother": "Boshqa fayl tanlash",
+    "checking": "Tekshirilmoqda…",
+    "previewTitle": "Tekshiruv natijasi",
+    "leftTitle": "Qo'shilmagan qatorlar",
+    "ignored": "Bu ustunlar tanilmadi va hisobga olinmaydi: {{list}}",
+    "kinds": {
+      "all": "Hammasi",
+      "ok": "To'g'ri",
+      "duplicate": "Takror",
+      "error": "Xato",
+      "example": "Misol"
+    },
+    "exampleRow": "Bu namunadagi misol qator, u qo'shilmaydi. O'z e'loningiz bo'lsa, sarlavhani o'zgartiring.",
+    "duplicateRow": "Fayldagi {{n}}-qatorga o'xshaydi",
+    "duplicateListing": "Bazada shunga o'xshash e'lon bor: «{{title}}»",
+    "unknownCity": "«{{city}}» shahri ro'yxatda yo'q, imlosini tekshiring",
+    "withDuplicates": "Takrorlarni ham qo'shish ({{count}})",
+    "onlyValid": "Xato qatorlar qo'shilmaydi. Ularni faylda tuzatib, qayta yuklang.",
+    "add": "{{count}} ta e'lonni qo'shish",
+    "confirmTitle": "{{count}} ta e'lon qo'shilsinmi?",
+    "confirmText": "E'lonlar sizning nomingizda «Tekshiruvda» holatida qo'shiladi. Katalogda faqat tasdiqlaganingizdan keyin chiqadi.",
+    "added": "{{count}} ta e'lon qo'shildi",
+    "addedHint": "Ular tekshiruvda turibdi. Rasmlarni «Tahrirlash» orqali qo'shib, keyin tasdiqlang.",
+    "goToPending": "Tekshiruvdagi e'lonlar",
+    "insertError": "E'lonlar qo'shilmadi. Internetni tekshirib, qayta urinib ko'ring: takror qo'shilib qolmaydi.",
+    "issues": {
+      "date": "Excel bu qiymatni sanaga aylantirgan. Katak formatini «Matn» qilib, qayta yozing",
+      "number": "«{{value}}» sonini o'qib bo'lmadi. Faqat raqam yozing, masalan 125000 yoki 85,5",
+      "option": "«{{value}}» qiymati mos emas. Mumkin: {{allowed}}"
+    },
+    "fileErrors": {
+      "tooLarge": "Fayl juda katta. Ko'pi bilan {{mb}} MB bo'lsin.",
+      "xls": "Bu eski .xls fayl yoki parol qo'yilgan fayl. Uni parolsiz .xlsx qilib saqlang.",
+      "notXlsx": "Faylni o'qib bo'lmadi. Excel'da .xlsx qilib saqlab, qayta yuklang.",
+      "empty": "Faylda e'lon yo'q. Birinchi varaqni to'ldiring.",
+      "tooManyRows": "Faylda {{count}} ta e'lon bor. Ko'pi bilan {{max}} ta bo'lsin, faylni bo'lib yuklang.",
+      "missingColumns": "Majburiy ustunlar topilmadi: {{list}}. Namunadagi ustun nomlarini o'zgartirmang.",
+      "load": "Takrorlarni tekshirish uchun e'lonlarni yuklab bo'lmadi. Qayta urinib ko'ring."
+    },
+    "sheets": {
+      "listings": "E'lonlar",
+      "notes": "Izoh"
+    },
+    "example": {
+      "title": "Misol: Yunusoboddagi 3 xonali yorug' kvartira",
+      "address": "Amir Temur ko'chasi, metro yonida",
+      "description": "Yangi ta'mirlangan, hujjatlari tayyor. Maktab va bog'cha yaqin."
+    },
+    "notes": {
+      "column": "Ustun",
+      "isRequired": "Majburiy",
+      "allowed": "Ruxsat etilgan qiymatlar",
+      "sample": "Misol",
+      "many": "Bir nechtasini vergul bilan yozing:",
+      "title": "10–200 belgi",
+      "price": "Musbat son, AQSh dollarida. Ijarada bir oylik narx",
+      "city": "Ro'yxatdagi nomni yozing: {{list}}",
+      "district": "Matn, 100 belgigacha",
+      "address": "Matn, 200 belgigacha. Uy raqamini yozish shart emas",
+      "bedrooms": "0 dan 50 gacha butun son",
+      "area_m2": "Musbat son, 100000 gacha",
+      "floor": "−5 dan 200 gacha butun son, binoning qavatlaridan katta emas",
+      "total_floors": "1 dan 200 gacha butun son",
+      "description": "Matn, 5000 belgigacha"
+    },
+    "rules": {
+      "required": "Yulduzcha (*) qo'yilgan ustunlar majburiy.",
+      "languages": "Ustun nomlari va qiymatlarni o'zbek, rus yoki ingliz tilida yozish mumkin.",
+      "example": "Misol qatorni o'chiring yoki ustidan yozing. Bitta faylda ko'pi bilan {{max}} ta e'lon.",
+      "numbers": "Sonlarni ajratgichsiz yozing: 125000. O'nlik son: 85,5.",
+      "photos": "Rasmlar Excel orqali yuklanmaydi. Ularni importdan keyin e'lonni tahrirlab qo'shasiz.",
+      "status": "Import qilingan e'lonlar tekshiruvga tushadi va tasdiqlangach katalogda chiqadi."
     }
   },
   "leads": {

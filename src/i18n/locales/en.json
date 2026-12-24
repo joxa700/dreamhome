@@ -413,8 +413,10 @@
         "preview": "Preview",
         "approve": "Approve",
         "reject": "Reject",
-        "delete": "Delete"
+        "delete": "Delete",
+        "edit": "Edit"
       },
+      "noPhotos": "No photos",
       "reject": {
         "title": "Reject listing",
         "text": "“{{title}}” goes back to the seller with your reason",
@@ -937,6 +939,7 @@
     "next": "Next step",
     "submit": "Submit for review",
     "submitEdit": "Save and resubmit",
+    "submitAdmin": "Save",
     "uploading": "Uploading photos: {{done}} / {{total}}",
     "yes": "Yes",
     "no": "No",
@@ -952,7 +955,8 @@
       "location": "Price in US dollars. No house number needed.",
       "details": "Rooms, area, floor and condition are what the compare page uses",
       "photos": "The first photo is the cover. Drag or use the buttons to reorder.",
-      "review": "Check everything and send it to the administrator"
+      "review": "Check everything and send it to the administrator",
+      "reviewAdmin": "Check everything and save"
     },
     "fields": {
       "title": "Title",
@@ -1014,13 +1018,98 @@
     "review": {
       "edit": "Change",
       "moderation": "Once sent, the listing is “In review” and appears in the catalog after approval",
-      "reapproval": "Note: this listing is live. After saving it goes back to review and stays hidden until approved."
+      "reapproval": "Note: this listing is live. After saving it goes back to review and stays hidden until approved.",
+      "admin": "The listing keeps its current status after saving. If it is approved, the change shows on the site right away."
     },
     "toast": {
       "fix": "Please check the fields",
       "submitted": "Sent to the administrator for review",
       "error": "Couldn't save the listing. Try again — uploaded photos are kept.",
       "saved": "Changes saved"
+    }
+  },
+  "listingImport": {
+    "open": "Import from Excel",
+    "title": "Import listings from Excel",
+    "subtitle": "Fill in the template and upload it. Up to {{max}} listings per file.",
+    "template": "Download template",
+    "templateError": "Could not prepare the template. Try again.",
+    "fileName": "dreamhome-listings-template.xlsx",
+    "drop": "Drop an Excel file here",
+    "dropHint": ".xlsx only, up to {{mb}} MB. You see the result first: nothing is added until you confirm.",
+    "choose": "Choose file",
+    "chooseAnother": "Choose another file",
+    "checking": "Checking…",
+    "previewTitle": "Check result",
+    "leftTitle": "Rows not added",
+    "ignored": "These columns were not recognised and are ignored: {{list}}",
+    "kinds": {
+      "all": "All",
+      "ok": "Valid",
+      "duplicate": "Duplicate",
+      "error": "Error",
+      "example": "Example"
+    },
+    "exampleRow": "This is the example row from the template, so it is not added. If it is your listing, change the title.",
+    "duplicateRow": "Looks the same as row {{n}} in this file",
+    "duplicateListing": "A similar listing already exists: “{{title}}”",
+    "unknownCity": "“{{city}}” is not in the city list, check the spelling",
+    "withDuplicates": "Add duplicates too ({{count}})",
+    "onlyValid": "Rows with errors are not added. Fix them in the file and upload it again.",
+    "add": "Add listings: {{count}}",
+    "confirmTitle": "Add listings: {{count}}?",
+    "confirmText": "The listings are added under your name with the status “In review”. They appear in the catalog only after approval.",
+    "added": "Listings added: {{count}}",
+    "addedHint": "They are waiting for review. Add photos with “Edit”, then approve them.",
+    "goToPending": "Listings in review",
+    "insertError": "The listings were not added. Check your connection and try again: nothing will be added twice.",
+    "issues": {
+      "date": "Excel turned this value into a date. Set the cell format to Text and type it again",
+      "number": "Could not read the number “{{value}}”. Use digits only, for example 125000 or 85.5",
+      "option": "“{{value}}” is not allowed. Use one of: {{allowed}}"
+    },
+    "fileErrors": {
+      "tooLarge": "The file is too large. The limit is {{mb}} MB.",
+      "xls": "This is an old .xls file or a password-protected one. Save it as .xlsx without a password.",
+      "notXlsx": "Could not read the file. Save it in Excel as .xlsx and upload it again.",
+      "empty": "The file has no listings. Fill in the first sheet.",
+      "tooManyRows": "The file has {{count}} listings. The limit is {{max}}, so split the file.",
+      "missingColumns": "Required columns are missing: {{list}}. Keep the column names from the template.",
+      "load": "Could not load the listings to check for duplicates. Try again."
+    },
+    "sheets": {
+      "listings": "Listings",
+      "notes": "Notes"
+    },
+    "example": {
+      "title": "Example: bright 3-room apartment in Yunusobod",
+      "address": "Amir Temur street, next to the metro",
+      "description": "Newly renovated, documents ready. School and kindergarten nearby."
+    },
+    "notes": {
+      "column": "Column",
+      "isRequired": "Required",
+      "allowed": "Allowed values",
+      "sample": "Example",
+      "many": "Separate several with commas:",
+      "title": "10–200 characters",
+      "price": "Positive number in US dollars. For rent, the price per month",
+      "city": "Use a name from this list: {{list}}",
+      "district": "Text, up to 100 characters",
+      "address": "Text, up to 200 characters. The house number is optional",
+      "bedrooms": "Whole number from 0 to 50",
+      "area_m2": "Positive number, up to 100000",
+      "floor": "Whole number from −5 to 200, not above the floors in the building",
+      "total_floors": "Whole number from 1 to 200",
+      "description": "Text, up to 5000 characters"
+    },
+    "rules": {
+      "required": "Columns with an asterisk (*) are required.",
+      "languages": "Column names and values can be in Uzbek, Russian or English.",
+      "example": "Delete the example row or type over it. Up to {{max}} listings per file.",
+      "numbers": "Write numbers without separators: 125000. Decimals: 85.5.",
+      "photos": "Photos cannot be uploaded through Excel. Add them after the import by editing the listing.",
+      "status": "Imported listings go to review and appear in the catalog after approval."
     }
   },
   "leads": {

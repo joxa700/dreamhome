@@ -32,6 +32,7 @@ const SellerProperties = named(() => import('./pages/dashboard/seller/SellerPage
 const PropertyForm = lazy(() => import('./pages/dashboard/seller/PropertyForm'));
 const AdminOverview = lazy(() => import('./pages/dashboard/admin/AdminOverview'));
 const AdminProperties = lazy(() => import('./pages/dashboard/admin/AdminProperties'));
+const ImportListings = lazy(() => import('./pages/dashboard/admin/ImportListings'));
 const AdminUsers = lazy(() => import('./pages/dashboard/admin/AdminUsers'));
 const AdminFurniture = lazy(() => import('./pages/dashboard/admin/AdminFurniture'));
 const FurnitureForm = lazy(() => import('./pages/dashboard/admin/FurnitureForm'));
@@ -185,6 +186,8 @@ export default function App() {
           ])}
           {dashboardRoutes('admin', <AdminOverview />, [
             ['properties', <AdminProperties />],
+            ['properties/import', <ImportListings />],
+            ['properties/:id/edit', <PropertyForm key="admin-edit" role="admin" />],
             ['moderation', <Navigate to="/admin/properties?tab=pending" replace />],
             ['users', <AdminUsers />],
             ['leads', <LeadsPage role="admin" />],

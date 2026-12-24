@@ -10,33 +10,15 @@ import { AMENITY_ICONS } from '../../../components/property/amenities';
 import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, ListIcon } from '../../../components/ui/Icons';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../components/ui/Toast';
-import { displayStatus, fetchMyProperty, MAX_PHOTOS, saveProperty } from '../../../lib/listings';
+import { displayStatus, fetchMyProperty, saveProperty } from '../../../lib/listings';
 import { sized } from '../../../lib/images';
 import { CONDITIONS, LISTING_TYPES, PROPERTY_TYPES } from '../../../utils/propertyFilters';
 import { formatArea, formatPrice } from '../../../utils/format';
+import { CITIES, EMPTY_FORM, validateStep } from '../../../utils/listingRules';
 import PhotoUploader, { photoFromImage } from './PhotoUploader';
 
 const STEPS = ['basic', 'location', 'details', 'photos', 'review'];
-const CITIES = ['Toshkent', 'Samarqand', 'Buxoro', 'Andijon', 'Namangan', "Farg'ona", 'Navoiy', 'Qarshi', 'Termiz', 'Urganch', 'Nukus', 'Jizzax', 'Guliston'];
 const AMENITIES = Object.keys(AMENITY_ICONS);
-
-const EMPTY_FORM = {
-  title: '',
-  description: '',
-  listing_type: 'sale',
-  property_type: 'apartment',
-  price: '',
-  city: '',
-  district: '',
-  address: '',
-  bedrooms: '',
-  area_m2: '',
-  floor: '',
-  total_floors: '',
-  condition: '',
-  amenities: [],
-  has_3d_tour: false,
-};
 
 const str = (v) => (v == null ? '' : String(v));
 const fromRow = (p) => ({
@@ -56,51 +38,6 @@ const fromRow = (p) => ({
   amenities: p.amenities ?? [],
   has_3d_tour: Boolean(p.has_3d_tour),
 });
-
-const isInt = (v) => /^-?\d+$/.test(String(v).trim());
-const isNum = (v) => v !== '' && Number.isFinite(Number(v));
-
-/** Errors of one step: { field: i18nKey }. */
-function validateStep(step, form, photos) {
-  const e = {};
-  if (step === 0) {
-    const title = form.title.trim();
-    if (!title) e.title = 'validation.required';
-    else if (title.length < 10) e.title = 'listingForm.errors.titleShort';
-    else if (title.length > 200) e.title = 'listingForm.errors.titleLong';
-    if (form.description.trim().length > 5000) e.description = 'listingForm.errors.descriptionLong';
-    if (!LISTING_TYPES.includes(form.listing_type)) e.listing_type = 'validation.required';
-    if (!PROPERTY_TYPES.includes(form.property_type)) e.property_type = 'validation.required';
-  }
-  if (step === 1) {
-    if (form.price === '') e.price = 'validation.required';
-    else if (!isNum(form.price) || Number(form.price) <= 0) e.price = 'listingForm.errors.positive';
-    else if (Number(form.price) > 1e11) e.price = 'listingForm.errors.tooBig';
-    if (!form.city.trim()) e.city = 'validation.required';
-    if (form.address.trim().length > 200) e.address = 'listingForm.errors.tooLong';
-  }
-  if (step === 2) {
-    if (form.bedrooms === '') e.bedrooms = 'validation.required';
-    else if (!isInt(form.bedrooms) || Number(form.bedrooms) < 0 || Number(form.bedrooms) > 50)
-      e.bedrooms = 'listingForm.errors.rooms';
-    if (form.area_m2 === '') e.area_m2 = 'validation.required';
-    else if (!isNum(form.area_m2) || Number(form.area_m2) <= 0 || Number(form.area_m2) > 100000)
-      e.area_m2 = 'listingForm.errors.positive';
-    if (form.total_floors !== '' && (!isInt(form.total_floors) || Number(form.total_floors) < 1 || Number(form.total_floors) > 200))
-      e.total_floors = 'listingForm.errors.floors';
-    if (form.floor !== '' && (!isInt(form.floor) || Number(form.floor) < -5 || Number(form.floor) > 200))
-      e.floor = 'listingForm.errors.floors';
-    if (!e.floor && !e.total_floors && form.floor !== '' && form.total_floors !== '' && Number(form.floor) > Number(form.total_floors))
-      e.floor = 'listingForm.errors.floorAbove';
-    if (!CONDITIONS.includes(form.condition)) e.condition = 'validation.required';
-  }
-  if (step === 3) {
-    if (!photos.length) e.photos = 'listingForm.errors.photosMin';
-    else if (photos.length > MAX_PHOTOS) e.photos = 'listingForm.errors.photosMax';
-    else if (photos.some((p) => p.status !== 'ready')) e.photos = 'listingForm.errors.photosBusy';
-  }
-  return e;
-}
 
 /* ---------------------------------------------------------- small inputs */
 
@@ -220,9 +157,16 @@ function ReviewBlock({ title, onEdit, rows }) {
 
 /* --------------------------------------------------------------- page */
 
-export default function PropertyForm() {
+/**
+ * role 'admin': editing a listing the admin owns (an imported one). The
+ * database keeps its status then, and a listing that came without photos
+ * may be saved without them.
+ */
+export default function PropertyForm({ role = 'seller' }) {
   const { id: editId } = useParams();
   const isEdit = Boolean(editId);
+  const isAdmin = role === 'admin';
+  const listUrl = `/${role}/properties`;
   const { t } = useTranslation();
   const toast = useToast();
   const navigate = useNavigate();
@@ -240,6 +184,7 @@ export default function PropertyForm() {
   const [submitError, setSubmitError] = useState('');
   const createdId = useRef(null);
   const topRef = useRef(null);
+  const rules = { photosOptional: isAdmin && original?.images?.length === 0 };
 
   useEffect(() => {
     if (!isEdit) return;
@@ -271,7 +216,7 @@ export default function PropertyForm() {
   const goTo = (target) => {
     // Moving forward checks every step in between.
     for (let s = step; s < target; s += 1) {
-      const found = validateStep(s, form, photos);
+      const found = validateStep(s, form, photos, rules);
       if (Object.keys(found).length) {
         setErrors(found);
         setStep(s);
@@ -287,7 +232,7 @@ export default function PropertyForm() {
 
   const submit = async () => {
     for (let s = 0; s < 4; s += 1) {
-      const found = validateStep(s, form, photos);
+      const found = validateStep(s, form, photos, rules);
       if (Object.keys(found).length) {
         setErrors(found);
         setStep(s);
@@ -306,7 +251,10 @@ export default function PropertyForm() {
         originalImages: original?.images ?? [],
         onProgress: (done, total) => setProgress(total ? { done, total } : null),
       });
-      if (saved.status === 'pending') {
+      if (isAdmin) {
+        toast.show(t('listingForm.toast.saved'));
+        navigate(`${listUrl}?tab=${saved.status}`);
+      } else if (saved.status === 'pending') {
         toast.show(t('listingForm.toast.submitted'));
         navigate('/seller/properties?status=pending');
       } else {
@@ -353,10 +301,12 @@ export default function PropertyForm() {
     [form, t]
   );
 
+  const backLabel = isAdmin ? t('admin.properties.title') : t('listingForm.backToList');
+
   if (loadFailed) {
     return (
       <Page>
-        <EmptyState icon={ListIcon} title={t('dashboard.loadError')} action={<Link to="/seller/properties" className="btn btn-outline">{t('listingForm.backToList')}</Link>} />
+        <EmptyState icon={ListIcon} title={t('dashboard.loadError')} action={<Link to={listUrl} className="btn btn-outline">{backLabel}</Link>} />
       </Page>
     );
   }
@@ -368,8 +318,8 @@ export default function PropertyForm() {
           icon={ListIcon}
           title={t('listingForm.notFound')}
           action={
-            <Link to="/seller/properties" className="btn btn-outline">
-              {t('listingForm.backToList')}
+            <Link to={listUrl} className="btn btn-outline">
+              {backLabel}
             </Link>
           }
         />
@@ -399,7 +349,7 @@ export default function PropertyForm() {
       <div className="card-lux p-6 sm:p-8">
         <p className="eyebrow">{t('listingForm.stepOf', { n: step + 1, total: STEPS.length })}</p>
         <h2 className="mt-2 text-2xl sm:text-3xl">{t(`listingForm.steps.${STEPS[step]}`)}</h2>
-        <p className="mt-2 text-sm text-ink-soft">{t(`listingForm.stepHints.${STEPS[step]}`)}</p>
+        <p className="mt-2 text-sm text-ink-soft">{t(`listingForm.stepHints.${isAdmin && step === 4 ? 'reviewAdmin' : STEPS[step]}`)}</p>
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -611,7 +561,11 @@ export default function PropertyForm() {
                 <ReviewBlock title={t('listingForm.steps.location')} onEdit={() => goTo(1)} rows={reviewRows.location} />
                 <ReviewBlock title={t('listingForm.steps.details')} onEdit={() => goTo(2)} rows={reviewRows.details} />
                 <p className="rounded-xl bg-[#f6efe0] px-4 py-3 text-sm leading-relaxed text-[#5e4d28]">
-                  {isEdit && original.status === 'approved' ? t('listingForm.review.reapproval') : t('listingForm.review.moderation')}
+                  {isAdmin
+                    ? t('listingForm.review.admin')
+                    : isEdit && original.status === 'approved'
+                      ? t('listingForm.review.reapproval')
+                      : t('listingForm.review.moderation')}
                 </p>
                 <Alert>{submitError}</Alert>
               </div>
@@ -626,7 +580,7 @@ export default function PropertyForm() {
               {t('listingForm.back')}
             </button>
           ) : (
-            <Link to="/seller/properties" className="btn btn-ghost">
+            <Link to={listUrl} className="btn btn-ghost">
               {t('common.cancel')}
             </Link>
           )}
@@ -642,6 +596,8 @@ export default function PropertyForm() {
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
                   {progress ? t('listingForm.uploading', progress) : t('common.loading')}
                 </>
+              ) : isAdmin ? (
+                t('listingForm.submitAdmin')
               ) : isEdit ? (
                 t('listingForm.submitEdit')
               ) : (

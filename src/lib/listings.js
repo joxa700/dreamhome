@@ -1,4 +1,6 @@
 import { supabase } from './supabase';
+import { fetchAll } from './fetchAll';
+import { MAX_PHOTOS } from '../utils/listingRules';
 
 /*
  * Seller and admin listing management: own listings, create / edit with
@@ -7,7 +9,7 @@ import { supabase } from './supabase';
 
 export const IMAGE_BUCKET = 'property-images';
 export const AVATAR_BUCKET = 'avatars';
-export const MAX_PHOTOS = 10;
+export { MAX_PHOTOS };
 export const STATUSES = ['pending', 'approved', 'rejected'];
 
 const FULL_COLUMNS = '*, property_images(id, url, sort_order)';
@@ -222,12 +224,14 @@ export async function saveProperty({ userId, propertyId, form, photos, originalI
 /* ----------------------------------------------------------- admin side */
 
 export async function fetchAllProperties() {
-  const { data, error } = await supabase
-    .from('properties')
-    .select(`${FULL_COLUMNS}, seller:profiles!properties_seller_id_fkey(id, full_name, phone, avatar_url)`)
-    .order('updated_at', { ascending: false });
-  if (error) throw error;
-  return (data ?? []).map(normalize);
+  const rows = await fetchAll(() =>
+    supabase
+      .from('properties')
+      .select(`${FULL_COLUMNS}, seller:profiles!properties_seller_id_fkey(id, full_name, phone, avatar_url)`)
+      .order('updated_at', { ascending: false })
+      .order('id') // imported rows share one updated_at
+  );
+  return rows.map(normalize);
 }
 
 export async function moderate(id, status, reason = null) {

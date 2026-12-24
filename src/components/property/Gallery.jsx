@@ -143,8 +143,9 @@ export default function Gallery({ images, title }) {
       <div className="group relative overflow-hidden rounded-3xl">
         <button
           type="button"
-          onClick={() => images.length && setOpen(true)}
-          className="block w-full cursor-zoom-in"
+          onClick={() => setOpen(true)}
+          disabled={!images.length}
+          className="block w-full cursor-zoom-in disabled:cursor-default"
           aria-label={t('detail.gallery.open')}
         >
           <AnimatePresence mode="wait" initial={false}>

@@ -16,8 +16,9 @@ import {
   PageHeader,
   StatusBadge,
 } from '../../../components/dashboard/DashboardUI';
-import { CheckIcon, CloseIcon, CubeIcon, EyeIcon, SearchIcon } from '../../../components/ui/Icons';
+import { CheckIcon, CloseIcon, CubeIcon, EyeIcon, PencilIcon, SearchIcon, UploadIcon } from '../../../components/ui/Icons';
 import { useToast } from '../../../components/ui/Toast';
+import { useAuth } from '../../../context/AuthContext';
 import {
   deleteProperty,
   fetchAllProperties,
@@ -29,13 +30,22 @@ import { sized } from '../../../lib/images';
 import { formatArea, formatDate, formatPrice, placeLabel } from '../../../utils/format';
 
 const TABS = ['pending', 'approved', 'rejected', 'all'];
+const PAGE_SIZE = 50;
 const REASON_MIN = 10;
 const REASON_PRESETS = ['photos', 'price', 'info', 'duplicate'];
 
-function Actions({ p, busy, onApprove, onReject, onDelete, size = 'text-xs px-3.5 py-2' }) {
+function Actions({ p, busy, onApprove, onReject, onDelete, size = 'text-xs px-3.5 py-2', className = '' }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={`flex flex-wrap gap-2 ${className}`}>
+      {/* Only the owner can upload photos (storage policy), so only own listings are editable here. */}
+      {p.seller_id === user.id && (
+        <Link to={`/admin/properties/${p.id}/edit`} className={`btn btn-outline ${size}`}>
+          <PencilIcon className="h-4 w-4" />
+          {t('admin.properties.actions.edit')}
+        </Link>
+      )}
       {p.status !== 'approved' && (
         <button type="button" disabled={busy} onClick={() => onApprove(p)} className={`btn btn-primary ${size}`}>
           <CheckIcon className="h-4 w-4" />
@@ -249,12 +259,14 @@ function RejectModal({ p, open, onClose, onSubmit, busy }) {
 export default function AdminProperties() {
   const { t, i18n } = useTranslation();
   const toast = useToast();
+  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'pending';
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [query, setQuery] = useState('');
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const [busyId, setBusyId] = useState(null);
   const [previewId, setPreviewId] = useState(null);
   const [rejecting, setRejecting] = useState(null);
@@ -272,6 +284,8 @@ export default function AdminProperties() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => setLimit(PAGE_SIZE), [tab, query]);
 
   const counts = useMemo(() => {
     const c = { all: items.length, pending: 0, approved: 0, rejected: 0 };
@@ -344,7 +358,17 @@ export default function AdminProperties() {
 
   return (
     <Page className="space-y-7">
-      <PageHeader eyebrow={t('roles.admin')} title={t('admin.properties.title')} subtitle={t('admin.properties.subtitle')} />
+      <PageHeader
+        eyebrow={t('roles.admin')}
+        title={t('admin.properties.title')}
+        subtitle={t('admin.properties.subtitle')}
+        action={
+          <Link to="/admin/properties/import" className="btn btn-outline">
+            <UploadIcon className="h-4 w-4" />
+            {t('listingImport.open')}
+          </Link>
+        }
+      />
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <FilterTabs
@@ -386,7 +410,7 @@ export default function AdminProperties() {
       ) : (
         <ul className="space-y-3">
           <AnimatePresence initial={false}>
-            {visible.map((p) => (
+            {visible.slice(0, limit).map((p) => (
               <motion.li
                 key={p.id}
                 layout
@@ -417,6 +441,11 @@ export default function AdminProperties() {
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={p.status} />
                     {p.is_hidden && <StatusBadge status="hidden" />}
+                    {!p.images.length && (
+                      <span className="rounded-full border border-beige-dark px-2.5 py-0.5 text-xs text-ink-soft">
+                        {t('admin.properties.noPhotos')}
+                      </span>
+                    )}
                     <span className="text-xs text-muted">{formatDate(p.updated_at ?? p.created_at, i18n.resolvedLanguage)}</span>
                   </div>
                   <button
@@ -438,16 +467,33 @@ export default function AdminProperties() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end lg:flex-row lg:items-center">
+                {/* An own listing has one button more: two rows, so the title keeps its width. */}
+                <div
+                  className={`flex flex-wrap items-center gap-2 sm:flex-col sm:items-end ${
+                    p.seller_id === user.id ? '' : 'lg:flex-row lg:items-center'
+                  }`}
+                >
                   <button type="button" onClick={() => setPreviewId(p.id)} className="btn btn-ghost px-3.5 py-2 text-xs">
                     <EyeIcon className="h-4 w-4" />
                     {t('admin.properties.actions.preview')}
                   </button>
-                  <Actions p={p} busy={busyId === p.id} {...actionProps} />
+                  <Actions
+                    p={p}
+                    busy={busyId === p.id}
+                    className={p.seller_id === user.id ? 'sm:max-w-64 sm:justify-end' : ''}
+                    {...actionProps}
+                  />
                 </div>
               </motion.li>
             ))}
           </AnimatePresence>
+          {visible.length > limit && (
+            <li className="pt-3 text-center">
+              <button type="button" onClick={() => setLimit((n) => n + PAGE_SIZE)} className="btn btn-outline">
+                {t('catalog.loadMore')}
+              </button>
+            </li>
+          )}
         </ul>
       )}
 

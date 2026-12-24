@@ -12,6 +12,7 @@ Foydalanuvchi bilan muloqot tili — o'zbekcha.
 - i18next + react-i18next + browser-languagedetector
 - Supabase: Postgres + RLS, Auth (PKCE; email + parol 6 xonali kod bilan, Google OAuth), Storage, Edge Function (`create-staff`, Deno)
 - recharts (admin grafiklari), browser-image-compression (rasmlarni brauzerda WebP ga siqish) — ikkalasi ham faqat kerak bo'lganda yuklanadi
+- read-excel-file (o'qish) va write-excel-file (namuna) — Excel import, faqat import sahifasida, fayl tanlanganda yoki namuna so'ralganda yuklanadi. npm'dagi `xlsx` va `exceljs` ishlatilmasin: `npm audit` ikkalasida ham zaiflik ko'rsatadi
 - three + @react-three/fiber + @react-three/drei — faqat 3D chunk'larda (`TourCanvas`, `ShowroomCanvas`, `ModelPreview`), asosiy paketga tushmaydi
 - @react-three/postprocessing + postprocessing (N8AO, Bloom, ACES, Vignette, SMAA) — alohida `Effects` chunk'i, tur ekranga chiqqandan keyin yuklanadi
 - Edge Functions: `create-staff` (admin), `send-lead` (ommaviy, zayavka → Telegram)
@@ -35,6 +36,8 @@ src/
     supabase.js           klient; "Meni eslab qol" (localStorage / sessionStorage)
     properties.js         ommaviy so'rovlar (faqat approved && !is_hidden)
     listings.js           sotuvchi/admin: CRUD, rasm yuklash, moderatsiya, statistika, profil/avatar
+    listingImport.js      e'lonlarni Excel'dan import: `COLUMNS`, namuna, o'qish (`readRows`), tekshirish va takrorlar (`checkRows`), qo'shish (`insertRows`)
+    fetchAll.js           API bir so'rovda ko'pi bilan 1000 qator beradi — hammasini sahifalab oladi
     localList.js          localStorage ro'yxatlari: compare (max 3), recent (oxirgi 10)
     authRedirect.js       `?next=` yordamchilari: loginUrl, nextFrom, withNext, verifyEmailUrl, safeNext (faqat o'z sayt yo'li, auth sahifalarisiz)
     freshness.js          useReloadOnNewBuild: ochiq tab yangi deploy'ni sezsa (fokusda, ≤ 1/daq), keyingi o'tishda sahifani qayta yuklaydi (faqat PROD)
@@ -83,7 +86,7 @@ src/
                           CodeStep (kod + 60 s qayta yuborish, sessionStorage), GoogleButton, AuthLayout
   pages/                  Home, Properties, PropertyDetail, PropertyTour, Interior (lazy), FurnitureCatalog (lazy), FurnitureProduct (lazy), RoomPlanner (lazy), Contact, Compare, About (lazy), auth/*,
                           dashboard/LeadsPage (seller + admin), dashboard/{buyer,seller,admin}/*
-                          admin/AdminFurniture, admin/FurnitureForm, admin/AdminBundles, admin/AdminOrders — DREAMHOME Interior
+                          admin/ImportListings — e'lonlarni Excel'dan import; admin/AdminFurniture, admin/FurnitureForm, admin/AdminBundles, admin/AdminOrders — DREAMHOME Interior
 public/furniture/         demo jihozlar: models/*.glb (meshopt + WebP), thumbs/*.webp, CREDITS.md (Poly Haven, CC0)
 scripts/furniture-assets.mjs  demo GLB'larni Poly Haven'dan yuklab optimallashtiradi (deps package.json'da yo'q, fayl boshida yozilgan)
 scripts/furniture-built.mjs   o'zimiz modellagan 3 ta demo jihoz (karavot, tumba, oyna) → GLB (deps xuddi shunday)
@@ -92,7 +95,7 @@ scripts/showroom-floor.mjs    shourum polidagi "archa" parket teksturasini yig'a
 public/showroom/floor/    herringbone_{256,1024,2048}_*.webp — shourum poli (jami ~0.5 MB, CC0, manbasi public/CREDITS.md da)
 public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (ambientCG PBR, 128/512/1024 WebP),
                           env/ (HDRI + deraza ortidagi panorama), CREDITS.md — har bir asset manbasi (hammasi CC0)
-  utils/                  format.js, validation.js (i18n kalit qaytaradi), propertyFilters.js, furnitureFilters.js (kategoriya/rang ro'yxatlari, `colorFamily(hex)`,
+  utils/                  format.js, validation.js (i18n kalit qaytaradi), listingRules.js (e'lon qoidalari: `validateStep`, `CITIES` — forma va import uchun umumiy), propertyFilters.js, furnitureFilters.js (kategoriya/rang ro'yxatlari, `colorFamily(hex)`,
                           qidiruv va filtr — brauzerda, chunki faol jihozlar ko'pi bilan 20 ta)
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
@@ -122,7 +125,7 @@ supabase/
 - Faqat mehmonlar (`GuestRoute`): `/login`, `/register`, `/verify-email`, `/forgot-password`. `recovering` (parol kodi qabul qilindi) → `/reset-password`. Kirgandan keyin `?next=` ga, bo'lmasa `/` ga qaytaradi (kirgan foydalanuvchi `/login` ni ochsa ham). Auth sahifalari orasidagi havolalar `next` ni saqlaydi (`withNext`).
 - `/buyer` — overview, `favorites`, `recent`, `orders` (Mening buyurtmalarim), `viewings`, `profile`
 - `/seller` — overview, `properties`, `properties/new`, `properties/:id/edit`, `leads?status=`, `viewings`, `orders` (o'zi bergan buyurtmalar), `profile`
-- `/admin` — overview, `properties?tab=pending|approved|rejected|all`, `users`, `leads?type=&status=`, `furniture?zone=`, `furniture/new`, `furniture/:id/edit`, `bundles`, `orders?status=`, `profile`
+- `/admin` — overview, `properties?tab=pending|approved|rejected|all`, `properties/import`, `properties/:id/edit` (faqat adminning o'z e'loni), `users`, `leads?type=&status=`, `furniture?zone=`, `furniture/new`, `furniture/:id/edit`, `bundles`, `orders?status=`, `profile`
 - `ProtectedRoute` (rolsiz — har qanday kirgan foydalanuvchi) barcha sahifalarni o'raydi; `roles={[...]}` — dashboardlar.
 
 ## Rollar mantiqi
@@ -426,7 +429,18 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Almashtirish, olib tashlash, soni (1–10); komplektni alohida buyumlarga ajratish mumkin (chegirma yo'qoladi). Sotuvda uy + jihoz «Taxminiy jami» (kurs va sanasi bilan), ijarada qo'shilmaydi, kurs yo'q bo'lsa jami yo'q
 - «Hammasini savatga» (`addMany` endi `{ bundle, qty }` ni ham oladi), «Smetani yuborish» → `send-lead` → Telegram va Zayavkalar
 
+**Day 23 — e'lonlarni Excel'dan import (`Excel import`)**
+- `/admin/properties/import`: namuna (joriy tilda, 2 varaq: misol qator va izoh) → fayl → oldindan ko'rish (To'g'ri / Takror / Xato, Excel'dagi qator raqami va sabab) → tasdiq → qo'shish. Ko'pi bilan 500 qator, 5 MB, faqat `.xlsx`. Migratsiya kerak emas
+- Ustun nomlari va qiymatlar uch tilning istalganida yoki baza kodi bilan o'qiladi (`listingForm.fields.*`, `property.*`, `amenities.*` tarjimalaridan). Bu tarjimalar o'zgarsa, eski namunalar tanilmay qolishi mumkin
+- E'lonlar import qilgan adminning nomida (RLS: faqat o'z nomidan) va `pending` holatida, bitta so'rovda qo'shiladi: yo hammasi, yo hech biri. Id'lar brauzerda yaratiladi, shuning uchun javob yo'qolib qayta bosilsa ham takror qo'shilmaydi
+- Takror: manzil + turi + xona + maydon + qavat yoki sarlavha + shahar + maydon + qavat bir xil (baza va faylning o'zi bilan solishtiriladi). Standart holda qo'shilmaydi, tugma bilan qo'shsa bo'ladi
+- «125,000» kabi ikki xil o'qiladigan son, sanaga aylangan katak — xato; ro'yxatda yo'q shahar — faqat ogohlantirish. Namunadagi misol qator sarlavhasidan tanilib, tashlab ketiladi
+- Rasm: `/admin/properties/:id/edit` (`PropertyForm role="admin"`) — storage siyosati sabab faqat o'z e'loniga; admin tahriri holatni o'zgartirmaydi. Rasmsiz kelgan e'lonni admin rasmsiz ham saqlay oladi, sotuvchida rasm majburiy. Admin ro'yxatida «Rasmsiz» belgisi, 50 tadan ko'rsatiladi
+
 ## Ochiq ishlar
+
+- Day 23 production'da haqiqiy admin akkaunti va haqiqiy Excel'da saqlangan fayl bilan sinalmagan: PGlite (haqiqiy migratsiyalar) va headless Chromium'da soxta API bilan tekshirildi
+- E'lonlar 1000 tadan oshsa: `fetchLocations`, `fetchPlatformStats` (`lib/properties.js`) va `fetchAdminStats` faqat birinchi 1000 qatorni sanaydi — `fetchAll` ga o'tkazish kerak
 
 - Day 22 (017, yangi `send-lead`) production'da, haqiqiy Telegram bot va haqiqiy telefonda sinalmagan: lokal Postgres + PostgREST va headless Chromium'da tekshirildi
 

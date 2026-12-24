@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useCompare } from '../../hooks/useCompare';
-import { ArrowRightIcon, CloseIcon, CompareIcon } from '../ui/Icons';
+import { ArrowRightIcon, CloseIcon, CompareIcon, HomeIcon } from '../ui/Icons';
 import { sized } from '../../lib/images';
 import { EASE_LUX } from '../Page';
 
@@ -42,11 +42,21 @@ export default function CompareBar() {
               <ul className="flex shrink-0 -space-x-2.5">
                 {items.map((item) => (
                   <li key={item.id} className="group relative">
-                    <img
-                      src={sized(item.image, 120) || undefined}
-                      alt={item.title}
-                      className="h-10 w-10 rounded-full border-2 border-ink bg-beige object-cover"
-                    />
+                    {item.image ? (
+                      <img
+                        src={sized(item.image, 120)}
+                        alt={item.title}
+                        className="h-10 w-10 rounded-full border-2 border-ink bg-beige object-cover"
+                      />
+                    ) : (
+                      <span
+                        role="img"
+                        aria-label={item.title}
+                        className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-beige text-muted"
+                      >
+                        <HomeIcon className="h-4 w-4" />
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => remove(item.id)}

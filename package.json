@@ -25,8 +25,10 @@
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
     "react-router-dom": "^7.18.8",
+    "read-excel-file": "^9.3.32",
     "recharts": "^3.11.3",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "write-excel-file": "^4.1.23"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

@@ -1,3 +1,4 @@
+import { CITY_PLACES, COORD_LIMITS } from './geo';
 import { CONDITIONS, LISTING_TYPES, PROPERTY_TYPES } from './propertyFilters';
 
 /*
@@ -7,7 +8,7 @@ import { CONDITIONS, LISTING_TYPES, PROPERTY_TYPES } from './propertyFilters';
  */
 
 export const MAX_PHOTOS = 10;
-export const CITIES = ['Toshkent', 'Samarqand', 'Buxoro', 'Andijon', 'Namangan', "Farg'ona", 'Navoiy', 'Qarshi', 'Termiz', 'Urganch', 'Nukus', 'Jizzax', 'Guliston'];
+export const CITIES = Object.keys(CITY_PLACES);
 
 export const EMPTY_FORM = {
   title: '',
@@ -18,6 +19,8 @@ export const EMPTY_FORM = {
   city: '',
   district: '',
   address: '',
+  latitude: '',
+  longitude: '',
   bedrooms: '',
   area_m2: '',
   floor: '',
@@ -48,6 +51,14 @@ export function validateStep(step, form, photos = [], { photosOptional = false }
     else if (Number(form.price) > 1e11) e.price = 'listingForm.errors.tooBig';
     if (!form.city.trim()) e.city = 'validation.required';
     if (form.address.trim().length > 200) e.address = 'listingForm.errors.tooLong';
+    // The place on the map is optional, but half of it is a mistake.
+    for (const [field, other] of [['latitude', 'longitude'], ['longitude', 'latitude']]) {
+      const [min, max] = COORD_LIMITS[field];
+      if (form[field] === '') {
+        if (form[other] !== '') e[field] = 'listingForm.errors.bothCoords';
+      } else if (!isNum(form[field]) || Number(form[field]) < min || Number(form[field]) > max)
+        e[field] = `listingForm.errors.${field}`;
+    }
   }
   if (step === 2) {
     if (form.bedrooms === '') e.bedrooms = 'validation.required';

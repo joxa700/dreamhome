@@ -764,6 +764,7 @@
     "loadError": "Could not load this listing. Please try again.",
     "description": "Description",
     "details": "Key information",
+    "location": "Location",
     "amenities": "Amenities",
     "seller": "Seller",
     "sellerFallback": "DREAMHOME seller",
@@ -801,6 +802,32 @@
       "photos_one": "{{count}} photo",
       "photos_other": "{{count}} photos"
     }
+  },
+  "map": {
+    "view": "View",
+    "views": {
+      "list": "List",
+      "map": "Map"
+    },
+    "title": "Map",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "close": "Close",
+    "from": "from {{price}}",
+    "listings": "listings",
+    "here_one": "{{count}} listing here",
+    "here_other": "{{count}} listings here",
+    "approximate": "Approximate location",
+    "approximateHint": {
+      "district": "The exact place is not marked, so the map shows the centre of the district.",
+      "city": "The exact place is not marked, so the map shows the centre of the city."
+    },
+    "legend": "A price with a dashed edge is an approximate location: the exact place is not marked, so it sits at the centre of the district or city.",
+    "missing_one": "{{count}} listing has no known place. Find it in the list.",
+    "missing_other": "{{count}} listings have no known place. Find them in the list.",
+    "failed": "The map did not load. Check your connection and refresh the page.",
+    "report": "Report a map issue",
+    "placeLost": "The place on the map was not saved: run migration 019 in Supabase."
   },
   "favorites": {
     "remove": "Remove from favorites",
@@ -968,6 +995,8 @@
       "city": "City",
       "district": "District",
       "address": "Street / landmark",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
       "bedrooms": "Rooms",
       "area": "Area",
       "areaM2": "Area (m²)",
@@ -994,7 +1023,18 @@
       "floorAbove": "Floor cannot be above the number of floors",
       "photosMin": "Add at least one photo",
       "photosMax": "At most 10 photos",
-      "photosBusy": "Photos are still being compressed, wait a moment"
+      "photosBusy": "Photos are still being compressed, wait a moment",
+      "latitude": "Latitude in Uzbekistan is between 37 and 46",
+      "longitude": "Longitude in Uzbekistan is between 55 and 74",
+      "bothCoords": "Enter latitude and longitude together"
+    },
+    "place": {
+      "label": "Place on the map (optional)",
+      "hint": "Click the map where the home is. You can drag the pin. Without a pin, the listing appears at the centre of its district or city as an approximate location.",
+      "empty": "Not marked",
+      "marked": "Marked",
+      "remove": "Remove the pin",
+      "review": "Place on the map"
     },
     "photos": {
       "drop": "Drop photos here",
@@ -1097,6 +1137,8 @@
       "city": "Use a name from this list: {{list}}",
       "district": "Text, up to 100 characters",
       "address": "Text, up to 200 characters. The house number is optional",
+      "latitude": "Optional. A number from 37 to 46, together with the longitude",
+      "longitude": "Optional. A number from 55 to 74, together with the latitude",
       "bedrooms": "Whole number from 0 to 50",
       "area_m2": "Positive number, up to 100000",
       "floor": "Whole number from −5 to 200, not above the floors in the building",

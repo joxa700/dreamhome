@@ -13,13 +13,14 @@ Foydalanuvchi bilan muloqot tili — o'zbekcha.
 - Supabase: Postgres + RLS, Auth (PKCE; email + parol 6 xonali kod bilan, Google OAuth), Storage, Edge Function (`create-staff`, Deno)
 - recharts (admin grafiklari), browser-image-compression (rasmlarni brauzerda WebP ga siqish) — ikkalasi ham faqat kerak bo'lganda yuklanadi
 - read-excel-file (o'qish) va write-excel-file (namuna) — Excel import, faqat import sahifasida, fayl tanlanganda yoki namuna so'ralganda yuklanadi. npm'dagi `xlsx` va `exceljs` ishlatilmasin: `npm audit` ikkalasida ham zaiflik ko'rsatadi
+- leaflet — xaritalar, faqat `components/map/` ichida (`React.lazy`, xarita ekranga yaqinlashganda yuklanadi)
 - three + @react-three/fiber + @react-three/drei — faqat 3D chunk'larda (`TourCanvas`, `ShowroomCanvas`, `ModelPreview`), asosiy paketga tushmaydi
 - @react-three/postprocessing + postprocessing (N8AO, Bloom, ACES, Vignette, SMAA) — alohida `Effects` chunk'i, tur ekranga chiqqandan keyin yuklanadi
 - Edge Functions: `create-staff` (admin), `send-lead` (ommaviy, zayavka → Telegram), `assistant` (AI yordamchi → Gemini API)
 
 Buyruqlar: `npm run dev`, `npm run build`, `npm run preview`. Node `>=20.19` (`package.json` → `engines`). Test va linter sozlanmagan — har o'zgarishdan keyin `npm run build` ishlatiladi.
 
-`.env` (gitda yo'q, namunasi `.env.example`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY` (publishable/anon kalit).
+`.env` (gitda yo'q, namunasi `.env.example`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY` (publishable/anon kalit). Ixtiyoriy: `VITE_MAP_TILE_URL`, `VITE_MAP_TILE_CREDIT` (boshqa xarita provayderi).
 Service role kaliti hech qachon frontendga yoki gitga tushmasligi kerak — u faqat Edge Function muhitida.
 
 ## Papkalar
@@ -55,6 +56,9 @@ src/
   components/
     layout/               Navbar, Footer, UserMenu (Avatar), LanguageSwitcher, Logo
     property/             PropertyCard (FavoriteButton), Gallery, FiltersPanel, CompareBar, amenities.js
+    map/                  LazyMap.jsx (xaritaga yagona kirish: ekranga yaqinlashganda yuklaydi, xatoda matn; `PropertyLocation` — e'lon sahifasi va admin ko'rigi),
+                          leaflet.js (`createMap`: tile manzili, attribution, tugmalar — Leaflet'ni faqat shu papka import qiladi), map.css (qorong'i mavzu, narx yozuvlari),
+                          ListingsMap (katalog), LocationMap (bitta joy), LocationPicker (formada belgilash), groups.js (ustma-ust tushgan narxlarni guruhlash — Leaflet'siz)
     about/                ListingJourney (scroll-hikoya, 5 qadam), CityMap (sxematik SVG xarita), LiveStats (count-up),
                           MortgageCalculator (annuitet, stavkani foydalanuvchi kiritadi), Faq
     leads/                LeadForm (PhoneField, honeypot), ContactSellerModal
@@ -97,12 +101,12 @@ scripts/showroom-floor.mjs    shourum polidagi "archa" parket teksturasini yig'a
 public/showroom/floor/    herringbone_{256,1024,2048}_*.webp — shourum poli (jami ~0.5 MB, CC0, manbasi public/CREDITS.md da)
 public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (ambientCG PBR, 128/512/1024 WebP),
                           env/ (HDRI + deraza ortidagi panorama), CREDITS.md — har bir asset manbasi (hammasi CC0)
-  utils/                  format.js, validation.js (i18n kalit qaytaradi), listingRules.js (e'lon qoidalari: `validateStep`, `CITIES` — forma va import uchun umumiy), propertyFilters.js, furnitureFilters.js (kategoriya/rang ro'yxatlari, `colorFamily(hex)`,
+  utils/                  geo.js (`locate(p)` → aniq joy yoki tuman/shahar markazi; shaharlar va Toshkent tumanlari markazlari, `COORD_LIMITS`), format.js, validation.js (i18n kalit qaytaradi), listingRules.js (e'lon qoidalari: `validateStep`, `CITIES` — forma va import uchun umumiy), propertyFilters.js, furnitureFilters.js (kategoriya/rang ro'yxatlari, `colorFamily(hex)`,
                           qidiruv va filtr — brauzerda, chunki faol jihozlar ko'pi bilan 20 ta)
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
   schema.sql              to'liq sxema (idempotent)
-  migrations/             002, 004, 005, 006, 008, 009, 010, 011, 012, 013, 014, 015, 017, 018 (pastga qarang)
+  migrations/             002, 004, 005, 006, 008, 009, 010, 011, 012, 013, 014, 015, 017, 018, 019 (pastga qarang)
   templates/              confirm-signup.html, reset-password.html — Supabase email shablonlari (spam-xavfsiz: oddiy HTML, rasm/havolasiz; Subject 1-qatorda), dashboard'ga qo'lda
   seed/003_demo_properties.sql   21 ta demo e'lon
   seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy), o'rindiqlarda `variant_material`
@@ -123,6 +127,7 @@ supabase/
   Auth holati yuklanguncha `App` faqat `BrandLoader` ni chizadi (hech narsa miltillamaydi). Ataylab chiqishda (`signOut` → `signedOut`) — oddiy `/login`, `next`siz.
   Mehmon navbari: logo + til + Kirish / Ro'yxatdan o'tish (telefonda faqat logo + til — sahifaning o'zi forma); footer'da havolalar yo'q, CompareBar yo'q.
 - Kirgan foydalanuvchi uchun: `/`, `/properties`, `/properties/:id`, `/compare`, `/about` (`?price=` + `#mortgage` → kalkulyator shu narx bilan), `/contact` (`?type=sell` → sotish arizasi)
+- `/properties?view=map` — katalog xaritada, qolgan filtrlar o'sha-o'sha
 - `/properties/:id/tour` — to'liq ekranli 3D tur, MainLayout'dan tashqarida, faqat `has_3d_tour = true` uchun
 - `/interior/showroom` — DREAMHOME Interior 3D shourumi (to'liq ekran, MainLayout'dan tashqarida); savat va aqlli kassa shu sahifada; chiqish `/interior` ga; `?product=<id>` — kirgach o'sha jihoz oldiga yuradi
 - `/interior?q=&category=&minPrice=&maxPrice=&color=a,b&material=a,b&sort=price_asc|price_desc` — mebel katalogi, navbar'da "Interior" (eski `/interior/catalog` shu yerga yo'naltiradi, filtrlar saqlanadi); `/interior/products/:id` — mahsulot sahifasi
@@ -152,7 +157,7 @@ supabase/
 | Jadval | Asosiy ustunlar |
 |---|---|
 | `profiles` | id (= auth.users.id), full_name, phone, avatar_url, role, created_at |
-| `properties` | seller_id, title, description, price, listing_type (sale/rent), property_type (apartment/house/villa), city, district, address, bedrooms, area_m2, floor, total_floors, condition (new/renovated/needs_repair), amenities text[], status (pending/approved/rejected), rejection_reason, is_hidden, has_3d_tour, created_at, updated_at |
+| `properties` | seller_id, title, description, price, listing_type (sale/rent), property_type (apartment/house/villa), city, district, address, bedrooms, area_m2, floor, total_floors, condition (new/renovated/needs_repair), amenities text[], status (pending/approved/rejected), rejection_reason, is_hidden, has_3d_tour, created_at, updated_at, latitude, longitude (019: ixtiyoriy, ikkalasi birga, O'zbekiston chegarasida) |
 | `property_images` | property_id, url, sort_order (0 = muqova) |
 | `favorites` | (user_id, property_id) PK |
 | `leads` | property_id, property_title (snapshot), type (property_inquiry/contact/sell_request), status (new/contacted/closed), name, phone (`+998XXXXXXXXX`), message (≤ 1000), created_at, updated_at |
@@ -217,8 +222,9 @@ SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. T
 15. `supabase/migrations/015_bundles.sql` — komplektlar, keyin `supabase/seed/016_demo_bundles.sql` (3 ta demo komplekt) va `send-lead` ni qayta deploy
 16. `supabase/migrations/017_furnishing_estimate.sql` — `exchange_rate`, `furnishing_estimate` zayavkasi; keyin `send-lead` ni qayta deploy va Admin → Umumiy ko'rinish'da kursni kiritish
 17. `supabase/migrations/018_ai_assistant.sql` — AI yordamchi kunlik limiti (`ai_usage`)
+18. `supabase/migrations/019_property_location.sql` — e'lon koordinatalari (`latitude`, `longitude`)
 
-Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (010 schema.sql ga kiritilgan; 004, 005, 006, 008, 009, 011, 012, 013, 014, 015, 017, 018 kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, (006 qayta ishga tushirilsa 017 ni ham: ikkalasi `leads_type_check` ni yozadi) aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
+Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (010 schema.sql ga kiritilgan; 004, 005, 006, 008, 009, 011, 012, 013, 014, 015, 017, 018, 019 kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, (006 qayta ishga tushirilsa 017 ni ham: ikkalasi `leads_type_check` ni yozadi) aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
 
 ## Deploy (Vercel)
 
@@ -458,7 +464,17 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Migratsiya 018, limit bitta SQL so'rovida sanaladi (30 ta parallel so'rovda ham aniq 20 ta o'tadi)
 - `CartDock` tugmasi chat tugmasining chap tomoniga surildi; `PropertyDetail` dagi takror React key tuzatildi
 
+**Day 25 — xarita (`Listings map`)**
+- Katalogda "Ro'yxat / Xarita" (`?view=map`), e'lon sahifasida "Joylashuv", formada joyni bosib belgilash, admin ko'rigida ham xarita. Excel'da ixtiyoriy «Kenglik» va «Uzunlik» ustunlari (eski namunalar ham o'qiladi)
+- Joyi belgilanmagan e'lon `utils/geo.js` → `locate()` bilan tuman (faqat Toshkent) yoki shahar markaziga qo'yiladi va doim «Taxminiy joylashuv» deb yoziladi. Markazi noma'lum shahar (masalan, Chirchiq) xaritaga chiqmaydi, ostida nechtaligi aytiladi. Yangi shahar yoki tuman shu faylga qo'shiladi; `CITIES` ham undan olinadi
+- Koordinata "kontent": sotuvchi belgini o'zgartirsa, e'lon qayta tekshiruvga ketadi (004 triggeri)
+- 019 yo'q bo'lsa: hamma joy taxminiy, saqlash va import ishlaydi, belgi esa saqlanmaydi va bu toast'da aytiladi (`writeListings` → `placeLost`)
+- Leaflet xaritasi til o'zgarganda qayta yaratiladi (`LazyMap` dagi `key`); `t` ni xarita yaratadigan effektga qo'shmang, aks holda qolgan effektlar o'chirilgan xaritaga yozib yiqiladi
+- OSM tile qoidalari (2026-12-24 da o'qilgan, operations.osmfoundation.org/policies/tiles): tijoriy sayt taqiqlanmagan, lekin kafolat yo'q va ogohlantirishsiz yopilishi mumkin. Shart: attribution doim ko'rinsin, `Referer` yuborilsin (saytga `Referrer-Policy: no-referrer` qo'ymang), tile'lar oldindan yuklanmasin yoki ommaviy ko'chirilmasin. Provayderni almashtirish: Vercel'da `VITE_MAP_TILE_URL` va qayta deploy
+
 ## Ochiq ishlar
+
+- Day 25: 019 production'ga qo'yilmagan. PGlite (haqiqiy migratsiyalar) va headless Chromium'da tekshirildi, haqiqiy telefonda va haqiqiy akkauntlar bilan sinalmagan. Trafik oshsa, pullik yoki kafolatli tile provayderiga o'tish kerak
 
 - Day 24: haqiqiy Gemini javoblari sinalmagan (kalit faqat Supabase secret'da). Lokal Postgres + PostgREST, soxta Gemini va headless Chromium'da tekshirildi; 018 dan keyin saytda uch tilda sinash kerak
 
@@ -482,6 +498,6 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Google va to'g'ri kod bilan to'liq oqim haqiqiy pochta/Google akkaunt bilan sinalmagan
 - Storage bucketlari hali URL orqali ommaviy (rasm/GLB havolasini bilgan mehmon ochadi) — to'liq yopish uchun private bucket + signed URL kerak
 - Telegram oqimi migratsiya 005 va secretlar qo'yilgandan keyin haqiqiy bot bilan sinalishi kerak
-- Asosiy JS paket ~950 KB / 287 KB gzip (Vite ogohlantiradi); umumiy three chunk'i ~1.05 MB / 282 KB gzip + Effects ~380 KB / 185 KB gzip, faqat tur yoki shourum ochilganda.
+- Asosiy JS paket ~1.1 MB / 338 KB gzip (Vite ogohlantiradi); Leaflet alohida: 150 KB / 44 KB gzip; umumiy three chunk'i ~1.05 MB / 282 KB gzip + Effects ~380 KB / 185 KB gzip, faqat tur yoki shourum ochilganda.
   Shourum: sahifa 30 KB / 10 KB gzip, sahna (bezaklar bilan) 50 KB / 18 KB, 360° ko'ruvchi 23 KB / 7.3 KB; assetlar — 4 ta tekstura to'plami (128px 27 KB, keyin 512px 0.3 MB yoki 1024px 1.4 MB), HDRI 1.6 MB, panorama 0.1/0.5 MB, demo modellar 6.7 MB (zona-zona), bezak GLB'lari ~1.5 MB.
   Tur assetlari jami 8.5 MB: birinchi ekrangacha ~3.2 MB (JS + modellar + 128px teksturalar), keyin Yuqori ~5 MB / O'rta ~2.5 MB

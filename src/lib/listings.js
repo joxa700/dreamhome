@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { isMissingSchema } from './dbErrors';
 import { fetchAll } from './fetchAll';
 import { MAX_PHOTOS } from '../utils/listingRules';
 
@@ -127,6 +128,8 @@ export function toRow(form) {
     city: form.city.trim(),
     district: form.district.trim() || null,
     address: form.address.trim() || null,
+    latitude: n(form.latitude),
+    longitude: n(form.longitude),
     bedrooms: n(form.bedrooms),
     area_m2: n(form.area_m2),
     floor: n(form.floor),
@@ -138,28 +141,45 @@ export function toRow(form) {
 }
 
 /**
+ * Writes one row or a list of rows of toRow(). A database without migration
+ * 019 has no place columns: the rest is saved, and `placeLost` says that a
+ * marked place was left out.
+ */
+export async function writeListings(rows, write) {
+  const result = await write(rows);
+  if (!isMissingSchema(result.error)) return { ...result, placeLost: false };
+  const strip = ({ latitude, longitude, ...rest }) => rest;
+  const list = [rows].flat();
+  return {
+    ...(await write(Array.isArray(rows) ? rows.map(strip) : strip(rows))),
+    placeLost: list.some((row) => row.latitude != null),
+  };
+}
+
+/**
  * Create or update a listing with its photos.
  * photos: [{ key, kind: 'existing', id, url } | { key, kind: 'new', blob }] in display order (first = cover).
  * onProgress(doneCount, totalUploads) is called while uploading.
- * Returns { id, status }. If it fails after the row was created, the
+ * Returns { id, status, placeLost }. If it fails after the row was created, the
  * error carries .propertyId so a retry updates that row instead of
  * creating a second one.
  */
 export async function saveProperty({ userId, propertyId, form, photos, originalImages = [], onProgress }) {
   const row = toRow(form);
   let id = propertyId;
+  let placeLost;
 
   if (id) {
-    const { error } = await supabase.from('properties').update(row).eq('id', id);
-    if (error) throw error;
+    const saved = await writeListings(row, (values) => supabase.from('properties').update(values).eq('id', id));
+    if (saved.error) throw saved.error;
+    placeLost = saved.placeLost;
   } else {
-    const { data, error } = await supabase
-      .from('properties')
-      .insert({ ...row, seller_id: userId })
-      .select('id')
-      .single();
-    if (error) throw error;
-    id = data.id;
+    const saved = await writeListings({ ...row, seller_id: userId }, (values) =>
+      supabase.from('properties').insert(values).select('id').single()
+    );
+    if (saved.error) throw saved.error;
+    id = saved.data.id;
+    placeLost = saved.placeLost;
   }
 
   try {
@@ -218,7 +238,7 @@ export async function saveProperty({ userId, propertyId, form, photos, originalI
 
   // The database decides the status (an edit with no real change stays approved).
   const { data: saved } = await supabase.from('properties').select('status').eq('id', id).maybeSingle();
-  return { id, status: saved?.status ?? 'pending' };
+  return { id, status: saved?.status ?? 'pending', placeLost };
 }
 
 /* ----------------------------------------------------------- admin side */

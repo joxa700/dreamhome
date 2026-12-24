@@ -1,9 +1,10 @@
 import i18n, { LANGUAGES } from '../i18n';
 import { AMENITY_ICONS } from '../components/property/amenities';
 import { CITIES, EMPTY_FORM, validateDetails } from '../utils/listingRules';
+import { CITY_PLACES } from '../utils/geo';
 import { CONDITIONS, LISTING_TYPES, PROPERTY_TYPES } from '../utils/propertyFilters';
 import { fetchAll } from './fetchAll';
-import { toRow } from './listings';
+import { toRow, writeListings } from './listings';
 import { supabase } from './supabase';
 
 /*
@@ -19,17 +20,19 @@ export const MAX_ROWS = 500;
 export const MAX_FILE_MB = 5;
 const PLACE_MAX = 100; // city and district
 
-/** One spreadsheet column per form field. `label` is a listingForm.fields key. */
+/** One spreadsheet column per form field. `label` is a listingForm.fields key, `decimals` how many are stored. */
 export const COLUMNS = [
   { key: 'title', label: 'title', required: true, width: 46 },
   { key: 'listing_type', label: 'listing', required: true, width: 16, options: LISTING_TYPES, labels: 'property.listing' },
   { key: 'property_type', label: 'type', required: true, width: 18, options: PROPERTY_TYPES, labels: 'property.types' },
-  { key: 'price', label: 'price', required: true, width: 14, number: true, decimals: true },
+  { key: 'price', label: 'price', required: true, width: 14, number: true, decimals: 2 },
   { key: 'city', label: 'city', required: true, width: 16 },
   { key: 'district', label: 'district', width: 18 },
   { key: 'address', label: 'address', width: 36 },
+  { key: 'latitude', label: 'latitude', width: 14, number: true, decimals: 6 },
+  { key: 'longitude', label: 'longitude', width: 14, number: true, decimals: 6 },
   { key: 'bedrooms', label: 'bedrooms', required: true, width: 20, number: true },
-  { key: 'area_m2', label: 'areaM2', required: true, width: 16, number: true, decimals: true },
+  { key: 'area_m2', label: 'areaM2', required: true, width: 16, number: true, decimals: 2 },
   { key: 'floor', label: 'floor', width: 10, number: true },
   { key: 'total_floors', label: 'totalFloors', width: 22, number: true },
   { key: 'condition', label: 'condition', required: true, width: 20, options: CONDITIONS, labels: 'property.condition' },
@@ -72,23 +75,9 @@ const OPTIONS = Object.fromEntries(
 for (const [name, option] of [['true', 'yes'], ['1', 'yes'], ['false', 'no'], ['0', 'no']]) OPTIONS.has_3d_tour.set(name, option);
 
 // The catalog filters by the exact city name, so "ташкент" must become "Toshkent".
-const CITY_NAMES = new Map(CITIES.map((c) => [norm(c), c]));
-for (const [city, ...names] of [
-  ['Toshkent', 'ташкент', 'tashkent'],
-  ['Samarqand', 'самарканд', 'samarkand'],
-  ['Buxoro', 'бухара', 'bukhara'],
-  ['Andijon', 'андижан', 'andijan'],
-  ['Namangan', 'наманган'],
-  ["Farg'ona", 'фергана', 'fergana', 'fargona'],
-  ['Navoiy', 'навои', 'navoi'],
-  ['Qarshi', 'карши', 'karshi'],
-  ['Termiz', 'термез', 'termez'],
-  ['Urganch', 'ургенч', 'urgench'],
-  ['Nukus', 'нукус'],
-  ['Jizzax', 'джизак', 'jizzakh'],
-  ['Guliston', 'гулистан', 'gulistan'],
-])
-  names.forEach((name) => CITY_NAMES.set(name, city));
+const CITY_NAMES = new Map(
+  Object.entries(CITY_PLACES).flatMap(([city, { names }]) => [norm(city), ...names].map((name) => [name, city]))
+);
 
 const EXAMPLE_TITLES = new Set(inEveryLanguage('listingImport.example.title'));
 
@@ -105,6 +94,8 @@ export async function downloadTemplate(t) {
     city: 'Toshkent',
     district: 'Yunusobod',
     address: t('listingImport.example.address'),
+    latitude: 41.3665,
+    longitude: 69.2885,
     bedrooms: 3,
     area_m2: 85.5,
     floor: 4,
@@ -187,17 +178,20 @@ function readText(value, multiline) {
   return (multiline ? text : text.replace(/\s+/g, ' ')).trim();
 }
 
-/** Number → form string, or null. "125 000" and "85,5" are read; "125,000" could mean two things, so it is not. */
+/**
+ * Number → form string, or null. "125 000" and "85,5" are read; "125,000" could
+ * mean two things, so it is not. A coordinate has no thousands: "41,311" is fine there.
+ */
 function readNumber(value, decimals) {
   let n = value;
   if (typeof n === 'string') {
     const s = n.replace(/[\s$]/g, '');
-    if (!/^-?\d+([.,]\d{1,2})?$/.test(s)) return null;
+    if (!(decimals > 2 ? /^-?\d+([.,]\d+)?$/ : /^-?\d+([.,]\d{1,2})?$/).test(s)) return null;
     n = Number(s.replace(',', '.'));
   }
   if (typeof n !== 'number' || !Number.isFinite(n)) return null;
-  // The columns keep two decimals: check the value that will be stored.
-  return String(decimals ? Math.round(n * 100) / 100 : n);
+  // Check the value that will be stored.
+  return String(decimals ? Math.round(n * 10 ** decimals) / 10 ** decimals : n);
 }
 
 /** One cell → { value } in the form's shape, or { issue }. */
@@ -347,11 +341,14 @@ export function checkRows(cells, existing) {
  * Adds the rows in one statement: all of them or none. They belong to the
  * admin who imports them (RLS: insert only as yourself) and get the default
  * status 'pending', so nothing reaches the catalog without approval.
+ * → { placeLost }: see writeListings().
  */
 export async function insertRows(rows, userId) {
-  const { error } = await supabase
-    .from('properties')
-    .insert(rows.map((r) => ({ ...toRow(r.form), id: r.id, seller_id: userId })));
+  const { error, placeLost } = await writeListings(
+    rows.map((r) => ({ ...toRow(r.form), id: r.id, seller_id: userId })),
+    (values) => supabase.from('properties').insert(values)
+  );
   // The ids are ours: if they are already there, an earlier try succeeded and only its answer was lost.
   if (error && !(error.code === '23505' && /properties_pkey/.test(error.message))) throw error;
+  return { placeLost };
 }

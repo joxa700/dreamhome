@@ -764,6 +764,7 @@
     "loadError": "E'lonni yuklab bo'lmadi. Qayta urinib ko'ring.",
     "description": "Tavsif",
     "details": "Asosiy ma'lumotlar",
+    "location": "Joylashuv",
     "amenities": "Qulayliklar",
     "seller": "Sotuvchi",
     "sellerFallback": "DREAMHOME sotuvchisi",
@@ -801,6 +802,32 @@
       "photos_one": "{{count}} ta rasm",
       "photos_other": "{{count}} ta rasm"
     }
+  },
+  "map": {
+    "view": "Ko'rinish",
+    "views": {
+      "list": "Ro'yxat",
+      "map": "Xarita"
+    },
+    "title": "Xarita",
+    "zoomIn": "Yaqinlashtirish",
+    "zoomOut": "Uzoqlashtirish",
+    "close": "Yopish",
+    "from": "{{price}} dan",
+    "listings": "ta e'lon",
+    "here_one": "Shu yerda {{count}} ta e'lon",
+    "here_other": "Shu yerda {{count}} ta e'lon",
+    "approximate": "Taxminiy joylashuv",
+    "approximateHint": {
+      "district": "Aniq joy belgilanmagan, tuman markazi ko'rsatilgan.",
+      "city": "Aniq joy belgilanmagan, shahar markazi ko'rsatilgan."
+    },
+    "legend": "Uzuq chiziqli narx: taxminiy joylashuv. Aniq joy belgilanmagan, tuman yoki shahar markazi ko'rsatilgan.",
+    "missing_one": "{{count}} ta e'lonning joyi noma'lum, uni ro'yxatda ko'ring.",
+    "missing_other": "{{count}} ta e'lonning joyi noma'lum, ularni ro'yxatda ko'ring.",
+    "failed": "Xarita yuklanmadi. Internetni tekshirib, sahifani yangilang.",
+    "report": "Xaritada xato bormi?",
+    "placeLost": "Xaritadagi joy saqlanmadi: Supabase'da 019 migratsiyasini ishga tushiring."
   },
   "favorites": {
     "remove": "Saralanganlardan olib tashlash",
@@ -968,6 +995,8 @@
       "city": "Shahar",
       "district": "Tuman",
       "address": "Ko'cha / mo'ljal",
+      "latitude": "Kenglik",
+      "longitude": "Uzunlik",
       "bedrooms": "Xonalar soni",
       "area": "Maydon",
       "areaM2": "Maydon (m²)",
@@ -994,7 +1023,18 @@
       "floorAbove": "Qavat binoning qavatlar sonidan katta bo'lmasin",
       "photosMin": "Kamida bitta rasm qo'shing",
       "photosMax": "Ko'pi bilan 10 ta rasm",
-      "photosBusy": "Rasmlar hali siqilmoqda, biroz kuting"
+      "photosBusy": "Rasmlar hali siqilmoqda, biroz kuting",
+      "latitude": "Kenglik O'zbekistonda 37 dan 46 gacha bo'ladi",
+      "longitude": "Uzunlik O'zbekistonda 55 dan 74 gacha bo'ladi",
+      "bothCoords": "Kenglik va uzunlikni birga kiriting"
+    },
+    "place": {
+      "label": "Xaritadagi joyi (majburiy emas)",
+      "hint": "Uy turgan joyni xaritada bosing. Belgini sudrab to'g'rilash mumkin. Belgilanmasa, e'lon tuman yoki shahar markazida «taxminiy joylashuv» deb chiqadi.",
+      "empty": "Belgilanmagan",
+      "marked": "Belgilangan",
+      "remove": "Belgini o'chirish",
+      "review": "Xaritadagi joyi"
     },
     "photos": {
       "drop": "Rasmlarni shu yerga tashlang",
@@ -1097,6 +1137,8 @@
       "city": "Ro'yxatdagi nomni yozing: {{list}}",
       "district": "Matn, 100 belgigacha",
       "address": "Matn, 200 belgigacha. Uy raqamini yozish shart emas",
+      "latitude": "Ixtiyoriy. 37 dan 46 gacha son, uzunlik bilan birga",
+      "longitude": "Ixtiyoriy. 55 dan 74 gacha son, kenglik bilan birga",
       "bedrooms": "0 dan 50 gacha butun son",
       "area_m2": "Musbat son, 100000 gacha",
       "floor": "−5 dan 200 gacha butun son, binoning qavatlaridan katta emas",

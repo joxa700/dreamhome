@@ -157,7 +157,7 @@ export default function ImportListings() {
   const insert = async () => {
     setBusy('insert');
     try {
-      await insertRows(toAdd, user.id);
+      const { placeLost } = await insertRows(toAdd, user.id);
       const done = new Set(toAdd.map((row) => row.id));
       setAdded(done.size);
       // What was not added stays on screen, so it can be fixed in the file.
@@ -165,6 +165,7 @@ export default function ImportListings() {
       setTab('all');
       notifyPendingChange();
       toast.show(t('listingImport.added', { count: done.size }));
+      if (placeLost) toast.show(t('map.placeLost'), { duration: 8000 });
     } catch {
       toast.show(t('listingImport.insertError'));
     } finally {

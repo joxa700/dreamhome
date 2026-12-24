@@ -1,0 +1,157 @@
+/* Loaded with Leaflet. Unlayered, like leaflet.css, so it can override it. */
+
+.leaflet-container {
+  background: var(--color-beige);
+  color: var(--color-ink);
+  font: inherit;
+}
+.leaflet-container a {
+  color: inherit;
+}
+.leaflet-container :focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* OpenStreetMap has one light style: the dark theme turns its colours over. Only the tiles, never the credit. */
+html.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.86) sepia(0.18);
+}
+
+.leaflet-container .leaflet-control-attribution {
+  margin: 0;
+  padding: 0.2rem 0.55rem;
+  border-top-right-radius: 0.6rem;
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  color: var(--color-ink-soft);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+.leaflet-container .leaflet-control-attribution a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.leaflet-touch .leaflet-bar,
+.leaflet-bar {
+  border: 1px solid var(--color-beige-dark);
+  border-radius: 0.9rem;
+  overflow: hidden;
+  box-shadow: 0 8px 24px -14px rgb(0 0 0 / 0.4);
+}
+.leaflet-container .leaflet-bar a {
+  width: 2.5rem;
+  height: 2.5rem;
+  line-height: 2.5rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-bottom-color: var(--color-beige);
+  font: 400 1.25rem/2.5rem var(--font-sans);
+  text-indent: 0;
+}
+.leaflet-container .leaflet-bar a:hover {
+  background: var(--color-ivory);
+}
+.leaflet-container .leaflet-bar a.leaflet-disabled {
+  background: var(--color-surface);
+  color: var(--color-muted);
+  opacity: 0.6;
+}
+
+/* ---- price pins: the marker is a zero-size point, the label hangs over it */
+.map-pin__label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 1.875rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 9999px;
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.55);
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s var(--ease-lux);
+}
+.map-pin:hover {
+  z-index: 10000 !important;
+}
+.map-pin:hover .map-pin__label {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+.leaflet-container .map-pin:focus-visible {
+  outline: none;
+}
+.map-pin:focus-visible .map-pin__label {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+/* The place is not marked: light label, dashed edge. */
+.map-pin__label.is-approx {
+  border: 1.5px dashed var(--color-gold-dark);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.map-pin__count {
+  display: grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin-left: -0.35rem;
+  padding: 0 0.3rem;
+  border-radius: 9999px;
+  background: var(--color-gold);
+  color: #17140f;
+  font-size: 0.6875rem;
+}
+.map-pin__drop {
+  position: absolute;
+  width: 2rem;
+  height: 2.625rem;
+  transform: translate(-50%, -100%);
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.35));
+}
+.map-pin__drop path {
+  fill: var(--color-gold);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.map-pin__drop circle {
+  fill: #fff;
+}
+.map-area {
+  stroke: var(--color-gold-dark);
+  fill: var(--color-gold);
+}
+
+/* ---- popup card */
+.leaflet-popup-content-wrapper {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-beige);
+  border-radius: 1.1rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.5);
+}
+.leaflet-popup-content {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.leaflet-popup-content p {
+  margin: 0;
+}
+.leaflet-popup-tip {
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+.map-picker.leaflet-grab {
+  cursor: crosshair;
+}

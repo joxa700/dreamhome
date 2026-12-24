@@ -6,6 +6,7 @@ import Page, { EASE_LUX } from '../../../components/Page';
 import { EmptyState, PageHeader, StatusBadge } from '../../../components/dashboard/DashboardUI';
 import { Alert, TextField } from '../../../components/ui/FormControls';
 import Spinner from '../../../components/ui/Spinner';
+import LazyMap, { LocationPicker } from '../../../components/map/LazyMap';
 import { AMENITY_ICONS } from '../../../components/property/amenities';
 import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, ListIcon } from '../../../components/ui/Icons';
 import { useAuth } from '../../../context/AuthContext';
@@ -14,6 +15,7 @@ import { displayStatus, fetchMyProperty, saveProperty } from '../../../lib/listi
 import { sized } from '../../../lib/images';
 import { CONDITIONS, LISTING_TYPES, PROPERTY_TYPES } from '../../../utils/propertyFilters';
 import { formatArea, formatPrice } from '../../../utils/format';
+import { locate } from '../../../utils/geo';
 import { CITIES, EMPTY_FORM, validateStep } from '../../../utils/listingRules';
 import PhotoUploader, { photoFromImage } from './PhotoUploader';
 
@@ -30,6 +32,8 @@ const fromRow = (p) => ({
   city: p.city ?? '',
   district: p.district ?? '',
   address: p.address ?? '',
+  latitude: str(p.latitude),
+  longitude: str(p.longitude),
   bedrooms: str(p.bedrooms),
   area_m2: str(p.area_m2 && Number(p.area_m2)),
   floor: str(p.floor),
@@ -82,6 +86,36 @@ function TextArea({ label, error, hint, ...props }) {
         {hint && <span className="text-muted">{hint}</span>}
       </div>
     </div>
+  );
+}
+
+/** Optional: click the map to mark the exact place. */
+function PlaceField({ form, onChange, error }) {
+  const { t } = useTranslation();
+  const marked = form.latitude !== '' && form.longitude !== '';
+  return (
+    <fieldset>
+      <legend className="mb-1 block text-sm font-medium text-ink-soft">{t('listingForm.place.label')}</legend>
+      <p className="mb-3 text-sm text-muted">{t('listingForm.place.hint')}</p>
+      <LazyMap className="h-80 sm:h-96">
+        <LocationPicker
+          value={marked ? { lat: Number(form.latitude), lng: Number(form.longitude) } : null}
+          near={locate({ city: form.city, district: form.district })}
+          onChange={({ lat, lng }) => onChange(String(lat), String(lng))}
+        />
+      </LazyMap>
+      <div className="mt-2 flex min-h-11 flex-wrap items-center justify-between gap-x-4 text-sm" aria-live="polite">
+        <span className={marked ? 'text-ink tabular-nums' : 'text-muted'}>
+          {marked ? `${t('listingForm.place.marked')}: ${form.latitude}, ${form.longitude}` : t('listingForm.place.empty')}
+        </span>
+        {marked && (
+          <button type="button" onClick={() => onChange('', '')} className="btn btn-ghost px-4 py-2">
+            {t('listingForm.place.remove')}
+          </button>
+        )}
+      </div>
+      {error && <p className="text-[0.8rem] text-[#b4483c]">{error}</p>}
+    </fieldset>
   );
 }
 
@@ -209,6 +243,10 @@ export default function PropertyForm({ role = 'seller' }) {
     if (errors[field]) setErrors((er) => ({ ...er, [field]: null }));
   };
   const input = (field) => (e) => set(field)(e.target.value);
+  const setPlace = (latitude, longitude) => {
+    setForm((f) => ({ ...f, latitude, longitude }));
+    setErrors((er) => ({ ...er, latitude: null, longitude: null }));
+  };
   const err = (field) => (errors[field] ? t(errors[field]) : '');
 
   const scrollTop = () => topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -251,6 +289,7 @@ export default function PropertyForm({ role = 'seller' }) {
         originalImages: original?.images ?? [],
         onProgress: (done, total) => setProgress(total ? { done, total } : null),
       });
+      if (saved.placeLost) toast.show(t('map.placeLost'), { duration: 8000 });
       if (isAdmin) {
         toast.show(t('listingForm.toast.saved'));
         navigate(`${listUrl}?tab=${saved.status}`);
@@ -285,6 +324,7 @@ export default function PropertyForm({ role = 'seller' }) {
         [t('listingForm.fields.city'), form.city],
         [t('listingForm.fields.district'), form.district],
         [t('listingForm.fields.address'), form.address],
+        [t('listingForm.place.review'), t(form.latitude === '' ? 'listingForm.place.empty' : 'listingForm.place.marked')],
       ],
       details: [
         [t('listingForm.fields.bedrooms'), form.bedrooms],
@@ -442,6 +482,7 @@ export default function PropertyForm({ role = 'seller' }) {
                   onChange={input('address')}
                   error={err('address')}
                 />
+                <PlaceField form={form} onChange={setPlace} error={err('latitude') || err('longitude')} />
               </>
             )}
 

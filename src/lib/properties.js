@@ -1,4 +1,6 @@
 import { supabase } from './supabase';
+import { isMissingSchema } from './dbErrors';
+import { fetchAll } from './fetchAll';
 import { PROPERTY_TYPES } from '../utils/propertyFilters';
 
 /*
@@ -67,6 +69,22 @@ export async function searchProperties(filters = {}, { offset = 0, limit = PAGE_
   if (error?.code === 'PGRST103') return { items: [], total: offset };
   if (error) throw error;
   return { items: (data ?? []).map(normalize), total: count ?? 0 };
+}
+
+const MAP_COLUMNS =
+  'id, title, price, listing_type, property_type, city, district, bedrooms, area_m2, property_images(url, sort_order)';
+
+/** Every listing that matches the filters, for the map. */
+export async function fetchMapProperties(filters = {}) {
+  const load = (columns) =>
+    fetchAll(() => withCoverImage(applyFilters(publicProperties(columns), filters).order('id')));
+  try {
+    return (await load(`latitude, longitude, ${MAP_COLUMNS}`)).map(normalize);
+  } catch (error) {
+    // No migration 019 yet: nothing is marked, every place is approximate.
+    if (!isMissingSchema(error)) throw error;
+    return (await load(MAP_COLUMNS)).map(normalize);
+  }
 }
 
 export async function fetchFeatured(limit = 6) {

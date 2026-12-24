@@ -22,6 +22,7 @@ UI languages: Uzbek (default), Russian, English.
 
 **Catalogue and listings**
 - Catalogue with filters and sorting kept in the URL, "show more" paging, and a listing page with a gallery and lightbox
+- List / map switch: every filter also works on the map (Leaflet + OpenStreetMap, no API key). Prices are the pins. A listing without a marked place is shown at the centre of its district or city as an approximate location.
 - Favourites with optimistic hearts
 - Compare up to 3 listings side by side (the best value in each row is marked) and a list of the 10 most recently viewed listings
 
@@ -66,6 +67,7 @@ UI languages: Uzbek (default), Russian, English.
 | i18n | i18next, react-i18next, browser language detector |
 | 3D | three.js, @react-three/fiber, @react-three/drei, @react-three/postprocessing (loaded only on 3D pages) |
 | Charts | recharts (admin only, lazy-loaded) |
+| Maps | Leaflet with OpenStreetMap tiles (lazy-loaded; `VITE_MAP_TILE_URL` switches the tile provider) |
 | Backend | Supabase: Postgres + Row Level Security, Auth (PKCE), Storage, Edge Functions (Deno) |
 | Notifications | Telegram Bot API (from the Edge Function) |
 | Hosting | Vercel (SPA rewrites, immutable asset cache) |
@@ -99,7 +101,7 @@ Edge Functions ── create-staff (admin)
 - **Storage buckets** (`property-images`, `avatars`, `furniture`) are public to read by URL (the URLs are only found through the protected API). Writes are limited to the owner's own folder, or to admins only.
 - 3D code lives in lazy chunks, so the main bundle carries no three.js.
 
-The full schema is in `supabase/schema.sql`. Later changes are in `supabase/migrations/` (002, 004, 005, 006, 008, 009, 010, run in that order). Demo data is in `supabase/seed/`.
+The full schema is in `supabase/schema.sql`. Later changes are in `supabase/migrations/` (002, 004, 005, 006, 008–015, 017–019, run in that order). Demo data is in `supabase/seed/`.
 
 ---
 
@@ -127,6 +129,7 @@ Database (Supabase Dashboard → SQL Editor), in order:
 8. `supabase/seed/007_demo_furniture.sql`
 9. `supabase/migrations/009_auth_required.sql`
 10. `supabase/migrations/010_oauth_signup.sql`
+11. `supabase/migrations/011` to `015`, `supabase/seed/016_demo_bundles.sql`, then `017`, `018` and `019`
 
 Make yourself an admin:
 
@@ -155,6 +158,7 @@ Other commands: `npm run build` builds the production bundle, and `npm run previ
   - Every file is listed in `public/tour/CREDITS.md` and `public/furniture/CREDITS.md`.
   - A few pieces are modelled in code: the tour furniture in `Built.js`, and the demo bed, nightstand and mirror in `scripts/furniture-built.mjs`.
 - Photos: [Unsplash](https://unsplash.com)
+- Maps and district centres: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL)
 - Fonts: Playfair Display and Inter (Google Fonts)
 - Product names, descriptions, prices and colour variants of the demo catalogue are made up for the demo.
 

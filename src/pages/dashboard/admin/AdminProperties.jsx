@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Page from '../../../components/Page';
 import Modal from '../../../components/ui/Modal';
+import { PropertyLocation } from '../../../components/map/LazyMap';
 import Gallery from '../../../components/property/Gallery';
 import ImageWithFallback from '../../../components/ui/ImageWithFallback';
 import { amenityIcon } from '../../../components/property/amenities';
@@ -145,6 +146,7 @@ function PreviewModal({ p, open, onClose, busy, ...actions }) {
                 </div>
               ))}
             </dl>
+            <PropertyLocation property={p} className="h-56" />
             <div className="rounded-2xl border border-beige p-4">
               <p className="text-xs text-muted">{t('detail.seller')}</p>
               <div className="mt-3 flex items-center gap-3">

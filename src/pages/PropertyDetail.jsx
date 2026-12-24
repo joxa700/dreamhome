@@ -6,6 +6,7 @@ import NotFound from './NotFound';
 import Gallery from '../components/property/Gallery';
 import PropertyCard from '../components/property/PropertyCard';
 import { amenityIcon } from '../components/property/amenities';
+import { PropertyLocation } from '../components/map/LazyMap';
 import { Avatar } from '../components/layout/UserMenu';
 import ContactSellerModal from '../components/leads/ContactSellerModal';
 import ViewingCard from '../components/leads/ViewingCard';
@@ -29,6 +30,7 @@ import { useFavorites } from '../context/FavoritesContext';
 import { useCompare } from '../hooks/useCompare';
 import { pushRecent } from '../lib/localList';
 import { canFurnish } from '../lib/estimate';
+import { locate } from '../utils/geo';
 
 // Brings the Interior cart with it: only listings that can be furnished load it.
 const FurnishingEstimate = lazy(() => import('../components/estimate/FurnishingEstimate'));
@@ -285,6 +287,14 @@ export default function PropertyDetail() {
                 ))}
               </dl>
             </Reveal>
+
+            {locate(p) && (
+              <Reveal>
+                <h2 className="text-2xl sm:text-3xl">{t('detail.location')}</h2>
+                <p className="mt-2 mb-5 text-sm text-ink-soft">{[p.address, placeLabel(p)].filter(Boolean).join(' · ')}</p>
+                <PropertyLocation property={p} />
+              </Reveal>
+            )}
 
             <Reveal>
               <ViewingCard key={`viewing-${p.id}`} propertyId={p.id} />

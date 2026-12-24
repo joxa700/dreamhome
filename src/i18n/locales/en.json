@@ -441,6 +441,41 @@
         "text": "“{{title}}”, its photos and favorites entries will be deleted for good"
       }
     },
+    "channel": {
+      "send": "Send to channel",
+      "resend": "Send to channel again",
+      "sending": "Sending",
+      "inChannel": "In channel",
+      "notInChannel": "Not in channel",
+      "alerts": "Listings that did not reach the channel",
+      "alert": "“{{title}}” did not reach the Telegram channel",
+      "dismiss": "Close message",
+      "confirm": {
+        "title": "Have you checked the channel?",
+        "text": "Telegram did not answer last time, so “{{title}}” may already be in the channel. Look there first, and send it again only if it is missing."
+      },
+      "toast": {
+        "sent": "Listing posted to the Telegram channel",
+        "noPhoto": "Listing posted without a photo: Telegram did not accept the photo",
+        "already": "This listing is already in the channel",
+        "failed": "Not posted to the channel. {{reason}}"
+      },
+      "errors": {
+        "unauthorized": "Your session has ended. Log in again.",
+        "forbidden": "Only an admin can post to the channel.",
+        "not_found": "Listing not found. Refresh the page.",
+        "not_public": "The listing is not approved, or the seller has hidden it.",
+        "not_ready": "Not switched on yet: run the 020_channel_posts.sql migration.",
+        "not_configured": "The TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL_ID or SITE_URL secret is missing in Supabase.",
+        "busy": "This listing is being sent right now. Refresh the page in a minute.",
+        "unsure": "Telegram did not answer. The listing may be in the channel, so check there before sending it again.",
+        "telegram_setup": "Check that the bot is an admin of the channel and that TELEGRAM_CHANNEL_ID is right.",
+        "telegram_limit": "Too many messages in a row. Send it again in a minute.",
+        "telegram_refused": "Telegram did not accept the message. Send it again a little later.",
+        "network": "No internet connection. Send it again.",
+        "generic": "Something went wrong. Send it again a little later."
+      }
+    },
     "furniture": {
       "title": "Furniture",
       "subtitle": "Furniture and decor of the 3D showroom: 5 zones with 4 spots each. Active products are shown on the site.",

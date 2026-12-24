@@ -515,6 +515,13 @@
       "verify_jwt": false,
       "import_map": "./functions/assistant/deno.json",
       "entrypoint": "./functions/assistant/index.ts"
+    },
+    "post-to-channel": {
+      "enabled": true,
+      // Checks the user JWT and the admin role itself, like create-staff.
+      "verify_jwt": false,
+      "import_map": "./functions/post-to-channel/deno.json",
+      "entrypoint": "./functions/post-to-channel/index.ts"
     }
   }
 }

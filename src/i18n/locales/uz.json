@@ -441,6 +441,41 @@
         "text": "«{{title}}», uning rasmlari va saralanganlardagi yozuvlar butunlay o'chiriladi"
       }
     },
+    "channel": {
+      "send": "Kanalga yuborish",
+      "resend": "Kanalga qayta yuborish",
+      "sending": "Yuborilmoqda",
+      "inChannel": "Kanalda",
+      "notInChannel": "Kanalga joylanmadi",
+      "alerts": "Kanalga joylanmagan e'lonlar",
+      "alert": "«{{title}}» Telegram kanalga joylanmadi",
+      "dismiss": "Xabarni yopish",
+      "confirm": {
+        "title": "Kanalni tekshirdingizmi?",
+        "text": "Oldingi safar Telegram javob bermagan, shuning uchun «{{title}}» kanalda bo'lishi mumkin. Avval kanalga qarang: e'lon u yerda bo'lmasa, qayta yuboring."
+      },
+      "toast": {
+        "sent": "E'lon Telegram kanalga joylandi",
+        "noPhoto": "E'lon kanalga rasmsiz joylandi: Telegram rasmni qabul qilmadi",
+        "already": "Bu e'lon kanalda allaqachon bor",
+        "failed": "Kanalga joylanmadi. {{reason}}"
+      },
+      "errors": {
+        "unauthorized": "Sessiya tugagan. Qayta kiring.",
+        "forbidden": "Kanalga faqat admin yubora oladi.",
+        "not_found": "E'lon topilmadi. Sahifani yangilang.",
+        "not_public": "E'lon tasdiqlanmagan yoki sotuvchi uni yashirgan.",
+        "not_ready": "Bu imkoniyat hali yoqilmagan: 020_channel_posts.sql migratsiyasini ishga tushiring.",
+        "not_configured": "Supabase'da TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL_ID yoki SITE_URL secret'i yo'q.",
+        "busy": "Bu e'lon hozir yuborilmoqda. Bir daqiqadan keyin sahifani yangilang.",
+        "unsure": "Telegram javob bermadi. E'lon kanalda bo'lishi mumkin, qayta yuborishdan oldin kanalni tekshiring.",
+        "telegram_setup": "Bot kanalda admin ekanini va TELEGRAM_CHANNEL_ID to'g'riligini tekshiring.",
+        "telegram_limit": "Telegram'ga ketma-ket ko'p xabar yuborildi. Bir daqiqadan keyin qayta yuboring.",
+        "telegram_refused": "Telegram xabarni qabul qilmadi. Birozdan keyin qayta yuboring.",
+        "network": "Internet aloqasi uzildi. Qayta yuboring.",
+        "generic": "Xatolik yuz berdi. Birozdan keyin qayta yuboring."
+      }
+    },
     "furniture": {
       "title": "Jihozlar",
       "subtitle": "3D shourumdagi mebel va dekor: 5 zona, har birida 4 ta joy. Faol mahsulotlar saytda ko'rinadi.",

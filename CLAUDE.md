@@ -16,7 +16,7 @@ Foydalanuvchi bilan muloqot tili — o'zbekcha.
 - leaflet — xaritalar, faqat `components/map/` ichida (`React.lazy`, xarita ekranga yaqinlashganda yuklanadi)
 - three + @react-three/fiber + @react-three/drei — faqat 3D chunk'larda (`TourCanvas`, `ShowroomCanvas`, `ModelPreview`), asosiy paketga tushmaydi
 - @react-three/postprocessing + postprocessing (N8AO, Bloom, ACES, Vignette, SMAA) — alohida `Effects` chunk'i, tur ekranga chiqqandan keyin yuklanadi
-- Edge Functions: `create-staff` (admin), `send-lead` (ommaviy, zayavka → Telegram), `assistant` (AI yordamchi → Gemini API)
+- Edge Functions: `create-staff` (admin), `send-lead` (ommaviy, zayavka → Telegram), `assistant` (AI yordamchi → Gemini API), `post-to-channel` (admin, tasdiqlangan e'lon → Telegram kanal)
 
 Buyruqlar: `npm run dev`, `npm run build`, `npm run preview`. Node `>=20.19` (`package.json` → `engines`). Test va linter sozlanmagan — har o'zgarishdan keyin `npm run build` ishlatiladi.
 
@@ -32,7 +32,7 @@ src/
   index.css               dizayn tokenlari va .btn / .card-lux / .input-lux kabi klasslar
   context/                AuthContext (session, profile, role; signInWithGoogle, verifySignupCode, resendSignupCode, verifyResetCode, `recovering`), FavoritesContext, CartContext (Interior savati, localStorage `dh_cart`)
   hooks/useCompare.js     taqqoslash ro'yxati + toastlar
-  hooks/useAddToCart.js   Interior savatiga qo'shish + toast; useRatings.js — o'rtacha baholar (Map yoki null); useBundles.js / useAddBundle.js — komplektlar
+  hooks/useAddToCart.js   Interior savatiga qo'shish + toast; useRatings.js — o'rtacha baholar (Map yoki null); useBundles.js / useAddBundle.js — komplektlar; useChannelPosts.js — moderatsiya sahifasida Telegram kanal holati va yuborish
   lib/
     supabase.js           klient; "Meni eslab qol" (localStorage / sessionStorage)
     properties.js         ommaviy so'rovlar (faqat approved && !is_hidden)
@@ -51,6 +51,7 @@ src/
     estimate.js           jihozlash smetasi: `canFurnish`, xonalar rejasi, 3 paket (rol → mahsulot, arzonroq bo'lsa komplektga yig'adi), almashtirish/ajratish, jami (React'siz mantiq)
     exchangeRate.js       USD → so'm kursi (017 yo'q bo'lsa `ready: false`), admin saqlashi
     assistant.js          `assistant` funksiyasi klienti, xato kodlari
+    channel.js            `post-to-channel` klienti, `fetchChannelPosts` (020 yo'q bo'lsa null), xato kodlari
     dbErrors.js           `isMissingSchema(error)` — migratsiya hali ishga tushirilmagan (ustun/jadval yo'q); sahifalar shu bilan yiqilmay ishlaydi
     images.js             Unsplash o'lcham yordamchisi, marketing rasmlari
   components/
@@ -85,6 +86,7 @@ src/
     assistant/            AssistantWidget (burchakdagi tugma, suhbat xotirada; `App.jsx` da marshrutlar yonida), ChatPanel (lazy oyna), Answer (javob: kartochkalar, matnlar faqat i18n'dan)
     reviews/              Reviews (mahsulot sahifasidagi bo'lim), Stars (Stars, RatingBadge, StarInput)
     dashboard/ExchangeRateCard.jsx   Admin → Umumiy ko'rinish: dollar kursi va sanasi
+    dashboard/ChannelPosts.jsx  Admin → E'lonlar: «Kanalda» belgisi, yuborish tugmasi, yuborilmaganlar ro'yxati
     dashboard/DashboardUI.jsx   PageHeader, StatCard, StatusBadge, EmptyState, ConfirmModal, FilterTabs
     ui/                   Icons (o'zimizning SVG), Modal, Toast, FormControls, Spinner, OtpInput (6 katak, paste), BrandLoader (sessiya tiklanguncha butun ekran), ImageWithFallback, FilterDrawer (telefonda filtrlar paneli)
   layouts/                MainLayout (Navbar + Footer + CompareBar), DashboardLayout (sidebar)
@@ -106,7 +108,7 @@ public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (
   i18n/                   index.js, locales/{uz,ru,en}.json
 supabase/
   schema.sql              to'liq sxema (idempotent)
-  migrations/             002, 004, 005, 006, 008, 009, 010, 011, 012, 013, 014, 015, 017, 018, 019 (pastga qarang)
+  migrations/             002, 004, 005, 006, 008, 009, 010, 011, 012, 013, 014, 015, 017, 018, 019, 020 (pastga qarang)
   templates/              confirm-signup.html, reset-password.html — Supabase email shablonlari (spam-xavfsiz: oddiy HTML, rasm/havolasiz; Subject 1-qatorda), dashboard'ga qo'lda
   seed/003_demo_properties.sql   21 ta demo e'lon
   seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy), o'rindiqlarda `variant_material`
@@ -117,6 +119,7 @@ supabase/
   functions/_shared/colors.js  jihoz rang oilalari (`colorFamily`, `productColors`) — katalog filtri ham, `assistant` ham shundan oladi
   functions/_shared/redact.js  AI'ga ketadigan matndan telefon, email, havola, hujjat raqami va aytilgan ismni olib tashlaydi (narxlar qoladi)
   functions/assistant/    AI yordamchi: index.ts (JWT, limit, Gemini, bazadan qidiruv), plan.js (AI javobi sxemasi, prompt, tekshirish, shartlarni yumshatish — tarmoqsiz, Node'da sinaladi)
+  functions/post-to-channel/  e'lonni Telegram kanalga joylash: index.ts (JWT + admin, belgi, Telegram), post.js (post matni, Telegram xatolari — tarmoqsiz, Node'da sinaladi)
   functions/send-lead/    ommaviy zayavka: validatsiya, spam himoyasi, insert, Telegram xabari
 ```
 
@@ -171,6 +174,7 @@ supabase/
 | `furniture_bundles` (015) | name_uz/ru/en, description_uz/ru/en, discount_percent (1–70), is_active. Narx saqlanmaydi — mahsulotlardan hisoblanadi |
 | `furniture_bundle_items` (015) | bundle_id, product_id, qty (1–10), sort_order; komplektda 2–6 xil mahsulot |
 | `ai_usage` (018) | (user_id, day) PK, requests — AI yordamchiga kunlik savollar soni (Toshkent kuni). Savol matni saqlanmaydi |
+| `channel_posts` (020) | property_id (PK, e'lon o'chsa o'chadi), status (sending/sent/failed/unsure), error, message_id, updated_at. Qator yo'q = kanalga hech qachon yuborilmagan |
 | `public_profiles` (view) | sotuvchi/admin ismi va avatari — telefonsiz |
 
 Yordamchi funksiyalar: `is_admin()`, `user_role()` (SECURITY DEFINER, RLS rekursiyasiz).
@@ -197,6 +201,7 @@ Storage bucketlari (public read):
 - **furniture_bundles / _items (015):** kirgan foydalanuvchi faqat faol komplektlarni o'qiydi, yozish — admin (`save_furniture_bundle` RPC: komplekt va tarkibi bitta tranzaksiyada).
 - **exchange_rate (017):** kirgan har kim o'qiydi, faqat admin yozadi, o'chirish yo'q. `furnishing_estimate` zayavkasini admin va o'sha e'lon sotuvchisi o'qiydi (005 siyosati), `estimate` ni brauzerdan o'zgartirib bo'lmaydi.
 - **ai_usage (018):** RLS yoqilgan, siyosat yo'q: faqat service role. `ai_take_request` / `ai_return_request` funksiyalari ham faqat service role uchun.
+- **channel_posts (020):** faqat admin o'qiydi, brauzerdan hech kim yozmaydi (admin ham). `claim_channel_post` RPC faqat service role uchun.
 - **Storage:** bucketlar URL orqali ommaviy o'qiladi (009 da o'zgarmagan; URL'lar faqat himoyalangan API orqali topiladi). `property-images` ga faqat `<o'z id>/<o'z e'loni id>/` ichiga yuklash; o'chirish — egasi yoki admin. `avatars` — faqat o'z papkasi.
 
 Frontend RLS'ga tayanadi, lekin ommaviy so'rovlar baribir `approved` + `!is_hidden` ni aniq filtrlaydi (`lib/properties.js`), chunki sotuvchi/admin RLS bo'yicha ko'proq ko'radi.
@@ -223,8 +228,9 @@ SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. T
 16. `supabase/migrations/017_furnishing_estimate.sql` — `exchange_rate`, `furnishing_estimate` zayavkasi; keyin `send-lead` ni qayta deploy va Admin → Umumiy ko'rinish'da kursni kiritish
 17. `supabase/migrations/018_ai_assistant.sql` — AI yordamchi kunlik limiti (`ai_usage`)
 18. `supabase/migrations/019_property_location.sql` — e'lon koordinatalari (`latitude`, `longitude`)
+19. `supabase/migrations/020_channel_posts.sql` — Telegram kanalga joylangan e'lonlar belgisi
 
-Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (010 schema.sql ga kiritilgan; 004, 005, 006, 008, 009, 011, 012, 013, 014, 015, 017, 018, 019 kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, (006 qayta ishga tushirilsa 017 ni ham: ikkalasi `leads_type_check` ni yozadi) aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
+Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (010 schema.sql ga kiritilgan; 004, 005, 006, 008, 009, 011, 012, 013, 014, 015, 017, 018, 019, 020 kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, (006 qayta ishga tushirilsa 017 ni ham: ikkalasi `leads_type_check` ni yozadi) aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
 
 ## Deploy (Vercel)
 
@@ -249,6 +255,10 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
 - `assistant` qoidasi: Gemini **faqat gapni filtrlarga aylantiradi** (`plan.js` sxemasi). E'lon, narx va sonlar bazadan, javob matni i18n'dan (`assistant.*`), modelning matni saytga chiqmaydi. Yangi imkoniyat qo'shganda shu qoida saqlansin.
 - `assistant` so'rovi: `{ message (≤ 500), history? (oxirgi 3 tasi: { text, plan }) }`. Xato kodlari: `unauthorized`, `invalid_input`, `message_long`, `daily_limit` (429, foydalanuvchi limiti), `ai_limit` (503, Gemini 429), `ai_unavailable`, `not_ready` (018 yoki kalit yo'q), `server_error`. Gemini javob bermasa savol limitdan qaytariladi.
 - Gemini'ga foydalanuvchi id'si, emaili va profili yuborilmaydi. Bepul tarifda Google so'rov matnini o'z mahsulotlarini yaxshilashda ishlatishi mumkin, shuning uchun chatda ogohlantirish bor.
+
+- `post-to-channel` secretlari: `TELEGRAM_BOT_TOKEN` (`send-lead` bilan umumiy), `TELEGRAM_CHANNEL_ID`, `SITE_URL`. So'rov: `{ property_id, force? }`, faqat admin (JWT + `profiles.role`). E'lon bazadan qayta o'qiladi; sotuvchi ismi va telefoni umuman o'qilmaydi, sarlavhadagi telefon, email va havolalar olib tashlanadi (`_shared/redact.js`).
+- `post-to-channel` xato kodlari: `unauthorized`, `forbidden`, `invalid_input`, `not_found`, `not_public`, `not_ready` (020 yo'q), `not_configured`, `busy`, `unsure`, `telegram_setup` (bot huquqi yoki kanal ID), `telegram_limit` (429), `telegram_refused`, `server_error`.
+- `_shared/redact.js` o'zgarsa, `assistant` bilan birga `post-to-channel` ni ham qayta deploy qiling.
 
 ## Dizayn tizimi
 
@@ -478,9 +488,19 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - `SPACING`, `JITTER`, `HOME` yoki tuman markazlari o'zgarsa, hamma taxminiy nuqta ko'chadi
 - Xarita ochilganda va filtr o'zgarganda filtrdagi barcha e'lonlar ko'rinadigan masshtab tanlanadi va xarita ekranga to'liq suriladi. Oldingi joy faqat brauzerning «Orqaga» tugmasi bilan e'londan qaytganda tiklanadi
 
+**Day 26 — tasdiqlangan e'lon Telegram kanalga (`Post approved listings to Telegram`)**
+- Admin tasdiqlagach, brauzer `post-to-channel` ni chaqiradi: muqova rasm + o'zbekcha matn, rasmsiz bo'lsa faqat matn. Tasdiqlash Telegram'ni kutmaydi va uning xatosiga bog'liq emas
+- Bir e'lon bir marta: yuborishdan oldin `claim_channel_post` qatorni bitta SQL buyrug'ida band qiladi. Tahrirlanib qayta tasdiqlangan e'lon ham qayta joylanmaydi, kanaldagi eski post o'zgarmaydi. E'lon o'chirilsa, rad etilsa yoki yashirilsa, kanaldagi postni qo'lda o'chirish kerak
+- Belgi `properties` ustuni emas, alohida jadval: sotuvchi o'z qatorini tahrirlay oladi, bu jadvalga esa umuman kira olmaydi; `updated_at` ham o'zgarmaydi
+- Telegram javob bermasa (timeout, 5xx) holat `unsure`: post chiqqan bo'lishi mumkin, shuning uchun qayta yuborish avval kanalni tekshirishni so'raydi (`force`). Bunday holatda avtomatik qayta urinish qo'shmang — takror post chiqadi
+- Rasm avval URL bilan yuboriladi; Telegram rad etsa, faqat o'z bucket'imizdagi fayl yuklab yuboriladi (sotuvchi yozgan begona manzilni server ochmaydi), u ham o'tmasa — matn
+- Avval tasdiqlangan e'lonlarda «Kanalga yuborish», xatodan keyin «Kanalga qayta yuborish» tugmasi. 020 yo'q bo'lsa tugmalar ko'rinmaydi, tasdiqlash ishlaydi va 020 haqida xabar chiqadi
+
 ## Ochiq ishlar
 
-- Day 25: 019 production'ga qo'yilmagan. PGlite (haqiqiy migratsiyalar) va headless Chromium'da tekshirildi, haqiqiy telefonda va haqiqiy akkauntlar bilan sinalmagan. Trafik oshsa, pullik yoki kafolatli tile provayderiga o'tish kerak
+- Day 26: `post-to-channel` deploy qilinmagan va 020 production'ga qo'yilmagan, haqiqiy bot va kanal bilan sinalmagan. Haqiqiy Postgres + PostgREST, Deno'dagi funksiya, soxta Telegram va headless Chromium'da tekshirildi. Haqiqiy kanalda WebP rasm chiqishini ko'rish kerak
+
+- Day 25: 019 production'da bor (2026-12-24 da tekshirildi). PGlite (haqiqiy migratsiyalar) va headless Chromium'da tekshirildi, haqiqiy telefonda va haqiqiy akkauntlar bilan sinalmagan. Trafik oshsa, pullik yoki kafolatli tile provayderiga o'tish kerak
 
 - Day 24: haqiqiy Gemini javoblari sinalmagan (kalit faqat Supabase secret'da). Lokal Postgres + PostgREST, soxta Gemini va headless Chromium'da tekshirildi; 018 dan keyin saytda uch tilda sinash kerak
 

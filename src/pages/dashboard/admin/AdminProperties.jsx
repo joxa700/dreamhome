@@ -17,9 +17,11 @@ import {
   PageHeader,
   StatusBadge,
 } from '../../../components/dashboard/DashboardUI';
+import { ChannelAlerts, ChannelBadge, ChannelButton, ChannelReason } from '../../../components/dashboard/ChannelPosts';
 import { CheckIcon, CloseIcon, CubeIcon, EyeIcon, PencilIcon, SearchIcon, UploadIcon } from '../../../components/ui/Icons';
 import { useToast } from '../../../components/ui/Toast';
 import { useAuth } from '../../../context/AuthContext';
+import { canPost, useChannelPosts } from '../../../hooks/useChannelPosts';
 import {
   deleteProperty,
   fetchAllProperties,
@@ -35,7 +37,7 @@ const PAGE_SIZE = 50;
 const REASON_MIN = 10;
 const REASON_PRESETS = ['photos', 'price', 'info', 'duplicate'];
 
-function Actions({ p, busy, onApprove, onReject, onDelete, size = 'text-xs px-3.5 py-2', className = '' }) {
+function Actions({ p, busy, channel, onApprove, onReject, onDelete, size = 'text-xs px-3.5 py-2', className = '' }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   return (
@@ -52,6 +54,16 @@ function Actions({ p, busy, onApprove, onReject, onDelete, size = 'text-xs px-3.
           <CheckIcon className="h-4 w-4" />
           {t('admin.properties.actions.approve')}
         </button>
+      )}
+      {/* Without migration 020 there is nothing to show yet. */}
+      {channel.posts && (
+        <ChannelButton
+          p={p}
+          post={channel.posts.get(p.id)}
+          busy={channel.sending.has(p.id)}
+          onSend={channel.onSend}
+          size={size}
+        />
       )}
       {p.status !== 'rejected' && (
         <button type="button" disabled={busy} onClick={() => onReject(p)} className={`btn btn-outline ${size}`}>
@@ -71,7 +83,7 @@ function Actions({ p, busy, onApprove, onReject, onDelete, size = 'text-xs px-3.
   );
 }
 
-function PreviewModal({ p, open, onClose, busy, ...actions }) {
+function PreviewModal({ p, open, onClose, busy, channel, ...actions }) {
   const { t, i18n } = useTranslation();
   if (!p) return <Modal open={false} onClose={onClose} title="" />;
 
@@ -101,6 +113,8 @@ function PreviewModal({ p, open, onClose, busy, ...actions }) {
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={p.status} />
           {p.is_hidden && <StatusBadge status="hidden" />}
+          <ChannelBadge p={p} post={channel.posts?.get(p.id)} />
+          <ChannelReason p={p} post={channel.posts?.get(p.id)} className="w-full" />
         </div>
 
         {p.status === 'rejected' && p.rejection_reason && (
@@ -168,7 +182,7 @@ function PreviewModal({ p, open, onClose, busy, ...actions }) {
           ) : (
             <span />
           )}
-          <Actions p={p} busy={busy} size="px-5 py-2.5" {...actions} />
+          <Actions p={p} busy={busy} channel={channel} size="px-5 py-2.5" {...actions} />
         </div>
       </div>
     </Modal>
@@ -273,6 +287,8 @@ export default function AdminProperties() {
   const [previewId, setPreviewId] = useState(null);
   const [rejecting, setRejecting] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [resending, setResending] = useState(null);
+  const { posts, sending, alerts, dismiss, send, reload: reloadPosts } = useChannelPosts();
 
   const load = useCallback(() => {
     setLoading(true);
@@ -314,9 +330,12 @@ export default function AdminProperties() {
   const approve = async (p) => {
     setBusyId(p.id);
     try {
-      apply(p.id, await moderate(p.id, 'approved'));
+      const saved = await moderate(p.id, 'approved');
+      apply(p.id, saved);
       notifyPendingChange();
       toast.show(t('admin.properties.toast.approved'));
+      // Not awaited: the approval stands whatever Telegram says.
+      send({ ...p, ...saved }, { auto: true });
     } catch {
       toast.show(t('admin.properties.toast.error'));
     } finally {
@@ -356,7 +375,13 @@ export default function AdminProperties() {
     }
   };
 
-  const actionProps = { onApprove: approve, onReject: setRejecting, onDelete: setDeleting };
+  // No answer last time: the post may be there, so the admin looks at the channel first.
+  const onSend = (p) => (posts?.get(p.id)?.status === 'unsure' ? setResending(p) : send(p));
+  const channel = { posts, sending, onSend };
+
+  const wide = (p) => p.seller_id === user.id || (posts && canPost(p) && posts.get(p.id)?.status !== 'sent');
+
+  const actionProps = { channel, onApprove: approve, onReject: setRejecting, onDelete: setDeleting };
 
   return (
     <Page className="space-y-7">
@@ -396,8 +421,22 @@ export default function AdminProperties() {
         </label>
       </div>
 
+      <ChannelAlerts
+        alerts={alerts}
+        items={items}
+        posts={posts}
+        sending={sending}
+        onSend={onSend}
+        onDismiss={dismiss}
+      />
+
       {error ? (
-        <LoadError onRetry={load} />
+        <LoadError
+          onRetry={() => {
+            load();
+            reloadPosts();
+          }}
+        />
       ) : loading ? (
         <div className="space-y-3" aria-hidden>
           {Array.from({ length: 4 }, (_, i) => (
@@ -443,6 +482,7 @@ export default function AdminProperties() {
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={p.status} />
                     {p.is_hidden && <StatusBadge status="hidden" />}
+                    <ChannelBadge p={p} post={posts?.get(p.id)} />
                     {!p.images.length && (
                       <span className="rounded-full border border-beige-dark px-2.5 py-0.5 text-xs text-ink-soft">
                         {t('admin.properties.noPhotos')}
@@ -467,12 +507,13 @@ export default function AdminProperties() {
                   {p.status === 'rejected' && p.rejection_reason && (
                     <p className="mt-1.5 line-clamp-1 text-xs text-[#9a3f34]">{p.rejection_reason}</p>
                   )}
+                  <ChannelReason p={p} post={posts?.get(p.id)} className="mt-1.5" />
                 </div>
 
-                {/* An own listing has one button more: two rows, so the title keeps its width. */}
+                {/* An own listing, or one that can go to the channel, has more buttons: two rows, so the title keeps its width. */}
                 <div
                   className={`flex flex-wrap items-center gap-2 sm:flex-col sm:items-end ${
-                    p.seller_id === user.id ? '' : 'lg:flex-row lg:items-center'
+                    wide(p) ? '' : 'lg:flex-row lg:items-center'
                   }`}
                 >
                   <button type="button" onClick={() => setPreviewId(p.id)} className="btn btn-ghost px-3.5 py-2 text-xs">
@@ -482,7 +523,7 @@ export default function AdminProperties() {
                   <Actions
                     p={p}
                     busy={busyId === p.id}
-                    className={p.seller_id === user.id ? 'sm:max-w-64 sm:justify-end' : ''}
+                    className={wide(p) ? 'sm:max-w-72 sm:justify-end' : ''}
                     {...actionProps}
                   />
                 </div>
@@ -501,7 +542,7 @@ export default function AdminProperties() {
 
       <PreviewModal
         p={preview}
-        open={Boolean(preview) && !rejecting && !deleting}
+        open={Boolean(preview) && !rejecting && !deleting && !resending}
         onClose={() => setPreviewId(null)}
         busy={busyId === preview?.id}
         {...actionProps}
@@ -512,6 +553,17 @@ export default function AdminProperties() {
         onClose={() => busyId !== rejecting?.id && setRejecting(null)}
         onSubmit={reject}
         busy={busyId === rejecting?.id}
+      />
+      <ConfirmModal
+        open={Boolean(resending)}
+        onClose={() => setResending(null)}
+        onConfirm={() => {
+          send(resending, { force: true });
+          setResending(null);
+        }}
+        title={t('admin.channel.confirm.title')}
+        text={resending ? t('admin.channel.confirm.text', { title: resending.title }) : ''}
+        confirmLabel={t('admin.channel.resend')}
       />
       <ConfirmModal
         open={Boolean(deleting)}

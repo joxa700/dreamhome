@@ -31,6 +31,7 @@ UI languages: Uzbek (default), Russian, English.
 - Sellers (staff) can only be created by an admin, through the `create-staff` Edge Function. Admins are assigned only in SQL.
 - Every new listing starts as `pending`. Any content or photo change by a seller sends it back to moderation.
 - The admin approves a listing, or rejects it with a required reason. The admin dashboard has statistics and charts.
+- An approved listing is posted once to the public Telegram channel (photo, price, place, rooms, area, floor, link), without the seller's name or phone. If Telegram fails, the approval still stands and the admin gets a button to send it again.
 - Seller dashboard: a 5-step listing form with drag-and-drop photos compressed to WebP in the browser, status statistics, and hide / edit / delete actions
 
 **Leads and Telegram**
@@ -84,7 +85,8 @@ Supabase Postgres ── RLS policies + triggers
    ▲
    │  service role (server side only)
 Edge Functions ── create-staff (admin)
-               └─ send-lead  (logged-in users) ──► Telegram
+               ├─ send-lead  (logged-in users) ──► Telegram (team chat)
+               └─ post-to-channel (admin) ───────► Telegram (public channel)
 ```
 
 - **Row Level Security does the access control.** The browser only has the publishable key. Policies decide what each role can read and write.
@@ -98,10 +100,11 @@ Edge Functions ── create-staff (admin)
   - Staff can change only a lead's `status`.
 - **Leads and orders are written only by `send-lead`**, using the service role, and only for a caller with a valid user JWT. Browsers have no insert rights on `leads`. For furniture orders the function prices everything itself from `furniture_products`, checks variants and quantities, computes the total and notifies Telegram.
 - **`create-staff`** checks the caller's JWT and admin role. It then creates, lists, deactivates, reactivates or deletes seller accounts. Deactivating a seller also hides their listings.
+- **`post-to-channel`** checks the caller's JWT and admin role, reads the listing itself and records it in `channel_posts`, which sellers cannot access. One SQL statement claims the listing before sending, so parallel clicks cannot post it twice.
 - **Storage buckets** (`property-images`, `avatars`, `furniture`) are public to read by URL (the URLs are only found through the protected API). Writes are limited to the owner's own folder, or to admins only.
 - 3D code lives in lazy chunks, so the main bundle carries no three.js.
 
-The full schema is in `supabase/schema.sql`. Later changes are in `supabase/migrations/` (002, 004, 005, 006, 008–015, 017–019, run in that order). Demo data is in `supabase/seed/`.
+The full schema is in `supabase/schema.sql`. Later changes are in `supabase/migrations/` (002, 004, 005, 006, 008–015, 017–020, run in that order). Demo data is in `supabase/seed/`.
 
 ---
 
@@ -129,7 +132,7 @@ Database (Supabase Dashboard → SQL Editor), in order:
 8. `supabase/seed/007_demo_furniture.sql`
 9. `supabase/migrations/009_auth_required.sql`
 10. `supabase/migrations/010_oauth_signup.sql`
-11. `supabase/migrations/011` to `015`, `supabase/seed/016_demo_bundles.sql`, then `017`, `018` and `019`
+11. `supabase/migrations/011` to `015`, `supabase/seed/016_demo_bundles.sql`, then `017` to `020`
 
 Make yourself an admin:
 
@@ -143,7 +146,8 @@ Edge Functions:
 ```bash
 npx supabase functions deploy create-staff --no-verify-jwt
 npx supabase functions deploy send-lead --no-verify-jwt
-npx supabase secrets set TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=... SITE_URL=https://your-domain
+npx supabase functions deploy post-to-channel --no-verify-jwt
+npx supabase secrets set TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=... TELEGRAM_CHANNEL_ID=... SITE_URL=https://your-domain
 ```
 
 Other commands: `npm run build` builds the production bundle, and `npm run preview` serves it locally.
@@ -173,6 +177,7 @@ Other commands: `npm run build` builds the production bundle, and `npm run previ
   - Ro'yxatdan o'tgan har kim xaridor bo'ladi.
   - Sotuvchini faqat admin ochadi.
   - E'lonlar faqat admin moderatsiyasidan o'tgach katalogga chiqadi.
+- **Telegram kanal:** tasdiqlangan e'lon kanalga avtomatik joylanadi (sotuvchi ismi va telefonisiz, bir marta).
 - **Zayavkalar:** sotuvchiga murojaat va mulk sotish arizasi Telegram'ga keladi. Spamdan himoyalangan: bitta raqamdan 10 daqiqada ko'pi bilan 3 ta.
 - **3D tur:** 6 xonali kvartira bo'ylab "Reja" va "Ichkarida" rejimlarida sayr qilish mumkin.
 - **DREAMHOME Interior:** 3D mebel shourumi.

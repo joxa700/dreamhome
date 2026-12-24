@@ -452,6 +452,7 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 
 **Day 24 — AI yordamchi (`AI assistant`)**
 - Pastki o'ng burchakda chat tugmasi: oddiy gap (uz/ru/en) → e'lon va jihoz kartochkalari, tushunilgan shartlar ro'yxati, katalogga havola. 3D sahifalarda, `/admin` va `/seller` da ko'rinmaydi (formalarning saqlash paneli shu burchakda)
+- Tugma belgisi — `HomeSearchIcon` (uy + lupa), oltin, ikkala mavzuda ham qora doira (`bg-band`, chunki `bg-ink` qorong'i mavzuda oqaradi). `dark:` varianti tizim sozlamasiga qaraydi, sayt mavzusi uchun `[html.dark_&]:` yozing
 - Hech narsa mos kelmasa, shartlar navbat bilan yumshatiladi (`PROPERTY_STEPS`: avval qulaylik va maydon, keyin tuman, xona ±1, oxirida narx ×1.5 gacha) va qaysi biri buzilgani aytiladi. Shahar va sotuv/ijara hech qachon almashtirilmaydi
 - Sotuv/ijara aytilmasa, byudjetdan aniqlanadi: $10 000 dan sotuv, kami ijara. So'mdagi narx `exchange_rate` kursi bilan o'giriladi
 - Migratsiya 018, limit bitta SQL so'rovida sanaladi (30 ta parallel so'rovda ham aniq 20 ta o'tadi)

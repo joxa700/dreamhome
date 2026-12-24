@@ -41,6 +41,15 @@ export const HomeIcon = make(
     <path d="M10 20v-6h4v6" />
   </>
 );
+/** A house with a magnifier in its corner: the assistant's button. */
+export const HomeSearchIcon = make(
+  <>
+    <path d="M3 11 12 3.5 21 11" />
+    <path d="M5.5 9.5V20h5.25" />
+    <circle cx="16" cy="16" r="3.75" />
+    <path d="M18.75 18.75 21.5 21.5" />
+  </>
+);
 export const HeartIcon = make(
   <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
 );

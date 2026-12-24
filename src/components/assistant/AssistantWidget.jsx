@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { AUTH_PATHS } from '../../layouts/AuthShell';
 import { askAssistant } from '../../lib/assistant';
-import { MessageIcon } from '../ui/Icons';
+import { HomeSearchIcon } from '../ui/Icons';
 
 // The chat itself loads on the first click.
 const ChatPanel = lazy(() => import('./ChatPanel'));
@@ -74,11 +74,10 @@ function Assistant({ hidden }) {
           type="button"
           onClick={() => setOpen(true)}
           aria-label={t('assistant.open')}
-          title={t('assistant.title')}
           style={{ bottom: 'calc(max(1.25rem, env(safe-area-inset-bottom)) + var(--dh-bottom-bar, 0px))' }}
-          className="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-ink text-on-ink shadow-xl shadow-black/20 transition-[transform,background-color,bottom] duration-300 hover:-translate-y-px hover:bg-primary-hover active:scale-95 sm:right-8"
+          className="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-transparent bg-band text-gold shadow-xl shadow-black/20 transition-[transform,background-color,bottom] duration-300 hover:-translate-y-px hover:bg-black active:scale-95 sm:right-8 [html.dark_&]:border-gold/40"
         >
-          <MessageIcon className="h-6 w-6" />
+          <HomeSearchIcon className="h-7 w-7" />
         </button>
       )}
       {open && (

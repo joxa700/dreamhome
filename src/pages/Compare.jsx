@@ -9,7 +9,7 @@ import { useCompare } from '../hooks/useCompare';
 import { useToast } from '../components/ui/Toast';
 import { compareList } from '../lib/localList';
 import { fetchPropertiesByIds } from '../lib/properties';
-import { sized } from '../lib/images';
+import { photoAlt, sized } from '../lib/images';
 import { formatArea, formatPrice, formatUsd, placeLabel } from '../utils/format';
 
 const CONDITION_RANK = { new: 3, renovated: 2, needs_repair: 1 };
@@ -218,7 +218,7 @@ export default function Compare() {
                     <Link to={`/properties/${p.id}`} className="block overflow-hidden rounded-2xl">
                       <ImageWithFallback
                         src={sized(p.image, 600)}
-                        alt={p.title}
+                        alt={photoAlt(p.image, p.title, t)}
                         className="aspect-[4/3]"
                         imgClassName="transition-transform duration-700 group-hover:scale-[1.03]"
                       />

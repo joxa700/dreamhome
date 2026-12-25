@@ -838,6 +838,7 @@
       "close": "Yopish",
       "prev": "Oldingi rasm",
       "next": "Keyingi rasm",
+      "visualization": "Rasmlar vizualizatsiya",
       "photos_one": "{{count}} ta rasm",
       "photos_other": "{{count}} ta rasm"
     }

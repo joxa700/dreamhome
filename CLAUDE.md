@@ -53,7 +53,8 @@ src/
     assistant.js          `assistant` funksiyasi klienti, xato kodlari
     channel.js            `post-to-channel` klienti, `fetchChannelPosts` (020 yo'q bo'lsa null), xato kodlari
     dbErrors.js           `isMissingSchema(error)` — migratsiya hali ishga tushirilmagan (ustun/jadval yo'q); sahifalar shu bilan yiqilmay ishlaydi
-    images.js             Unsplash o'lcham yordamchisi, marketing rasmlari
+    images.js             rasm o'lchami (`sized`, `photoProps` — srcset, `photoAlt` — xona nomi bilan alt), marketing rasmlari
+    listingRenders.js     e'lonning vizualizatsiya rasmlari (`public/listings/`): manzildan taniydi, xona nomi, kichik nusxalar
     heroSlides.js         bosh sahifa slayderi: rasmlar tartibi, srcset, qoplama kuchi (`index.html` dagi preload bilan bir xil bo'lsin)
   components/
     layout/               Navbar, Footer, UserMenu (Avatar), LanguageSwitcher, Logo
@@ -105,10 +106,12 @@ scripts/furniture-assets.mjs  demo GLB'larni Poly Haven'dan yuklab optimallashti
 scripts/furniture-built.mjs   o'zimiz modellagan 3 ta demo jihoz (karavot, tumba, oyna) → GLB (deps xuddi shunday)
 scripts/furniture-split.mjs   bitta materialli o'rindiqlarni (divan, pufik, stul, kreslo) "qoplama" + "karkas" materiallariga ajratadi
 scripts/showroom-floor.mjs    shourum polidagi "archa" parket teksturasini yig'adi (eman skanlari Poly Haven'dan, fayl boshida yozilgan)
-scripts/tour-sky.mjs          turda deraza ortidagi shahar panoramasini (`env/city_{2k,4k}.webp`) Poly Haven rasmidan yig'adi
+scripts/tour-sky.mjs          turda deraza ortidagi shahar panoramasini (`env/city_{2k,4k}.webp`) Free Poly HDR rasmidan (CC0) tayyorlaydi
+scripts/listing-photos.mjs    "Luxury Modern Apartment" vizualizatsiyalarini WebP qiladi (480, 960, 1200, 1536 px); asl rasmlar gitda yo'q
 scripts/check-tour-systems.mjs  systems.json ni kvartira geometriyasi bilan solishtiradi (`--list` — hamma element ro'yxati)
 scripts/hero-images.mjs       bosh sahifa slayderi rasmlarini Pexels'dan olib, 16:9 va 3:5 (telefon) WebP qiladi
 public/home/hero/         slayder rasmlari, manba va litsenziya public/CREDITS.md da
+public/listings/          e'lon rasmlari (hozircha faqat "Luxury Modern Apartment" vizualizatsiyalari)
 public/showroom/floor/    herringbone_{256,1024,2048}_*.webp — shourum poli (jami ~0.5 MB, CC0, manbasi public/CREDITS.md da)
 public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (ambientCG PBR, 128/512/1024 WebP),
                           env/ (HDRI; `city_*` — turda deraza ortidagi panorama, `sky_*` — shourumniki), CREDITS.md — har bir asset manbasi (hammasi CC0)
@@ -122,6 +125,7 @@ supabase/
   seed/003_demo_properties.sql   21 ta demo e'lon
   seed/007_demo_furniture.sql    20 ta demo jihoz (5 zona × 4 joy), o'rindiqlarda `variant_material`
   seed/016_demo_bundles.sql      3 ta demo komplekt
+  seed/021_luxury_apartment_photos.sql   faqat "Luxury Modern Apartment" ning rasmlari (eski qiymatlar va qaytarish SQL'i fayl boshida)
   functions/create-staff/ admin uchun xodimlarni boshqarish
   functions/_shared/phone.js  O'zbekiston mobil operator kodlari — yagona ro'yxat, saytdagi formalar ham, `send-lead` ham shundan oladi
   functions/_shared/estimate.js  smeta arifmetikasi (uy USD + jihoz so'm) — sayt ham, `send-lead` ham shundan oladi
@@ -238,6 +242,7 @@ SQL Editor'da qo'lda ishga tushiriladi, barchasi qayta ishga tushirsa xavfsiz. T
 17. `supabase/migrations/018_ai_assistant.sql` — AI yordamchi kunlik limiti (`ai_usage`)
 18. `supabase/migrations/019_property_location.sql` — e'lon koordinatalari (`latitude`, `longitude`)
 19. `supabase/migrations/020_channel_posts.sql` — Telegram kanalga joylangan e'lonlar belgisi
+20. `supabase/seed/021_luxury_apartment_photos.sql` — bitta e'lonning rasmlari (sayt deploy bo'lgandan keyin)
 
 Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exists`, `drop policy if exists`, `create or replace`), shu ro'yxatga qo'shing. Sxema o'zgarsa `schema.sql` ni ham yangilash kerakligini unutmang (010 schema.sql ga kiritilgan; 004, 005, 006, 008, 009, 011, 012, 013, 014, 015, 017, 018, 019, 020 kiritilmagan — schema.sql qayta ishga tushirilsa, ularni ham qayta ishga tushiring, (006 qayta ishga tushirilsa 017 ni ham: ikkalasi `leads_type_check` ni yozadi) aks holda eski `leads: anyone insert` siyosati va anon o'qishi qaytadi).
 
@@ -521,7 +526,14 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Rejim o'chiq bo'lsa uning kodi yuklanmaydi (yoqilganda ~26 KB). Kadrlar soni ~20% kamayadi (GTX 950M, O'rta, vsync'siz: 1440px 246 → 191, 390px 366 → 297)
 - Tuzatildi: tanlangan xona tugmasidagi m² qorong'i mavzuda ko'rinmasdi; yotoqxona derazasida begona tom chiqardi — endi to'rt tomonda ham shahar (`city_*.webp`, burilishi `CITY_ROTATION`); Reja'da "Mehmonxona" yorlig'i yo'qolib qolardi
 
+**Day 29 — namuna kvartira vizualizatsiyalari (`Apartment renders and city view`)**
+- "Luxury Modern Apartment" da 6 ta vizualizatsiya. Bazada to'liq manzil (Telegram uchun), sayt esa `renderOf` orqali doim o'z nusxasini yuklaydi, domen almashsa ham ishlaydi. Yangi ustun yo'q: "Rasmlar vizualizatsiya" yozuvi va xona nomi rasm manzilidan aniqlanadi, shuning uchun boshqa e'lonlarda chiqmaydi
+- Rasm almashsa fayl nomini ham o'zgartiring: `/listings/*` 30 kun keshlanadi
+- Turda deraza ortida avtoturargoh o'rniga dronda olingan 360° shahar (Free Poly, CC0). Uchta binodagi reklama yozuvlari `tour-sky.mjs` da yopilgan. Bu Toshkent emas, shunday deb yozmang
+
 ## Ochiq ishlar
+
+- Day 29: `021` SQL production'da ishga tushirilishi kerak. Headless Chromium'da (320–1440px, soxta Supabase API) tekshirildi, haqiqiy telefonda sinalmagan
 
 - Day 28: production build headless Chromium'da (GTX 950M, 320–1440px, soxta Supabase API) tekshirildi, haqiqiy telefonda va Safari'da sinalmagan. Trassalar namunaviy, muhandis tekshirmagan
 - 3D turda 128 px teksturalar 512/1024 ga almashganda konsolda `glTexSubImage2D: Offset overflows` chiqadi (Day 28 dan oldin ham bor edi): `materials.js` → `loadTextureSize` da `tex.dispose()` yo'q, aniq teksturalar GPU'ga tushmayotgan bo'lishi mumkin

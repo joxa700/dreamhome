@@ -4,7 +4,7 @@ import { Link, useNavigationType } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '../ui/ImageWithFallback';
 import { CloseIcon } from '../ui/Icons';
-import { sized } from '../../lib/images';
+import { photoAlt, photoProps, sized } from '../../lib/images';
 import { formatArea, formatPrice, placeLabel } from '../../utils/format';
 import { COUNTRY, createMap, L, MAX_ZOOM } from './leaflet';
 import { groupByPixels } from './groups';
@@ -41,7 +41,12 @@ const facts = (p, t) =>
 function Card({ item, t }) {
   return (
     <Link to={`/properties/${item.id}`} className="block">
-      <ImageWithFallback src={sized(item.image, 480)} alt="" loading="eager" className="aspect-[16/10]" />
+      <ImageWithFallback
+        {...photoProps(item.image, 480, '320px', 960)}
+        alt={photoAlt(item.image, '', t)}
+        loading="eager"
+        className="aspect-[16/10]"
+      />
       <div className="space-y-1 p-4">
         <p className="font-serif text-xl">{formatPrice(item.price, item.listing_type, t)}</p>
         <p className="line-clamp-2 font-medium">{item.title}</p>

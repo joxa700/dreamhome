@@ -25,3 +25,6 @@ Thumbs.db
 supabase/.temp
 supabase/.branches
 supabase/functions/.env
+
+# originals of listing pictures (public/listings holds the WebP copies)
+dreamhome-kvartira-rasmlari/

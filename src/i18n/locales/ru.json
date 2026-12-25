@@ -848,6 +848,7 @@
       "close": "Закрыть",
       "prev": "Предыдущее фото",
       "next": "Следующее фото",
+      "visualization": "Изображения — визуализация",
       "photos_one": "{{count}} фото",
       "photos_few": "{{count}} фото",
       "photos_many": "{{count}} фото",

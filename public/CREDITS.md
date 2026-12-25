@@ -21,6 +21,18 @@ Four photos from Pexels, checked on 24 December 2026.
 - Slide 2 is a stock photo, not a building in Uzbekistan: do not caption it as one.
 - Edited by us: cropped to 16:9 and 3:5 (phones), resized, WebP (`scripts/hero-images.mjs`).
 
+## View through the windows of the 3D tour — `public/tour/env/city_4k.webp`, `city_2k.webp`
+
+- Source: "Urban City Highsky" by Free Poly (freepoly.org), a 360° HDR photo of a city taken from the air — https://www.blenderkit.com/asset-gallery-detail/8a5564a3-a9b1-4310-9010-33b263ca497b/
+- License: CC0 1.0 (public domain: commercial use and editing allowed, no attribution required), checked on 25 December 2026 — https://creativecommons.org/publicdomain/zero/1.0/
+- It is not a photo of Tashkent: do not caption it as one.
+- Edited by us: toned, resized, company signs on three buildings covered, WebP (`scripts/tour-sky.mjs`).
+
+## "Luxury Modern Apartment" listing — `public/listings/luxury-modern-apartment/*.webp`
+
+- The owner's own visualizations made from the sample flat of the 3D tour. Not photos: the gallery says so.
+- Edited by us: resized, WebP (`scripts/listing-photos.mjs`).
+
 ## Showroom floor — `public/showroom/floor/herringbone_*.webp`
 
 - Source: Silver Oak Veneer 01 and Silver Oak Veneer 02 by Jenelle van Heerden (Poly Haven) — https://polyhaven.com/a/silver_oak_veneer_01, https://polyhaven.com/a/silver_oak_veneer_02

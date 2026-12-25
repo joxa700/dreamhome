@@ -838,6 +838,7 @@
       "close": "Close",
       "prev": "Previous photo",
       "next": "Next photo",
+      "visualization": "Images are visualizations",
       "photos_one": "{{count}} photo",
       "photos_other": "{{count}} photos"
     }

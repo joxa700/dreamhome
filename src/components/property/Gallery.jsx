@@ -4,9 +4,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '../ui/ImageWithFallback';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExpandIcon } from '../ui/Icons';
-import { sized } from '../../lib/images';
+import { photoAlt, photoProps, sized } from '../../lib/images';
+import { renderOf } from '../../lib/listingRenders';
 
 const SWIPE_PX = 60;
+
+/** "3" or, when the room is known, "3. Yotoqxona". */
+const thumbLabel = (img, i, t) => [i + 1, photoAlt(img.url, '', t)].filter(Boolean).join('. ');
 
 function Lightbox({ images, index, onIndex, onClose, title }) {
   const { t } = useTranslation();
@@ -50,6 +54,9 @@ function Lightbox({ images, index, onIndex, onClose, title }) {
         <p className="text-sm tracking-[0.2em] text-white/70">
           {index + 1} / {count}
         </p>
+        {renderOf(images[index].url) && (
+          <p className="ml-4 flex-1 text-xs text-white/70">{t('detail.gallery.visualization')}</p>
+        )}
         <button
           type="button"
           onClick={onClose}
@@ -65,7 +72,7 @@ function Lightbox({ images, index, onIndex, onClose, title }) {
           <motion.img
             key={images[index].url}
             src={sized(images[index].url, 2000)}
-            alt={`${title} — ${index + 1}`}
+            alt={renderOf(images[index].url) ? photoAlt(images[index].url, title, t) : `${title} — ${index + 1}`}
             custom={direction}
             initial={{ opacity: 0, x: direction * 80 }}
             animate={{ opacity: 1, x: 0 }}
@@ -115,7 +122,7 @@ function Lightbox({ images, index, onIndex, onClose, title }) {
                 setDirection(i > index ? 1 : -1);
                 onIndex(i);
               }}
-              aria-label={`${i + 1}`}
+              aria-label={thumbLabel(img, i, t)}
               aria-current={i === index}
               className={`h-14 w-20 shrink-0 overflow-hidden rounded-md transition-[opacity,box-shadow] duration-300 ${
                 i === index ? 'opacity-100 ring-2 ring-gold' : 'opacity-50 hover:opacity-90'
@@ -157,8 +164,8 @@ export default function Gallery({ images, title }) {
               transition={{ duration: 0.35 }}
             >
               <ImageWithFallback
-                src={sized(current.url, 1600)}
-                alt={title}
+                {...photoProps(current.url, 1600, '(min-width: 1024px) 60vw, 100vw')}
+                alt={photoAlt(current.url, title, t)}
                 loading="eager"
                 className="aspect-[4/3] sm:aspect-[16/10]"
                 imgClassName="transition-transform duration-[1.2s] group-hover:scale-[1.03]"
@@ -166,6 +173,11 @@ export default function Gallery({ images, title }) {
             </motion.div>
           </AnimatePresence>
         </button>
+        {renderOf(current.url) && (
+          <span className="pointer-events-none absolute top-4 left-4 rounded-full bg-black/75 px-3 py-1.5 text-xs text-white backdrop-blur">
+            {t('detail.gallery.visualization')}
+          </span>
+        )}
         {images.length > 0 && (
           <span className="pointer-events-none absolute right-4 bottom-4 inline-flex items-center gap-2 rounded-full bg-black/75 px-4 py-2 text-xs text-white backdrop-blur">
             <ExpandIcon className="h-4 w-4" />
@@ -175,13 +187,13 @@ export default function Gallery({ images, title }) {
       </div>
 
       {images.length > 1 && (
-        <div className="grid grid-cols-5 gap-2 sm:gap-3">
+        <div className={`grid gap-2 sm:gap-3 ${images.length === 6 ? 'grid-cols-6' : 'grid-cols-5'}`}>
           {images.map((img, i) => (
             <button
               key={img.url}
               type="button"
               onClick={() => setActive(i)}
-              aria-label={`${i + 1}`}
+              aria-label={thumbLabel(img, i, t)}
               aria-current={i === active}
               className={`overflow-hidden rounded-xl transition-[opacity,box-shadow] duration-300 ${
                 i === active ? 'ring-2 ring-ink ring-offset-2 ring-offset-ivory' : 'opacity-70 hover:opacity-100'

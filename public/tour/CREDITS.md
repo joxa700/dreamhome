@@ -54,7 +54,7 @@ Tile sets are our own layouts (grout lines, per-tile crops of the stone) built f
 |---|---|---|---|
 | `hotel_rooftop_balcony_1k.hdr` | Hotel Rooftop Balcony (lighting and reflections) | Dimitrios Savva, Jarod Guest | https://polyhaven.com/a/hotel_rooftop_balcony |
 | `sky_4k.webp`, `sky_2k.webp` | same HDRI, Poly Haven's tonemapped JPG resized to WebP (the view through the windows of the showroom) | Dimitrios Savva, Jarod Guest | https://polyhaven.com/a/hotel_rooftop_balcony |
-| `city_4k.webp`, `city_2k.webp` | Portland Landing Pad, tonemapped JPG (the view through the windows of the tour). Changed by `scripts/tour-sky.mjs`: crane and unfinished tower replaced with sky and an office block from the same photo, yellow lines removed | Philip Modin | https://polyhaven.com/a/portland_landing_pad |
+| `city_4k.webp`, `city_2k.webp` | Urban City Highsky (BlenderKit asset `8a5564a3-a9b1-4310-9010-33b263ca497b`), CC0, checked on 25 December 2026: the view through the windows of the tour. Toned, resized, company signs on three buildings covered (`scripts/tour-sky.mjs`). Not from Poly Haven | Free Poly (freepoly.org) | https://www.blenderkit.com/asset-gallery-detail/8a5564a3-a9b1-4310-9010-33b263ca497b/ |
 
 ## Made in code (no third-party assets)
 

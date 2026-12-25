@@ -5,7 +5,7 @@ import ImageWithFallback from '../ui/ImageWithFallback';
 import { AreaIcon, ArrowRightIcon, BedIcon, CompareIcon, CubeIcon, HeartIcon, PinIcon } from '../ui/Icons';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useCompare } from '../../hooks/useCompare';
-import { sized } from '../../lib/images';
+import { photoAlt, photoProps } from '../../lib/images';
 import { formatArea, formatPrice, placeLabel } from '../../utils/format';
 
 export function PropertyCardSkeleton() {
@@ -64,8 +64,8 @@ export default function PropertyCard({ property, priority = false }) {
       <div className="relative">
         <Link to={href} tabIndex={-1} aria-hidden>
           <ImageWithFallback
-            src={sized(property.image, 800)}
-            alt={property.title}
+            {...photoProps(property.image, 800, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw', 960)}
+            alt={photoAlt(property.image, property.title, t)}
             loading={priority ? 'eager' : 'lazy'}
             className="aspect-[4/3]"
             imgClassName="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"

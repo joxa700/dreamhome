@@ -19,7 +19,7 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import Apartment, { shell } from './Apartment';
 import Furniture, { preloadFurniture } from './Furniture';
 import { getMaterials, glowMaterials, loadTextureSize, nightSkyTexture, previewTextures } from './materials';
-import { HDR_URL, prepareHdr, skyUrl } from './sky';
+import { HDR_URL, cityUrl, prepareHdr } from './sky';
 import { QUALITY } from './quality';
 import { TourLoader } from './TourLoader';
 import { CENTER, CUT_H, EYE_H, ROOMS, doorPath, doorsOf, roomArea, roomById, roomCenter } from './floorplan';
@@ -40,6 +40,7 @@ import { CENTER, CUT_H, EYE_H, ROOMS, doorPath, doorsOf, roomArea, roomById, roo
 preloadFurniture();
 
 const Effects = lazy(() => import('./Effects'));
+const XrayScene = lazy(() => import('./xray/XrayScene'));
 
 const CENTER_V = new Vector3(...CENTER);
 const PLAN_DIR = new Vector3(0, 0.84, 0.55).normalize();
@@ -287,8 +288,10 @@ const NIGHT = {
   land: new Color('#23252b'),
 };
 
-/* The panorama outside: rotated so the city view faces the big living-room windows. */
+/* The HDRI's brightest side faces the big living-room windows … */
 const SKY_ROTATION = 2.2;
+/* … and so does the best part of the city panorama. */
+const CITY_ROTATION = 2.2;
 // Sun from the north-west, ~35° high: it falls through the living-room windows.
 const SUN_DIR = new Vector3(-0.55, 0.68, -0.85).normalize();
 const SUN_TARGET = new Vector3(...CENTER);
@@ -338,7 +341,7 @@ function Lights({ night, ready, quality }) {
   useEffect(() => {
     if (!ready) return undefined;
     let alive = true;
-    new TextureLoader().load(skyUrl(q.sky), (tex) => {
+    new TextureLoader().load(cityUrl(q.sky), (tex) => {
       if (!alive) return tex.dispose();
       tex.mapping = EquirectangularReflectionMapping;
       tex.colorSpace = SRGBColorSpace;
@@ -386,6 +389,7 @@ function Lights({ night, ready, quality }) {
   // The flat is static: render the shadow map only while walls move or things load.
   const shadowFrames = useRef(60);
   const lastGrow = useRef(-1);
+  const lastXray = useRef(0);
   useEffect(() => {
     gl.shadowMap.autoUpdate = false;
     gl.shadowMap.needsUpdate = true;
@@ -402,6 +406,9 @@ function Lights({ night, ready, quality }) {
     k.current += Math.sign(target - k.current) * Math.min(Math.abs(target - k.current), dt * 1.4);
     const n = k.current;
     const inside = shell.grow;
+    const xray = shell.xray;
+    if (xray === 0 && lastXray.current > 0) shadowFrames.current = 2; // the walls are back to their own height
+    lastXray.current = xray;
     if (shadowFrames.current > 0 || Math.abs(inside - lastGrow.current) > 1e-4) {
       gl.shadowMap.needsUpdate = true;
       shadowFrames.current = Math.max(0, shadowFrames.current - 1);
@@ -412,7 +419,7 @@ function Lights({ night, ready, quality }) {
     if (inside > 0.5 && sky) {
       const tex = n < 0.5 ? sky : nightSky;
       if (scene.background !== tex) scene.background = tex;
-      scene.backgroundRotation.set(0, SKY_ROTATION, 0);
+      scene.backgroundRotation.set(0, CITY_ROTATION, 0);
       scene.backgroundIntensity = n < 0.5 ? MathUtils.lerp(1.15, 0, n * 2) : MathUtils.lerp(0, 1.4, n * 2 - 1);
     } else {
       bg.lerpColors(DAY.bg, NIGHT.bg, n);
@@ -428,7 +435,9 @@ function Lights({ night, ready, quality }) {
       hemi.current.groundColor.lerpColors(DAY.ground, NIGHT.ground, n);
     }
     if (sun.current) {
-      sun.current.intensity = MathUtils.lerp(4.2, 0.25, n);
+      // Glass walls cast no shadow, and without shadows the sun would burn the floors out.
+      sun.current.intensity = MathUtils.lerp(4.2, 0.25, n) * (1 - 0.6 * xray);
+      sun.current.shadow.intensity = 1 - xray;
       sun.current.color.lerpColors(DAY.sun, NIGHT.sun, n);
     }
     lamps.current.forEach((l) => {
@@ -492,6 +501,9 @@ function Lights({ night, ready, quality }) {
 /* --------------------------------------------------------- labels, spots */
 
 function PlanLabels({ visible, roomLabel, onEnter }) {
+  // Html re-attaches its label when the canvas connects its events, and the first one got lost on the way: wait for that.
+  const connected = useThree((state) => Boolean(state.events.connected));
+  if (!connected) return null;
   return ROOMS.map((r) => {
     const [x, z] = roomCenter(r);
     return (
@@ -618,7 +630,8 @@ function Progress({ ready, title }) {
 
 /* ---------------------------------------------------------------- scene */
 
-export default function TourCanvas({ mode, room, night, quality, reducedMotion, roomLabel, goLabel, onEnterRoom, onReady, onSlow, title }) {
+/** `xray`: { on, layers, selected, onSelect, unit } — the "Texnik ko'rinish" mode, see xray/. */
+export default function TourCanvas({ mode, room, night, quality, reducedMotion, roomLabel, goLabel, onEnterRoom, onReady, onSlow, title, xray }) {
   const themeSwitching = useThemeSwitching();
   const [flying, setFlying] = useState(false);
   const [ready, setReady] = useState(false);
@@ -629,6 +642,14 @@ export default function TourCanvas({ mode, room, night, quality, reducedMotion, 
   const q = QUALITY[quality];
   const [dpr, setDpr] = useState(q.dpr);
   const inside = mode === 'inside';
+  // The technical view loads on first use and leaves the scene once it has faded out.
+  const flat = useRef();
+  const dimLabels = useRef();
+  const [xrayMounted, setXrayMounted] = useState(false);
+  useEffect(() => {
+    if (xray.on && ready) setXrayMounted(true);
+  }, [xray.on, ready]);
+  const xrayGone = useCallback(() => setXrayMounted(false), []);
 
   useEffect(() => setDpr(q.dpr), [q.dpr]);
 
@@ -669,8 +690,10 @@ export default function TourCanvas({ mode, room, night, quality, reducedMotion, 
 
       <Suspense fallback={null}>
         <PreviewTextures />
-        <Apartment inside={inside} onRoomClick={onRoomClick} onRoomHover={setCursor} />
-        <Furniture />
+        <group ref={flat}>
+          <Apartment inside={inside} onRoomClick={onRoomClick} onRoomHover={setCursor} />
+          <Furniture />
+        </group>
         <ContactShadows position={[6, 0.004, 5]} scale={[12.6, 10.6]} resolution={q.tex} blur={2.2} far={1.2} opacity={0.5} color="#2e241a" frames={1} />
         <Ready onReady={handleReady} />
       </Suspense>
@@ -683,7 +706,23 @@ export default function TourCanvas({ mode, room, night, quality, reducedMotion, 
           <Effects quality={quality} />
         </Suspense>
       )}
+      {xrayMounted && (
+        <Suspense fallback={null}>
+          <XrayScene
+            {...xray}
+            flat={flat}
+            labels={dimLabels}
+            inside={inside}
+            room={room}
+            night={night}
+            flying={flying}
+            reducedMotion={reducedMotion}
+            onGone={xrayGone}
+          />
+        </Suspense>
+      )}
     </Canvas>
+    <div ref={dimLabels} className="tour-dims" aria-hidden />
     <Progress ready={ready} title={title} />
     </>
   );

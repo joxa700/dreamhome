@@ -1378,6 +1378,91 @@
       "title": "Couldn't load the 3D tour",
       "text": "Check your internet connection and reload the page",
       "retry": "Reload"
+    },
+    "xray": {
+      "title": "Technical view",
+      "disclaimer": "Sample layout. Not a substitute for a real design",
+      "hint": "Tap a pipe, cable or dimension line to see its length and height.",
+      "layersLabel": "Layers",
+      "legend": "Colour key",
+      "close": "Close",
+      "unit": "m",
+      "layers": {
+        "water": "Water",
+        "sewer": "Drainage",
+        "electric": "Electrics",
+        "heating": "Heating",
+        "dims": "Dimensions"
+      },
+      "colors": {
+        "cold": "Cold water",
+        "hot": "Hot water",
+        "sewer": "Drain",
+        "cable": "Cable",
+        "socket": "Socket",
+        "switch": "Switch",
+        "light": "Light",
+        "panel": "Switchboard",
+        "supply": "Supply",
+        "return": "Return",
+        "radiator": "Radiator",
+        "dims": "Dimension, in metres"
+      },
+      "items": {
+        "cold": "Cold water pipe",
+        "hot": "Hot water pipe",
+        "sewer": "Drain pipe",
+        "supply": "Heating: supply pipe",
+        "return": "Heating: return pipe",
+        "power": "Socket cable",
+        "light": "Lighting cable",
+        "feed": "Incoming cable",
+        "radiator": "Radiator",
+        "panel": "Switchboard",
+        "socket": "Socket",
+        "switch": "Switch",
+        "lamp": "Light",
+        "size": "Room size",
+        "door": "Door",
+        "front": "Front door",
+        "arch": "Open passage",
+        "window": "Window"
+      },
+      "risers": {
+        "cold": "Cold water riser",
+        "hot": "Hot water riser",
+        "sewer": "Drain riser",
+        "supply": "Heating riser: supply",
+        "return": "Heating riser: return"
+      },
+      "targets": {
+        "kitchenSink": "Kitchen sink",
+        "bathroomBasin": "Bathroom basin",
+        "bathtub": "Bathtub",
+        "toilet": "Toilet",
+        "panel": "Switchboard",
+        "tv": "TV",
+        "fridge": "Fridge",
+        "cooktop": "Cooktop",
+        "mirror": "Mirror",
+        "bathroomLight": "Bathroom light"
+      },
+      "fields": {
+        "length": "Length",
+        "height": "Height (from floor)",
+        "room": "Room",
+        "rooms": "Rooms",
+        "diameter": "Diameter",
+        "slope": "Slope",
+        "cable": "Cable length (from switchboard)",
+        "cables": "Total cable",
+        "width": "Width",
+        "tall": "Height",
+        "wall": "Wall length (between axes)",
+        "clear": "Wall to wall",
+        "ceiling": "Ceiling height",
+        "area": "Area"
+      }
     }
   },
   "about": {

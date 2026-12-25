@@ -1,11 +1,11 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TourLoader } from '../components/tour/TourLoader';
 import { ROOMS, TOTAL_AREA, roomArea } from '../components/tour/floorplan';
 import { initialQuality, saveQuality, savedQuality } from '../components/tour/quality';
-import { BoltIcon, ChevronLeftIcon, CubeIcon, DiamondIcon, EyeIcon, MoonIcon, PlanIcon, SunIcon } from '../components/ui/Icons';
+import { BoltIcon, ChevronLeftIcon, CubeIcon, DiamondIcon, EyeIcon, MoonIcon, PlanIcon, SunIcon, XrayIcon } from '../components/ui/Icons';
 import { fetchProperty } from '../lib/properties';
 import { formatArea } from '../utils/format';
 
@@ -16,6 +16,22 @@ import { formatArea } from '../utils/format';
 const loadScene = () => import('../components/tour/TourCanvas');
 const TourCanvas = lazy(loadScene);
 export const preloadScene = loadScene;
+// "Texnik ko'rinish": its controls and data load when it is first switched on.
+const XrayPanel = lazy(() => import('../components/tour/xray/XrayPanel'));
+const XRAY_LAYERS = { water: true, sewer: true, electric: true, heating: true, dims: false };
+
+function useMedia(query) {
+  const [match, setMatch] = useState(() => window.matchMedia?.(query).matches ?? false);
+  useEffect(() => {
+    const list = window.matchMedia?.(query);
+    if (!list) return undefined;
+    const update = () => setMatch(list.matches);
+    update();
+    list.addEventListener('change', update);
+    return () => list.removeEventListener('change', update);
+  }, [query]);
+  return match;
+}
 
 function hasWebGL() {
   try {
@@ -90,7 +106,14 @@ export default function PropertyTour() {
   const [seenHints, setSeenHints] = useState(() => new Set());
 
   const webgl = useMemo(hasWebGL, []);
-  const reducedMotion = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
+  const reducedMotion = useMedia('(prefers-reduced-motion: reduce)');
+  const wide = useMedia('(min-width: 1024px) and (min-height: 640px)');
+  const short = useMedia('(min-width: 640px) and (max-height: 639px)');
+  const [xrayOn, setXrayOn] = useState(false);
+  const [layers, setLayers] = useState(XRAY_LAYERS);
+  const [selected, setSelected] = useState(null); // id of an item of xray/model.js
+  const panel = useRef(null); // bottom bar: the plan moves up out of its way
+  const unselect = useCallback(() => setSelected(null), []);
 
   useEffect(() => {
     let alive = true;
@@ -111,28 +134,50 @@ export default function PropertyTour() {
   }, [property, t]);
 
   // One hint per mode, shown once and dismissed by the first touch or after a few seconds.
+  const hint = xrayOn ? 'xray' : mode;
   useEffect(() => {
-    if (!ready || seenHints.has(mode)) return;
-    setHintFor(mode);
-    setSeenHints((s) => new Set(s).add(mode));
+    if (!ready || seenHints.has(hint)) return;
+    setHintFor(hint);
+    setSeenHints((s) => new Set(s).add(hint));
+  }, [ready, hint, seenHints]);
+  useEffect(() => {
+    if (!hintFor) return undefined;
     const timer = setTimeout(() => setHintFor(null), 6000);
     return () => clearTimeout(timer);
-  }, [ready, mode, seenHints]);
+  }, [hintFor]);
 
   const enterRoom = useCallback((roomId) => {
     setRoom(roomId);
     setMode('inside');
   }, []);
 
+  // Esc closes the technical card first, then leaves the room.
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && setMode('plan');
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (selected) setSelected(null);
+      else setMode('plan');
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [selected]);
+
+  const toggleXray = () => {
+    setXrayOn((v) => !v);
+    setSelected(null);
+  };
+  const toggleLayer = (layer) => {
+    setLayers((l) => ({ ...l, [layer]: !l[layer] }));
+    setSelected(null);
+  };
 
   const roomLabel = useCallback((rid) => t(`tour.rooms.${rid}`), [t]);
   const goLabel = useCallback((rid) => t('tour.goTo', { room: t(`tour.rooms.${rid}`) }), [t]);
   const onReady = useCallback(() => setReady(true), []);
+  const xray = useMemo(
+    () => ({ on: xrayOn, layers, selected, onSelect: setSelected, unit: t('tour.xray.unit'), panel }),
+    [xrayOn, layers, selected, t]
+  );
   // Auto quality: a device that cannot hold ~26 fps on "high" steps down, unless the visitor chose.
   const onSlow = useCallback(() => {
     if (!manualQuality) setQuality((q) => (q === 'high' ? 'medium' : q));
@@ -207,6 +252,7 @@ export default function PropertyTour() {
             onReady={onReady}
             onSlow={onSlow}
             title={p.title}
+            xray={xray}
           />
         </Suspense>
       </SceneBoundary>
@@ -259,7 +305,7 @@ export default function PropertyTour() {
       </header>
 
       {/* Bottom bar */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-5">
+      <div ref={panel} className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-5">
         <AnimatePresence>
           {hintFor && (
             <motion.p
@@ -269,23 +315,45 @@ export default function PropertyTour() {
               exit={{ opacity: 0, y: 8 }}
               className="tour-panel max-w-md rounded-full px-4 py-2 text-center text-xs text-ink-soft"
             >
-              {hintFor === 'plan' ? t('tour.hintPlan') : t('tour.hintInside')}
+              {t({ plan: 'tour.hintPlan', inside: 'tour.hintInside', xray: 'tour.xray.hint' }[hintFor])}
             </motion.p>
           )}
         </AnimatePresence>
 
+        {xrayOn && (
+          <Suspense fallback={null}>
+            <XrayPanel layers={layers} onToggle={toggleLayer} selected={selected} onClose={unselect} layout={wide ? 'wide' : short ? 'short' : 'tall'} />
+          </Suspense>
+        )}
+
         <div className="tour-panel pointer-events-auto flex w-full max-w-full flex-col gap-2 rounded-[1.6rem] p-2 sm:w-auto sm:flex-row sm:items-center sm:rounded-full">
-          <Segmented
-            label={t('tour.modes.label')}
-            value={mode}
-            onChange={(k) => (k === 'plan' ? setMode('plan') : enterRoom(room))}
-            options={[
-              { key: 'plan', text: t('tour.modes.plan'), icon: PlanIcon },
-              { key: 'inside', text: t('tour.modes.inside'), icon: EyeIcon },
-            ]}
-          />
+          <div className="flex items-center gap-1.5 sm:shrink-0">
+            <div className="min-w-0 flex-1 sm:flex-none">
+              <Segmented
+                label={t('tour.modes.label')}
+                value={mode}
+                onChange={(k) => (k === 'plan' ? setMode('plan') : enterRoom(room))}
+                options={[
+                  { key: 'plan', text: t('tour.modes.plan'), icon: PlanIcon },
+                  { key: 'inside', text: t('tour.modes.inside'), icon: EyeIcon },
+                ]}
+              />
+            </div>
+            <button
+              type="button"
+              aria-pressed={xrayOn}
+              disabled={!ready}
+              onClick={toggleXray}
+              className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-3.5 text-left text-xs leading-tight max-[359px]:px-2.5 font-medium transition-colors duration-200 ${
+                xrayOn ? 'border-gold bg-gold text-[#1f1f1f]' : 'border-beige bg-surface text-ink-soft hover:border-beige-dark hover:text-ink'
+              }`}
+            >
+              <XrayIcon className="h-4 w-4 shrink-0 max-[359px]:hidden" />
+              <span className="max-w-20 xl:max-w-none">{t('tour.xray.title')}</span>
+            </button>
+          </div>
           <span className="hidden h-6 w-px bg-beige sm:block" aria-hidden />
-          <nav aria-label={t('tour.rooms.label')} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 [scrollbar-width:none]">
+          <nav aria-label={t('tour.rooms.label')} className="-mx-1 flex min-w-0 gap-1.5 overflow-x-auto px-1 [scrollbar-width:none]">
             {ROOMS.map((r) => {
               const active = mode === 'inside' && room === r.id;
               return (
@@ -301,7 +369,7 @@ export default function PropertyTour() {
                   }`}
                 >
                   {roomLabel(r.id)}
-                  <span className={`hidden xl:inline ${active ? 'text-white/75' : 'text-muted'}`}>{roomArea(r)} m²</span>
+                  <span className={`hidden xl:inline ${active ? 'text-on-ink/80' : 'text-muted'}`}>{roomArea(r)} m²</span>
                 </button>
               );
             })}

@@ -1378,6 +1378,91 @@
       "title": "3D turni yuklab bo'lmadi",
       "text": "Internet aloqasini tekshirib, sahifani qayta yuklang",
       "retry": "Qayta yuklash"
+    },
+    "xray": {
+      "title": "Texnik ko'rinish",
+      "disclaimer": "Namunaviy sxema. Haqiqiy loyiha o'rnini bosmaydi",
+      "hint": "Quvur, sim yoki o'lcham chizig'ini bosing: uzunligi va balandligi chiqadi.",
+      "layersLabel": "Qatlamlar",
+      "legend": "Ranglar izohi",
+      "close": "Yopish",
+      "unit": "m",
+      "layers": {
+        "water": "Suv",
+        "sewer": "Kanalizatsiya",
+        "electric": "Elektr",
+        "heating": "Isitish",
+        "dims": "O'lchamlar"
+      },
+      "colors": {
+        "cold": "Sovuq suv",
+        "hot": "Issiq suv",
+        "sewer": "Kanalizatsiya",
+        "cable": "Sim",
+        "socket": "Rozetka",
+        "switch": "Kalit",
+        "light": "Chiroq",
+        "panel": "Shchitok",
+        "supply": "Uzatish quvuri",
+        "return": "Qaytish quvuri",
+        "radiator": "Radiator",
+        "dims": "O'lcham, metrda"
+      },
+      "items": {
+        "cold": "Sovuq suv quvuri",
+        "hot": "Issiq suv quvuri",
+        "sewer": "Kanalizatsiya quvuri",
+        "supply": "Isitish: uzatish quvuri",
+        "return": "Isitish: qaytish quvuri",
+        "power": "Rozetka simi",
+        "light": "Chiroq simi",
+        "feed": "Kirish kabeli",
+        "radiator": "Radiator",
+        "panel": "Elektr shchitok",
+        "socket": "Rozetka",
+        "switch": "Kalit",
+        "lamp": "Chiroq",
+        "size": "Xona o'lchami",
+        "door": "Eshik",
+        "front": "Kirish eshigi",
+        "arch": "Ochiq o'tish joyi",
+        "window": "Deraza"
+      },
+      "risers": {
+        "cold": "Sovuq suv stoyagi",
+        "hot": "Issiq suv stoyagi",
+        "sewer": "Kanalizatsiya stoyagi",
+        "supply": "Isitish stoyagi: uzatish",
+        "return": "Isitish stoyagi: qaytish"
+      },
+      "targets": {
+        "kitchenSink": "Oshxona rakovinasi",
+        "bathroomBasin": "Hammom rakovinasi",
+        "bathtub": "Vanna",
+        "toilet": "Unitaz",
+        "panel": "Elektr shchitok",
+        "tv": "Televizor",
+        "fridge": "Muzlatgich",
+        "cooktop": "Plita",
+        "mirror": "Ko'zgu",
+        "bathroomLight": "Hammom chirog'i"
+      },
+      "fields": {
+        "length": "Uzunligi",
+        "height": "Balandligi (poldan)",
+        "room": "Xona",
+        "rooms": "Xonalar",
+        "diameter": "Diametri",
+        "slope": "Qiyaligi",
+        "cable": "Sim uzunligi (shchitokdan)",
+        "cables": "Simlar jami",
+        "width": "Eni",
+        "tall": "Bo'yi",
+        "wall": "Devor uzunligi (o'qlar bo'yicha)",
+        "clear": "Devordan devorgacha",
+        "ceiling": "Shift balandligi",
+        "area": "Maydoni"
+      }
     }
   },
   "about": {

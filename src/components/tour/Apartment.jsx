@@ -13,14 +13,16 @@ import { getMaterials, worldUV } from './materials';
  * height; in "Ichkarida" it grows back to the ceiling.
  *
  * `shell.grow` (0 → 1) is shared with Furniture.jsx, so the ceiling lamps
- * and curtains follow the walls.
+ * and curtains follow the walls. `shell.xray` (0 → 1) is written by
+ * xray/XrayScene.jsx: the walls are see-through then and stand at full
+ * height in "Reja" too. `shell.walls` is the height that results.
  */
 
-export const shell = { grow: 0 };
+export const shell = { grow: 0, xray: 0, walls: 0 };
 
 const FRAME = 0.045;
 
-function wallBoxes() {
+export function wallBoxes() {
   const boxes = []; // { kind, x0, x1, y0, y1, z0, z1 }
   const push = (kind, w, u0, u1, y0, y1, t, offset = 0) => {
     if (u1 - u0 < 1e-3 || y1 - y0 < 1e-3) return;
@@ -100,6 +102,7 @@ function ShellSet({ set, mats }) {
           key={kind}
           geometry={set[kind]}
           material={mats[mat]}
+          userData={{ xray: { glass: 'keep', frame: 'frame' }[kind] ?? 'wall' }}
           castShadow={kind !== 'glass'}
           receiveShadow={kind !== 'glass'}
           onClick={kind === 'frame' ? undefined : stop}
@@ -149,12 +152,13 @@ export default function Apartment({ inside, onRoomClick, onRoomHover }) {
     const eased = g * g * (3 - 2 * g);
     shell.grow = eased;
     shell.inside = inside;
+    shell.walls = Math.max(eased, shell.xray);
     if (upperRef.current) {
-      upperRef.current.visible = g > 0.01;
-      upperRef.current.scale.y = Math.max(eased, 0.001);
+      upperRef.current.visible = shell.walls > 0.001;
+      upperRef.current.scale.y = Math.max(shell.walls, 0.001);
     }
     if (ceilingRef.current) ceilingRef.current.visible = inside && g > 0.97;
-    if (capRef.current) capRef.current.visible = g < 0.5;
+    if (capRef.current) capRef.current.visible = g < 0.5 && shell.xray < 0.02;
     if (groundRef.current) groundRef.current.visible = g < 0.5;
   });
 
@@ -167,12 +171,12 @@ export default function Apartment({ inside, onRoomClick, onRoomHover }) {
   return (
     <group>
       {/* ground and slab: only in "Reja" — inside, the windows look out at the panorama */}
-      <group ref={groundRef}>
+      <group ref={groundRef} userData={{ xray: 'keep' }}>
         <mesh rotation-x={-Math.PI / 2} position={[SIZE.w / 2, -0.32, SIZE.d / 2]} material={mats.ground} receiveShadow>
           <planeGeometry args={[80, 80]} />
         </mesh>
       </group>
-      <mesh position={[SIZE.w / 2, -0.16, SIZE.d / 2]} material={mats.slab} receiveShadow>
+      <mesh position={[SIZE.w / 2, -0.16, SIZE.d / 2]} material={mats.slab} receiveShadow userData={{ xray: 'keep' }}>
         <boxGeometry args={[SIZE.w + 0.6, 0.3, SIZE.d + 0.6]} />
       </mesh>
 
@@ -183,6 +187,7 @@ export default function Apartment({ inside, onRoomClick, onRoomHover }) {
           geometry={f.geometry}
           material={f.mat}
           receiveShadow
+          userData={{ xray: 'keep' }}
           onClick={click(f.room)}
           onPointerOver={(e) => {
             e.stopPropagation();
@@ -195,13 +200,13 @@ export default function Apartment({ inside, onRoomClick, onRoomHover }) {
       {/* lower walls (always) */}
       <group>
         <ShellSet set={geo.lower} mats={mats} />
-        {geo.lower.cap && <mesh ref={capRef} geometry={geo.lower.cap} material={mats.cap} visible={!inside} />}
+        {geo.lower.cap && <mesh ref={capRef} geometry={geo.lower.cap} material={mats.cap} visible={!inside} userData={{ xray: 'keep' }} />}
       </group>
 
       {/* upper walls + ceiling (grow in "Ichkarida") */}
       <group ref={upperRef} position-y={CUT_H} scale-y={inside ? 1 : 0.001} visible={inside}>
         <ShellSet set={geo.upper} mats={mats} />
-        <group ref={ceilingRef} visible={inside}>
+        <group ref={ceilingRef} visible={inside} userData={{ xray: 'keep' }}>
           <mesh geometry={ceiling} material={mats.ceiling} castShadow receiveShadow />
         </group>
       </group>

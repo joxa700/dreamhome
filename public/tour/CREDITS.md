@@ -53,7 +53,8 @@ Tile sets are our own layouts (grout lines, per-tile crops of the stone) built f
 | File | Asset | Authors | Source |
 |---|---|---|---|
 | `hotel_rooftop_balcony_1k.hdr` | Hotel Rooftop Balcony (lighting and reflections) | Dimitrios Savva, Jarod Guest | https://polyhaven.com/a/hotel_rooftop_balcony |
-| `sky_4k.webp`, `sky_2k.webp` | same HDRI, Poly Haven's tonemapped JPG resized to WebP (the view through the windows) | Dimitrios Savva, Jarod Guest | https://polyhaven.com/a/hotel_rooftop_balcony |
+| `sky_4k.webp`, `sky_2k.webp` | same HDRI, Poly Haven's tonemapped JPG resized to WebP (the view through the windows of the showroom) | Dimitrios Savva, Jarod Guest | https://polyhaven.com/a/hotel_rooftop_balcony |
+| `city_4k.webp`, `city_2k.webp` | Portland Landing Pad, tonemapped JPG (the view through the windows of the tour). Changed by `scripts/tour-sky.mjs`: crane and unfinished tower replaced with sky and an office block from the same photo, yellow lines removed | Philip Modin | https://polyhaven.com/a/portland_landing_pad |
 
 ## Made in code (no third-party assets)
 

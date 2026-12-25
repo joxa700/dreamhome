@@ -8,6 +8,8 @@ import { tourUrl } from './materials';
 
 export const HDR_URL = tourUrl('env/hotel_rooftop_balcony_1k.hdr');
 export const skyUrl = (size) => tourUrl(`env/sky_${size}.webp`);
+/** The tour's own view: the flat has windows on all four sides, so buildings all around (scripts/tour-sky.mjs). */
+export const cityUrl = (size) => tourUrl(`env/city_${size}.webp`);
 
 /*
  * The HDRI was shot on a rooftop lawn: its lower half is green, which would

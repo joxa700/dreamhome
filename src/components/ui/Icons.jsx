@@ -271,6 +271,10 @@ export const CalendarIcon = make(
   </>
 );
 
+export const DropIcon = make(<path d="M12 3.5c3.2 4 6 7 6 10.5a6 6 0 0 1-12 0c0-3.5 2.8-6.5 6-10.5z" />);
+export const PipeIcon = make(<path d="M3 5v6M3 6.5h7.5a5 5 0 0 1 5 5V18M3 9.5h7.5a2 2 0 0 1 2 2V18M11 18h6M11 18v2.5M17 18v2.5" />);
+/** "Texnik ko'rinish": scan corners around a pipe run. */
+export const XrayIcon = make(<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7.5 9.5H12v5h4.5M7.5 8v3M16.5 13v3" />);
 export const LayersIcon = make(<path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" />);
 
 export const TurnLeftIcon = make(<path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" />);

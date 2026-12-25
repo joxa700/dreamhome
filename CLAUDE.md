@@ -81,6 +81,9 @@ src/
                           yuklash, world-UV, canvas rasmlar), sky.js (HDRI + panorama, shourum bilan umumiy),
                           quality.js (Yuqori/O'rta, three'siz), Effects (postprocessing, shourum ham ishlatadi),
                           TourCanvas (sahna, kamera, quyosh/HDRI/chiroqlar), TourLoader (three'siz)
+    tour/xray/            "Texnik ko'rinish": systems.json (hamma trassa, radiator, rozetka, kalit va chiroq koordinatalari — toza ma'lumot),
+                          model.js (elementlar, uzunlik, o'lchamlar `wallBoxes` va floorplan'dan, ranglar — three'siz), geometry.js (qatlam = bitta mesh va shader),
+                          ghosts.js (shaffof materiallar), XrayScene (sahna, bosish, o'lcham yozuvlari), XrayPanel (tugmalar, ranglar izohi, kartochka — three'siz)
     orders/OrderParts.jsx OrderStatusBadge, OrderProgress (4 qadam), OrderItems, OrderNumber — xaridor va admin sahifalari uchun
     planner/              xona rejalashtirgich: plan.js (qoidalar: OBB to'qnashuv, devor, stol ustidagi mayda buyumlar, joy topish, localStorage
                           `dh_room_plan` — three'siz), PlannerScene (3D xona, sudrash va burish tutqichi; `frameloop="demand"`)
@@ -102,11 +105,13 @@ scripts/furniture-assets.mjs  demo GLB'larni Poly Haven'dan yuklab optimallashti
 scripts/furniture-built.mjs   o'zimiz modellagan 3 ta demo jihoz (karavot, tumba, oyna) → GLB (deps xuddi shunday)
 scripts/furniture-split.mjs   bitta materialli o'rindiqlarni (divan, pufik, stul, kreslo) "qoplama" + "karkas" materiallariga ajratadi
 scripts/showroom-floor.mjs    shourum polidagi "archa" parket teksturasini yig'adi (eman skanlari Poly Haven'dan, fayl boshida yozilgan)
+scripts/tour-sky.mjs          turda deraza ortidagi shahar panoramasini (`env/city_{2k,4k}.webp`) Poly Haven rasmidan yig'adi
+scripts/check-tour-systems.mjs  systems.json ni kvartira geometriyasi bilan solishtiradi (`--list` — hamma element ro'yxati)
 scripts/hero-images.mjs       bosh sahifa slayderi rasmlarini Pexels'dan olib, 16:9 va 3:5 (telefon) WebP qiladi
 public/home/hero/         slayder rasmlari, manba va litsenziya public/CREDITS.md da
 public/showroom/floor/    herringbone_{256,1024,2048}_*.webp — shourum poli (jami ~0.5 MB, CC0, manbasi public/CREDITS.md da)
 public/tour/              models/ (Poly Haven glTF, meshopt + WebP), textures/ (ambientCG PBR, 128/512/1024 WebP),
-                          env/ (HDRI + deraza ortidagi panorama), CREDITS.md — har bir asset manbasi (hammasi CC0)
+                          env/ (HDRI; `city_*` — turda deraza ortidagi panorama, `sky_*` — shourumniki), CREDITS.md — har bir asset manbasi (hammasi CC0)
   utils/                  geo.js (`locate(p)` → aniq joy yoki tuman/shahar markazi; shaharlar va Toshkent tumanlari markazlari, `COORD_LIMITS`), scatter.js (taxminiy e'lonlarni markaz atrofida tarqatish), format.js, validation.js (i18n kalit qaytaradi), listingRules.js (e'lon qoidalari: `validateStep`, `CITIES` — forma va import uchun umumiy), propertyFilters.js, furnitureFilters.js (kategoriya/rang ro'yxatlari, `colorFamily(hex)`,
                           qidiruv va filtr — brauzerda, chunki faol jihozlar ko'pi bilan 20 ta)
   i18n/                   index.js, locales/{uz,ru,en}.json
@@ -506,7 +511,20 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Eski rasm crossfade tugaguncha tagida to'liq turadi (`stack`), aks holda o'rtada fon qorayib ko'rinadi. "Harakatni kamaytirish" yoqilgan bo'lsa almashmaydi va zoom yo'q, nuqtalar ishlaydi
 - Matn kontrasti `.hero-scrim-soft | -strong` bilan ta'minlanadi (piksel bo'yicha o'lchangan). Yangi rasm qo'yilsa, kontrastni qayta tekshiring. `/home/hero/*` 30 kun keshlanadi: rasm almashsa, fayl nomini ham o'zgartiring
 
+**Day 28 — 3D turda "Texnik ko'rinish" (`Technical view in the 3D tour`)**
+- Pastki paneldagi tugma: devor va mebel shaffoflashadi, 5 ta qatlam alohida yoqiladi: suv, kanalizatsiya, elektr, isitish, o'lchamlar. Reja va Ichkarida, kunduz va kechasi. Element bosilsa — uzunligi, balandligi, diametri, xonasi. "Namunaviy sxema…" yozuvi doim ko'rinadi, uni olib tashlamang
+- Trassalar faqat `xray/systems.json` da. Uni, `floorplan.js` ni yoki jihozlar joyini o'zgartirgach `node scripts/check-tour-systems.mjs` ni ishlating: to'g'ri burchak, devor/pol/shift ichida ekani, eshik va derazani kesmasligi, jihozga ulanishi, qiyalik, quvurlar to'qnashuvi, o'lchamlar va m² mosligi
+- Uzunlik va o'lchamlar hisoblanadi, qo'lda yozilmaydi. Xona o'lchami devor o'qidan o'qqacha (shunda ko'paytmasi m² ga teng), kartochkada devorlar orasidagi sof masofa ham bor
+- Ikkita stoyak bor (oshxona burchagi va hammom): bittasidan tortilsa, kanalizatsiya qiyaligi yetmaydi yoki kirish eshigi ostidan o'tadi
+- Har qatlam bitta mesh (1 draw call), ko'rinishi shaderda: eng kam qalinlik pikselda, chizilib paydo bo'lish, oqim (harakat kamaytirilgan bo'lsa oqim yo'q). Asl materiallarga tegilmaydi: rejim yoqiqligida meshlarga nusxasi kiydiriladi. Yangi mesh qo'shilsa: devor/ramka/pol uchun `userData.xray = 'wall' | 'frame' | 'keep'`, belgisi yo'q — mebel
+- Panel uch xil: keng ekran (≥ 1024×640) — yon panel, yotiq telefon — kataklar bloki, qolganida pastda ustma-ust. Reja panel ostida qolmasligi uchun kamera emas, `setViewOffset` siljiydi
+- Rejim o'chiq bo'lsa uning kodi yuklanmaydi (yoqilganda ~26 KB). Kadrlar soni ~20% kamayadi (GTX 950M, O'rta, vsync'siz: 1440px 246 → 191, 390px 366 → 297)
+- Tuzatildi: tanlangan xona tugmasidagi m² qorong'i mavzuda ko'rinmasdi; yotoqxona derazasida begona tom chiqardi — endi to'rt tomonda ham shahar (`city_*.webp`, burilishi `CITY_ROTATION`); Reja'da "Mehmonxona" yorlig'i yo'qolib qolardi
+
 ## Ochiq ishlar
+
+- Day 28: production build headless Chromium'da (GTX 950M, 320–1440px, soxta Supabase API) tekshirildi, haqiqiy telefonda va Safari'da sinalmagan. Trassalar namunaviy, muhandis tekshirmagan
+- 3D turda 128 px teksturalar 512/1024 ga almashganda konsolda `glTexSubImage2D: Offset overflows` chiqadi (Day 28 dan oldin ham bor edi): `materials.js` → `loadTextureSize` da `tex.dispose()` yo'q, aniq teksturalar GPU'ga tushmayotgan bo'lishi mumkin
 
 - Day 27: headless Chromium'da (320–1920px, soxta Supabase API) tekshirildi, haqiqiy telefonda va Safari'da sinalmagan
 

@@ -98,7 +98,7 @@ export default function Furniture() {
     if (ceilingRef.current) ceilingRef.current.visible = shell.inside && shell.grow > 0.97;
     if (drapesRef.current) {
       const low = CUT_H / WALL_H;
-      drapesRef.current.scale.y = low + (1 - low) * shell.grow;
+      drapesRef.current.scale.y = low + (1 - low) * shell.walls;
     }
   });
 

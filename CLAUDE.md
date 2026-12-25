@@ -32,6 +32,7 @@ src/
   index.css               dizayn tokenlari va .btn / .card-lux / .input-lux kabi klasslar
   context/                AuthContext (session, profile, role; signInWithGoogle, verifySignupCode, resendSignupCode, verifyResetCode, `recovering`), FavoritesContext, CartContext (Interior savati, localStorage `dh_cart`)
   hooks/useCompare.js     taqqoslash ro'yxati + toastlar
+  hooks/useSceneRecovery.js   3D sahna grafikasi uzilsa yoki qotsa: "O'rta" sifat, sahnani yangidan qurish, bo'lmasa xabar (tur va shourum)
   hooks/useAddToCart.js   Interior savatiga qo'shish + toast; useRatings.js — o'rtacha baholar (Map yoki null); useBundles.js / useAddBundle.js — komplektlar; useChannelPosts.js — moderatsiya sahifasida Telegram kanal holati va yuborish
   lib/
     supabase.js           klient; "Meni eslab qol" (localStorage / sessionStorage)
@@ -52,6 +53,7 @@ src/
     exchangeRate.js       USD → so'm kursi (017 yo'q bo'lsa `ready: false`), admin saqlashi
     assistant.js          `assistant` funksiyasi klienti, xato kodlari
     channel.js            `post-to-channel` klienti, `fetchChannelPosts` (020 yo'q bo'lsa null), xato kodlari
+    webgl.js              `hasWebGL`
     dbErrors.js           `isMissingSchema(error)` — migratsiya hali ishga tushirilmagan (ustun/jadval yo'q); sahifalar shu bilan yiqilmay ishlaydi
     images.js             rasm o'lchami (`sized`, `photoProps` — srcset, `photoAlt` — xona nomi bilan alt), marketing rasmlari
     listingRenders.js     e'lonning vizualizatsiya rasmlari (`public/listings/`): manzildan taniydi, xona nomi, kichik nusxalar
@@ -81,6 +83,7 @@ src/
                           mebel: yumaloq qirrali, material bo'yicha birlashtirilgan), materials.js (PBR to'plamlar, progressiv
                           yuklash, world-UV, canvas rasmlar), sky.js (HDRI + panorama, shourum bilan umumiy),
                           quality.js (Yuqori/O'rta, three'siz), Effects (postprocessing, shourum ham ishlatadi),
+                          GraphicsGuard (canvas ichida: kontekst yo'qolishi va < 5 fps ni sezadi, shourum ham ishlatadi),
                           TourCanvas (sahna, kamera, quyosh/HDRI/chiroqlar), TourLoader (three'siz)
     tour/xray/            "Texnik ko'rinish": systems.json (hamma trassa, radiator, rozetka, kalit va chiroq koordinatalari — toza ma'lumot),
                           model.js (elementlar, uzunlik, o'lchamlar `wallBoxes` va floorplan'dan, ranglar — three'siz), geometry.js (qatlam = bitta mesh va shader),
@@ -89,7 +92,7 @@ src/
     planner/              xona rejalashtirgich: plan.js (qoidalar: OBB to'qnashuv, devor, stol ustidagi mayda buyumlar, joy topish, localStorage
                           `dh_room_plan` — three'siz), PlannerScene (3D xona, sudrash va burish tutqichi; `frameloop="demand"`)
     estimate/             FurnishingEstimate (e'lon sahifasidagi bo'lim, lazy), EstimateSummary, EstimateModals (almashtirish, yuborish), EstimateDetails (zayavkalar sahifasi)
-    assistant/            AssistantWidget (burchakdagi tugma, suhbat xotirada; `App.jsx` da marshrutlar yonida), ChatPanel (lazy oyna), Answer (javob: kartochkalar, matnlar faqat i18n'dan)
+    assistant/            AssistantWidget (burchakdagi tugma, suhbat xotirada; `App.jsx` da marshrutlar yonida), ChatPanel (lazy oyna), useDodge (suzuvchi tugmalar sahifa tugmalarini to'smaydi), Answer (javob: kartochkalar, matnlar faqat i18n'dan)
     reviews/              Reviews (mahsulot sahifasidagi bo'lim), Stars (Stars, RatingBadge, StarInput)
     dashboard/ExchangeRateCard.jsx   Admin → Umumiy ko'rinish: dollar kursi va sanasi
     dashboard/ChannelPosts.jsx  Admin → E'lonlar: «Kanalda» belgisi, yuborish tugmasi, yuborilmaganlar ro'yxati
@@ -531,12 +534,21 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Rasm almashsa fayl nomini ham o'zgartiring: `/listings/*` 30 kun keshlanadi
 - Turda deraza ortida avtoturargoh o'rniga dronda olingan 360° shahar (Free Poly, CC0). Uchta binodagi reklama yozuvlari `tour-sky.mjs` da yopilgan. Bu Toshkent emas, shunday deb yozmang
 
+**Day 30 — aniq teksturalar, grafika uzilishi va AI tugmasi (`Sharp textures, graphics recovery, assistant dodge`)**
+- three.js teksturaga birinchi yuklashda qat'iy o'lchamli xotira beradi. Rasm o'lchami almashsa, avval `tex.dispose()` kerak, aks holda yangi rasm rad etiladi (`glTexSubImage2D: Offset overflows`) va 128 px qoladi. "O'rta"da hamma tekstura shunday qolib ketgan edi. "Yuqori" tasodifan ishlagan: `anisotropy` ham o'zgargani uchun three.js xotirani o'zi yangilagan. Teksturani faqat `loadMap` (`materials.js`) orqali almashtiring
+- 512 px "O'rta"ni xona ichida ~10% sekinlashtirardi (GPU ms), shuning uchun: relyef xaritalarida anizotropiya yo'q (`reliefAnisotropy`), AO va g'adir-budurlik bir marta o'qiladi, quyoshga teskari yuzada soya hisoblanmaydi (`lighten`), avval mebel, keyin devor va pol chiziladi (`renderOrder`, `Apartment.jsx`). Oxirgi uchtasi rasmni o'zgartirmaydi, three yangilansa `lighten` dagi almashtirishlar hali topilishini tekshiring
+- Tezlikni vsync'siz fps bilan solishtirmang (shovqin ±20%), GPU taymeri (`EXT_disjoint_timer_query_webgl2`) takrorlarda 1–2% farq beradi. "O'rta", GTX 950M, 1440×900, eski → yangi: reja 4,1 → 3,7 ms, mehmonxona 4,5 → 4,3, oshxona 3,8 → 3,6, hammom 3,4 → 3,6; shourum o'zgarmagan
+- "Yuqori"dagi qotish tekstura xatosidan emas: WebGL konteksti uzilganda uni hech kim ushlamagan (qotgan ekran, sifat almashtirilsa `reading 'alpha'`). Endi `GraphicsGuard` + `useSceneRecovery` canvasni olib tashlaydi, WebGL qaytishini kutadi (≤ 6 s) va sahnani "O'rta"da, o'sha xonada yangidan quradi. 1 daqiqada 4-uzilishda "Grafika uzilib qoldi" xabari. Qayta tiklangan eski kontekstdan foydalanmang: aks etish, soya va effektlar yo'qolgan bo'ladi
+- Ketma-ket 8 kadr 200 ms dan uzun bo'lsa ham "O'rta"ga o'tadi, qo'lda "Yuqori" tanlangan bo'lsa ham. Bu tanlovni o'chirmaydi: `sessionStorage.dh_tour_unstable` faqat shu tab uchun, "Yuqori" qayta bosilsa o'chadi
+- AI tugmasi va Interior savat tugmasi (`data-floating`) aylantirish to'xtagach eng yaqin bo'sh joyga ko'tariladi (`--dh-dodge`). Yangi suzuvchi tugma qo'shilsa, unga ham `data-floating` bering. Balandligi 96 px dan katta havolalar (karta, rasm) to'siq hisoblanmaydi
+
 ## Ochiq ishlar
+
+- Day 30: production build headless Chromium'da (GTX 950M, 320–1920px, soxta Supabase API) tekshirildi, grafika uzilishi `loseContext()` va GPU jarayonini yiqitish bilan sinaldi. Haqiqiy telefon va Safari'da sinalmagan. About'dagi FAQ past ekranda (610 px) butun ustunni egallasa, tugma bitta savol qatori chetiga tegib turadi. Xona rejalashtirgich va mahsulotning 360° ko'rinishida grafika uzilishidan tiklash yo'q
 
 - Day 29: `021` SQL production'da ishga tushirilishi kerak. Headless Chromium'da (320–1440px, soxta Supabase API) tekshirildi, haqiqiy telefonda sinalmagan
 
 - Day 28: production build headless Chromium'da (GTX 950M, 320–1440px, soxta Supabase API) tekshirildi, haqiqiy telefonda va Safari'da sinalmagan. Trassalar namunaviy, muhandis tekshirmagan
-- 3D turda 128 px teksturalar 512/1024 ga almashganda konsolda `glTexSubImage2D: Offset overflows` chiqadi (Day 28 dan oldin ham bor edi): `materials.js` → `loadTextureSize` da `tex.dispose()` yo'q, aniq teksturalar GPU'ga tushmayotgan bo'lishi mumkin
 
 - Day 27: headless Chromium'da (320–1920px, soxta Supabase API) tekshirildi, haqiqiy telefonda va Safari'da sinalmagan
 

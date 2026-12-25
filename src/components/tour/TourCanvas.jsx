@@ -18,7 +18,8 @@ import {
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import Apartment, { shell } from './Apartment';
 import Furniture, { preloadFurniture } from './Furniture';
-import { getMaterials, glowMaterials, loadTextureSize, nightSkyTexture, previewTextures } from './materials';
+import { firstTextures, getMaterials, glowMaterials, loadSharpTextures, nightSkyTexture, releaseMaterials } from './materials';
+import GraphicsGuard from './GraphicsGuard';
 import { HDR_URL, cityUrl, prepareHdr } from './sky';
 import { QUALITY } from './quality';
 import { TourLoader } from './TourLoader';
@@ -132,7 +133,14 @@ function CameraRig({ mode, room, reducedMotion, onFlight }) {
       const q1 = quatFrom(dest.yaw, dest.pitch);
       const arrive = () => Object.assign(look.current, { yaw: dest.yaw, pitch: dest.pitch, targetYaw: dest.yaw, targetPitch: dest.pitch });
       const p0 = camera.position.clone();
-      if (!cur || cur.mode === 'plan') {
+      if (!cur) {
+        // the scene starts inside: it was rebuilt after a graphics crash
+        camera.position.copy(dest.pos);
+        camera.quaternion.copy(q1);
+        camera.fov = insideFov(aspect);
+        camera.updateProjectionMatrix();
+        arrive();
+      } else if (cur.mode === 'plan') {
         const above = new Vector3(dest.pos.x, Math.max(4.2, Math.min(p0.y, 7)), dest.pos.z + 1.2);
         fly([p0, above, dest.pos], q1, insideFov(aspect), { done: arrive });
       } else {
@@ -584,6 +592,8 @@ function Hotspot({ position, label, near, onGo }) {
 
 function Hotspots({ room, goLabel, onGo }) {
   const [vx, vz] = roomById[room].view.pos;
+  const connected = useThree((state) => Boolean(state.events.connected)); // as in PlanLabels: the scene may start inside
+  if (!connected) return null;
   return doorsOf(room).map((d) => (
     <Hotspot
       key={`${room}-${d.to}`}
@@ -598,8 +608,8 @@ function Hotspots({ room, goLabel, onGo }) {
 /* -------------------------------------------------------------- loading */
 
 /** Suspends until the 128 px texture pass is in: the flat never shows untextured. */
-function PreviewTextures() {
-  use(previewTextures());
+function PreviewTextures({ job }) {
+  use(job);
   return null;
 }
 
@@ -608,8 +618,7 @@ function TextureUpgrade({ ready, quality }) {
   const { gl } = useThree();
   useEffect(() => {
     if (!ready) return;
-    const q = QUALITY[quality];
-    loadTextureSize(q.tex, Math.min(q.anisotropy, gl.capabilities.getMaxAnisotropy()));
+    loadSharpTextures(QUALITY[quality], gl).catch(() => {}); // the preview stays
   }, [ready, quality, gl]);
   return null;
 }
@@ -631,7 +640,7 @@ function Progress({ ready, title }) {
 /* ---------------------------------------------------------------- scene */
 
 /** `xray`: { on, layers, selected, onSelect, unit } — the "Texnik ko'rinish" mode, see xray/. */
-export default function TourCanvas({ mode, room, night, quality, reducedMotion, roomLabel, goLabel, onEnterRoom, onReady, onSlow, title, xray }) {
+export default function TourCanvas({ mode, room, night, quality, reducedMotion, roomLabel, goLabel, onEnterRoom, onReady, onSlow, onLost, onStall, title, xray }) {
   const themeSwitching = useThemeSwitching();
   const [flying, setFlying] = useState(false);
   const [ready, setReady] = useState(false);
@@ -642,6 +651,8 @@ export default function TourCanvas({ mode, room, night, quality, reducedMotion, 
   const q = QUALITY[quality];
   const [dpr, setDpr] = useState(q.dpr);
   const inside = mode === 'inside';
+  const [preview] = useState(() => firstTextures(q.tex));
+  useEffect(() => releaseMaterials, []);
   // The technical view loads on first use and leaves the scene once it has faded out.
   const flat = useRef();
   const dimLabels = useRef();
@@ -685,11 +696,12 @@ export default function TourCanvas({ mode, room, night, quality, reducedMotion, 
           else onSlow?.();
         }}
       />
+      <GraphicsGuard ready={ready} onLost={onLost} onStall={onStall} />
       <Lights night={night} ready={ready} quality={quality} />
       <CameraRig mode={mode} room={room} reducedMotion={reducedMotion} onFlight={setFlying} />
 
       <Suspense fallback={null}>
-        <PreviewTextures />
+        <PreviewTextures job={preview} />
         <group ref={flat}>
           <Apartment inside={inside} onRoomClick={onRoomClick} onRoomHover={setCursor} />
           <Furniture />

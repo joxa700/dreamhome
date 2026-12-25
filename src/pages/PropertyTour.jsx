@@ -6,7 +6,9 @@ import { TourLoader } from '../components/tour/TourLoader';
 import { ROOMS, TOTAL_AREA, roomArea } from '../components/tour/floorplan';
 import { initialQuality, saveQuality, savedQuality } from '../components/tour/quality';
 import { BoltIcon, ChevronLeftIcon, CubeIcon, DiamondIcon, EyeIcon, MoonIcon, PlanIcon, SunIcon, XrayIcon } from '../components/ui/Icons';
+import { useSceneRecovery } from '../hooks/useSceneRecovery';
 import { fetchProperty } from '../lib/properties';
+import { hasWebGL } from '../lib/webgl';
 import { formatArea } from '../utils/format';
 
 /*
@@ -31,17 +33,6 @@ function useMedia(query) {
     return () => list.removeEventListener('change', update);
   }, [query]);
   return match;
-}
-
-function hasWebGL() {
-  try {
-    const canvas = document.createElement('canvas');
-    return Boolean(
-      window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl'))
-    );
-  } catch {
-    return false;
-  }
 }
 
 class SceneBoundary extends Component {
@@ -102,7 +93,7 @@ export default function PropertyTour() {
   const [quality, setQuality] = useState(initialQuality);
   const [manualQuality, setManualQuality] = useState(() => Boolean(savedQuality()));
   const [ready, setReady] = useState(false);
-  const [hintFor, setHintFor] = useState(null); // which mode's hint is showing
+  const [hintFor, setHintFor] = useState(null); // which mode's hint is showing; 'lowered' = switched to "medium" by itself
   const [seenHints, setSeenHints] = useState(() => new Set());
 
   const webgl = useMemo(hasWebGL, []);
@@ -173,7 +164,6 @@ export default function PropertyTour() {
 
   const roomLabel = useCallback((rid) => t(`tour.rooms.${rid}`), [t]);
   const goLabel = useCallback((rid) => t('tour.goTo', { room: t(`tour.rooms.${rid}`) }), [t]);
-  const onReady = useCallback(() => setReady(true), []);
   const xray = useMemo(
     () => ({ on: xrayOn, layers, selected, onSelect: setSelected, unit: t('tour.xray.unit'), panel }),
     [xrayOn, layers, selected, t]
@@ -182,6 +172,19 @@ export default function PropertyTour() {
   const onSlow = useCallback(() => {
     if (!manualQuality) setQuality((q) => (q === 'high' ? 'medium' : q));
   }, [manualQuality]);
+
+  // Lost graphics or a frozen scene: back on "medium", and the visitor is told once the scene is there.
+  const lowered = useRef(false);
+  const onLowered = useCallback((reason) => {
+    if (reason === 'stall') setHintFor('lowered');
+    else lowered.current = true;
+  }, []);
+  const { sceneKey, status, onLost, onStall } = useSceneRecovery({ quality, setQuality, onLowered });
+  const onReady = useCallback(() => {
+    setReady(true);
+    if (lowered.current) setHintFor('lowered');
+    lowered.current = false;
+  }, []);
 
   const backToListing = (
     <Link to={`/properties/${id}`} className="btn btn-primary">
@@ -221,6 +224,17 @@ export default function PropertyTour() {
     );
   }
 
+  if (status === 'failed') {
+    return (
+      <TourMessage title={t('tour.lost.title')} text={t('tour.lost.text')}>
+        <button type="button" onClick={() => window.location.reload()} className="btn btn-primary">
+          {t('tour.error.retry')}
+        </button>
+        {backToListing}
+      </TourMessage>
+    );
+  }
+
   const p = property;
   const subtitle = t('tour.totalArea', {
     rooms: p.bedrooms ?? 3,
@@ -240,20 +254,27 @@ export default function PropertyTour() {
         }
       >
         <Suspense fallback={<TourLoader title={p.title} />}>
-          <TourCanvas
-            mode={mode}
-            room={room}
-            night={night}
-            quality={quality}
-            reducedMotion={reducedMotion}
-            roomLabel={roomLabel}
-            goLabel={goLabel}
-            onEnterRoom={enterRoom}
-            onReady={onReady}
-            onSlow={onSlow}
-            title={p.title}
-            xray={xray}
-          />
+          {status === 'recovering' ? (
+            <TourLoader title={p.title} />
+          ) : (
+            <TourCanvas
+              key={sceneKey}
+              mode={mode}
+              room={room}
+              night={night}
+              quality={quality}
+              reducedMotion={reducedMotion}
+              roomLabel={roomLabel}
+              goLabel={goLabel}
+              onEnterRoom={enterRoom}
+              onReady={onReady}
+              onSlow={onSlow}
+              onLost={onLost}
+              onStall={onStall}
+              title={p.title}
+              xray={xray}
+            />
+          )}
         </Suspense>
       </SceneBoundary>
 
@@ -315,7 +336,7 @@ export default function PropertyTour() {
               exit={{ opacity: 0, y: 8 }}
               className="tour-panel max-w-md rounded-full px-4 py-2 text-center text-xs text-ink-soft"
             >
-              {t({ plan: 'tour.hintPlan', inside: 'tour.hintInside', xray: 'tour.xray.hint' }[hintFor])}
+              {t({ plan: 'tour.hintPlan', inside: 'tour.hintInside', xray: 'tour.xray.hint', lowered: 'tour.lost.lowered' }[hintFor])}
             </motion.p>
           )}
         </AnimatePresence>

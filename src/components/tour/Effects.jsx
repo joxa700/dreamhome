@@ -1,4 +1,5 @@
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { useThree } from '@react-three/fiber';
 import { ToneMappingMode } from 'postprocessing';
 import { QUALITY } from './quality';
 
@@ -16,6 +17,8 @@ import { QUALITY } from './quality';
  */
 export default function Effects({ quality }) {
   const q = QUALITY[quality];
+  const gl = useThree((s) => s.gl);
+  if (gl.getContext().isContextLost()) return null; // the composer cannot be built then; GraphicsGuard restarts the scene
   return (
     <EffectComposer key={quality} multisampling={0} stencilBuffer={false}>
       {q.ao && (

@@ -7,6 +7,7 @@ import {
   EquirectangularReflectionMapping,
   MeshStandardMaterial,
   RepeatWrapping,
+  ShaderChunk,
   SRGBColorSpace,
   Texture,
   TextureLoader,
@@ -59,38 +60,69 @@ function set(name) {
 }
 
 const loader = new TextureLoader();
-let loadToken = 0;
-const loadedSize = {};
 
-/**
- * Load (or upgrade to) one texture size for every set, or only for `names`
- * (the showroom uses a few sets). Later calls win.
- */
-export function loadTextureSize(size, anisotropy = 4, names = Object.keys(TEXTURE_SETS)) {
-  const token = ++loadToken;
-  const jobs = [];
-  for (const name of names) {
-    if (loadedSize[name] === size) continue;
-    for (const map of MAPS) {
-      jobs.push(
-        loader.loadAsync(tourUrl(`textures/${name}_${size}_${map}.webp`)).then((loaded) => {
-          if (token !== loadToken && size !== 128) return; // a newer quality was picked meanwhile
-          const tex = set(name)[map];
-          tex.image = loaded.image;
-          tex.anisotropy = anisotropy;
-          tex.needsUpdate = true;
-        })
-      );
+/** One map of one set. texture.userData: `size` it shows now, `wanted` = the last one asked for, `job` = its request. */
+function loadMap(name, map, size, anisotropy) {
+  const tex = set(name)[map];
+  const own = tex.userData;
+  if (own.wanted === size) return own.job;
+  own.wanted = size;
+  own.job = loader.loadAsync(tourUrl(`textures/${name}_${size}_${map}.webp`)).then(
+    (loaded) => {
+      if (own.wanted !== size && own.size) return; // another size was picked meanwhile
+      // three.js gives a texture GPU storage of a fixed size on its first upload; without
+      // dispose() a bigger image does not fit into it and the old blurry one stays.
+      tex.dispose();
+      tex.image = loaded.image;
+      tex.anisotropy = anisotropy;
+      tex.needsUpdate = true;
+      own.size = size;
+    },
+    (error) => {
+      if (own.wanted === size) {
+        own.wanted = own.size; // may be asked for again
+        own.job = Promise.resolve();
+      }
+      throw error;
     }
-  }
-  return Promise.all(jobs).then(() => {
-    if (token === loadToken || size === 128) for (const name of names) loadedSize[name] = size;
-  });
+  );
+  return own.job;
 }
 
-let preview = null;
-/** The 128 px pass, shared by everyone; resolves when the shell can be shown. */
-export const previewTextures = () => (preview ??= loadTextureSize(128, 4));
+/**
+ * Load (or switch to) one texture size for every set, or only for `names`
+ * (the showroom uses a few sets). Later calls win. `relief` = anisotropy of the normal and orm maps.
+ */
+export const loadTextureSize = (size, anisotropy = 4, names = Object.keys(TEXTURE_SETS), relief = anisotropy) =>
+  Promise.all(names.flatMap((name) => MAPS.map((map) => loadMap(name, map, size, map === 'color' ? anisotropy : relief))));
+
+/** The sharp textures of a quality level (QUALITY), within what this GPU can do. */
+export function loadSharpTextures(q, gl, names) {
+  const max = gl.capabilities.getMaxAnisotropy();
+  return loadTextureSize(q.tex, Math.min(q.anisotropy, max), names, Math.min(q.reliefAnisotropy, max));
+}
+
+/**
+ * What the first frame needs: 128 px for the sets that have nothing yet. Sets
+ * that are already sharp stay, but never above `max`: after a graphics crash
+ * the scene must not start with the big textures again.
+ */
+export function firstTextures(max, names = Object.keys(TEXTURE_SETS)) {
+  const jobs = names.flatMap((name) =>
+    MAPS.map((map) => {
+      const { size } = set(name)[map].userData;
+      if (!size) return loadMap(name, map, 128, 4);
+      return size > max ? loadMap(name, map, max, 4) : null;
+    })
+  );
+  return Promise.all(jobs);
+}
+
+/** The textures and materials here outlive a canvas: let go of its renderer when it closes. */
+export function releaseMaterials() {
+  Object.values(sets).forEach((s) => Object.values(s).forEach((tex) => tex.dispose()));
+  if (cache) Object.values(cache).forEach((m) => m.dispose());
+}
 
 /* ------------------------------------------------------------- world UVs */
 
@@ -124,6 +156,20 @@ export function worldUV(geometry, metres) {
 
 /* ------------------------------------------------------------ materials */
 
+/*
+ * Two savings that leave the picture as it is; they pay for the sharp textures on "medium":
+ * - occlusion and roughness share one file: read it once per pixel, not twice;
+ * - surfaces turned away from the sun (ceilings, most walls) get nothing from it: skip its five shadow samples.
+ */
+const AO = ShaderChunk.aomap_fragment.replace('texture2D( aoMap, vAoMapUv )', 'texelRoughness');
+const LIGHTS = ShaderChunk.lights_fragment_begin.replace(
+  /(directLight\.color \*= \( directLight\.visible && receiveShadow)( \) \? getShadow\( directionalShadowMap)/,
+  '$1 && dot( geometryNormal, directLight.direction ) > 0.0$2'
+);
+function lighten(shader) {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', AO).replace('#include <lights_fragment_begin>', LIGHTS);
+}
+
 export function pbr(name, { color = '#ffffff', roughness = 1, metalness = 0, normalScale = 1, aoMapIntensity = 1, ...rest } = {}) {
   const s = set(name);
   const m = new MeshStandardMaterial({
@@ -138,6 +184,7 @@ export function pbr(name, { color = '#ffffff', roughness = 1, metalness = 0, nor
     metalness,
     ...rest,
   });
+  m.onBeforeCompile = lighten;
   m.userData.metres = TEXTURE_SETS[name];
   return m;
 }

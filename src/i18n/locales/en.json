@@ -1380,6 +1380,11 @@
       "text": "Check your internet connection and reload the page",
       "retry": "Reload"
     },
+    "lost": {
+      "title": "The graphics stopped",
+      "text": "This device could not keep the 3D scene running. Close other heavy tabs and reload the page.",
+      "lowered": "Switched to Medium quality to keep 3D smooth"
+    },
     "xray": {
       "title": "Technical view",
       "disclaimer": "Sample layout. Not a substitute for a real design",

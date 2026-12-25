@@ -1380,6 +1380,11 @@
       "text": "Internet aloqasini tekshirib, sahifani qayta yuklang",
       "retry": "Qayta yuklash"
     },
+    "lost": {
+      "title": "Grafika uzilib qoldi",
+      "text": "Qurilma 3D sahnani ushlab tura olmadi. Boshqa og'ir oynalarni yopib, sahifani qayta yuklang.",
+      "lowered": "Sahna silliq ishlashi uchun «O'rta» sifatga o'tildi"
+    },
     "xray": {
       "title": "Texnik ko'rinish",
       "disclaimer": "Namunaviy sxema. Haqiqiy loyiha o'rnini bosmaydi",

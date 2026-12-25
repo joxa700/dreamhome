@@ -11,7 +11,8 @@ import Dressing, { DressingModels, disposeDressing } from './Dressing';
 import { loadFloor } from './floor';
 import { HALL, KIOSK_ID, KIOSK_TARGET, SPAWN, STATIC_COLLIDERS, ZONE_IDS, ZONES } from './layout';
 import { DRESSING_COLLIDERS, STAND_SIZE, aimPoints, featurePlacement, standPlace } from './dressingPlan';
-import { loadTextureSize } from '../tour/materials';
+import { firstTextures, loadSharpTextures, releaseMaterials } from '../tour/materials';
+import GraphicsGuard from '../tour/GraphicsGuard';
 import { HDR_URL, prepareHdr, skyUrl } from '../tour/sky';
 import { QUALITY } from '../tour/quality';
 import { useThemeSwitching } from '../../lib/inkWipe';
@@ -31,8 +32,8 @@ const Effects = lazy(() => import('../tour/Effects'));
 
 // Only the texture sets the hall and its dressing use.
 const SETS = ['plaster', 'carpet', 'lightOak', 'walnut', 'linen'];
-let preview = null;
-const previewTextures = () => (preview ??= Promise.all([loadTextureSize(128, 4, SETS), loadFloor(256, 4)]));
+let floor = null;
+const previewTextures = (max) => Promise.all([firstTextures(max, SETS), (floor ??= loadFloor(256, 4))]);
 
 // Zones in loading order: nearest to the entrance first.
 const ZONE_ORDER = [...ZONE_IDS].sort(
@@ -173,8 +174,8 @@ function Lights({ ready, quality, shadowDirty }) {
 
 /* -------------------------------------------------------------- loading */
 
-function PreviewTextures() {
-  use(previewTextures());
+function PreviewTextures({ job }) {
+  use(job);
   return null;
 }
 
@@ -184,7 +185,7 @@ function TextureUpgrade({ ready, quality }) {
     if (!ready) return;
     const q = QUALITY[quality];
     const maxAniso = gl.capabilities.getMaxAnisotropy();
-    loadTextureSize(q.tex, Math.min(q.anisotropy, maxAniso), SETS);
+    loadSharpTextures(q, gl, SETS).catch(() => {}); // the preview stays
     // the floor is seen at a grazing angle: it needs twice the anisotropy
     loadFloor(q.tex * 2, Math.min(q.anisotropy * 2, maxAniso));
   }, [ready, quality, gl]);
@@ -236,10 +237,13 @@ export default function ShowroomCanvas({
   onProgress,
   onReady,
   onSlow,
+  onLost,
+  onStall,
   onCanvas,
 }) {
   const themeSwitching = useThemeSwitching();
   const q = QUALITY[quality];
+  const [preview] = useState(() => previewTextures(q.tex));
   const coarse = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches ?? false, []);
   const maxDpr = coarse ? Math.min(q.dpr, 1.25) : q.dpr;
   const [dpr, setDpr] = useState(maxDpr);
@@ -255,6 +259,7 @@ export default function ShowroomCanvas({
     () => () => {
       disposeModels();
       disposeDressing();
+      releaseMaterials();
     },
     []
   );
@@ -365,6 +370,7 @@ export default function ShowroomCanvas({
           else onSlow?.();
         }}
       />
+      <GraphicsGuard ready={hallReady} onLost={onLost} onStall={onStall} />
       <Lights ready={hallReady} quality={quality} shadowDirty={shadowDirty} />
       <Player
         rig={rig}
@@ -378,7 +384,7 @@ export default function ShowroomCanvas({
       />
 
       <Suspense fallback={null}>
-        <PreviewTextures />
+        <PreviewTextures job={preview} />
         <Hall zoneTitles={labels.zones} brand={labels.brand} aims={aims} />
         <Kiosk labels={kioskLabels} focused={focusedId === KIOSK_ID} printing={printing} />
         <Dressing labels={dressLabels} stands={stands} />

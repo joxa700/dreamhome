@@ -35,8 +35,13 @@ export default function CartDock({ ref, button = true }) {
           type="button"
           onClick={() => setPanel('cart')}
           aria-label={t('interior.cart.open', { count: cart.count })}
-          // Left of the assistant's button (AssistantWidget).
-          style={{ bottom: 'calc(max(1.25rem, env(safe-area-inset-bottom)) + var(--dh-bottom-bar, 0px))' }}
+          // Left of the assistant's button (AssistantWidget), and moves out of the page's way with it (useDodge).
+          data-floating=""
+          style={{
+            bottom: 'calc(max(1.25rem, env(safe-area-inset-bottom)) + var(--dh-bottom-bar, 0px))',
+            translate: '0 var(--dh-dodge, 0px)',
+            transition: 'translate 0.3s var(--ease-lux), transform 0.35s var(--ease-lux), background-color 0.35s var(--ease-lux)',
+          }}
           className="btn btn-primary fixed right-[5.25rem] z-40 h-14 pr-5 pl-4 shadow-xl shadow-black/20 sm:right-[6.25rem]"
         >
           <span className="relative">

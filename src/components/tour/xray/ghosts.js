@@ -34,7 +34,7 @@ export function createGhosts(root) {
       ghost.forceSinglePass = true; // two-sided cloth in one pass
       copies.set(key, { real, ghost, look: LOOK[role], from: real.color.clone(), sample: mesh });
     }
-    pairs.push({ mesh, real: mesh.material, ghost: copies.get(key).ghost });
+    pairs.push({ mesh, real: mesh.material, ghost: copies.get(key).ghost, order: mesh.renderOrder });
   });
   const list = [...copies.values()];
   let worn = false;
@@ -56,7 +56,10 @@ export function createGhosts(root) {
     wear(on) {
       if (on === worn) return;
       worn = on;
-      for (const p of pairs) p.mesh.material = on ? p.ghost : p.real;
+      for (const p of pairs) {
+        p.mesh.material = on ? p.ghost : p.real;
+        p.mesh.renderOrder = on ? 0 : p.order; // see-through parts sort by distance only
+      }
     },
     /** x: 0 = as built, 1 = see-through. Lamp glow and night colours keep following the originals. */
     update(x) {

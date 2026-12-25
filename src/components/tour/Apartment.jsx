@@ -92,6 +92,12 @@ function buildShell(mats) {
 
 const stop = (e) => e.stopPropagation();
 
+/*
+ * Draw order (renderOrder) of the solid parts: furniture 0, walls 1, floors and
+ * ceiling 2, what lies under them 3. Whatever is hidden behind something already drawn
+ * costs nothing, so the big surfaces go last. The glass keeps its own place.
+ */
+const SHELL_ORDER = { wall: 1, clad: 1, door: 1 };
 const SHELL_MATERIAL = { wall: 'wall', clad: 'tileWall', glass: 'glass', frame: 'frame', door: 'door' };
 
 function ShellSet({ set, mats }) {
@@ -103,6 +109,7 @@ function ShellSet({ set, mats }) {
           geometry={set[kind]}
           material={mats[mat]}
           userData={{ xray: { glass: 'keep', frame: 'frame' }[kind] ?? 'wall' }}
+          renderOrder={SHELL_ORDER[kind] ?? 0}
           castShadow={kind !== 'glass'}
           receiveShadow={kind !== 'glass'}
           onClick={kind === 'frame' ? undefined : stop}
@@ -172,11 +179,11 @@ export default function Apartment({ inside, onRoomClick, onRoomHover }) {
     <group>
       {/* ground and slab: only in "Reja" — inside, the windows look out at the panorama */}
       <group ref={groundRef} userData={{ xray: 'keep' }}>
-        <mesh rotation-x={-Math.PI / 2} position={[SIZE.w / 2, -0.32, SIZE.d / 2]} material={mats.ground} receiveShadow>
+        <mesh rotation-x={-Math.PI / 2} position={[SIZE.w / 2, -0.32, SIZE.d / 2]} material={mats.ground} renderOrder={3} receiveShadow>
           <planeGeometry args={[80, 80]} />
         </mesh>
       </group>
-      <mesh position={[SIZE.w / 2, -0.16, SIZE.d / 2]} material={mats.slab} receiveShadow userData={{ xray: 'keep' }}>
+      <mesh position={[SIZE.w / 2, -0.16, SIZE.d / 2]} material={mats.slab} renderOrder={3} receiveShadow userData={{ xray: 'keep' }}>
         <boxGeometry args={[SIZE.w + 0.6, 0.3, SIZE.d + 0.6]} />
       </mesh>
 
@@ -186,6 +193,7 @@ export default function Apartment({ inside, onRoomClick, onRoomHover }) {
           key={f.room.id}
           geometry={f.geometry}
           material={f.mat}
+          renderOrder={2}
           receiveShadow
           userData={{ xray: 'keep' }}
           onClick={click(f.room)}
@@ -207,7 +215,7 @@ export default function Apartment({ inside, onRoomClick, onRoomHover }) {
       <group ref={upperRef} position-y={CUT_H} scale-y={inside ? 1 : 0.001} visible={inside}>
         <ShellSet set={geo.upper} mats={mats} />
         <group ref={ceilingRef} visible={inside} userData={{ xray: 'keep' }}>
-          <mesh geometry={ceiling} material={mats.ceiling} castShadow receiveShadow />
+          <mesh geometry={ceiling} material={mats.ceiling} renderOrder={2} castShadow receiveShadow />
         </group>
       </group>
     </group>

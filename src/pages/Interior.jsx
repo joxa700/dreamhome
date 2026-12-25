@@ -15,8 +15,10 @@ import { useToast } from '../components/ui/Toast';
 import { useAddBundle } from '../hooks/useAddBundle';
 import { useBundles } from '../hooks/useBundles';
 import { useRatings } from '../hooks/useRatings';
+import { useSceneRecovery } from '../hooks/useSceneRecovery';
 import { useCart } from '../context/CartContext';
 import { fetchShowroomProducts, localized } from '../lib/furniture';
+import { hasWebGL } from '../lib/webgl';
 import { formatUzs } from '../utils/format';
 import { EASE_LUX } from '../components/Page';
 
@@ -31,15 +33,6 @@ import { EASE_LUX } from '../components/Page';
 
 const loadScene = () => import('../components/showroom/ShowroomCanvas');
 const ShowroomCanvas = lazy(loadScene);
-
-function hasWebGL() {
-  try {
-    const canvas = document.createElement('canvas');
-    return Boolean(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
-  } catch {
-    return false;
-  }
-}
 
 class SceneBoundary extends Component {
   state = { error: null };
@@ -371,6 +364,16 @@ export default function Interior() {
   const onSlow = useCallback(() => {
     if (!manualQuality) setQuality((q) => (q === 'high' ? 'medium' : q));
   }, [manualQuality]);
+  // Lost graphics or a frozen hall: back on "medium". The visitor keeps their place (rig) and the cart.
+  const onLowered = useCallback(() => toast.show(t('tour.lost.lowered'), { duration: 6000 }), [toast, t]);
+  const { sceneKey, status, onLost, onStall } = useSceneRecovery({ quality, setQuality, onLowered });
+  useEffect(() => {
+    if (status !== 'recovering') return;
+    setReady(false); // the loading card, until the new scene is up
+    setProgress({ pct: null, loaded: 0, total: 0 });
+    setInspectId(null); // its 360° view lost its graphics too
+    setFocusedId(null);
+  }, [status]);
   const onCanvas = useCallback((el) => {
     canvas.current = el;
   }, []);
@@ -438,6 +441,17 @@ export default function Interior() {
     );
   }
 
+  if (status === 'failed') {
+    return (
+      <Message title={t('tour.lost.title')} text={t('tour.lost.text')}>
+        <button type="button" onClick={() => window.location.reload()} className="btn btn-primary">
+          {t('tour.error.retry')}
+        </button>
+        {catalog}
+      </Message>
+    );
+  }
+
   const showPause = entered && !touch && !locked && !panel;
   const pct = progress.pct == null ? null : Math.round(progress.pct);
   const streaming = ready && progress.total > 0 && progress.loaded < progress.total;
@@ -454,9 +468,10 @@ export default function Interior() {
           </Message>
         }
       >
-        {products && (
+        {products && status === 'ok' && (
           <Suspense fallback={null}>
             <ShowroomCanvas
+              key={sceneKey}
               items={items}
               rig={rig}
               quality={quality}
@@ -474,6 +489,8 @@ export default function Interior() {
               onProgress={onProgress}
               onReady={onReady}
               onSlow={onSlow}
+              onLost={onLost}
+              onStall={onStall}
               onCanvas={onCanvas}
             />
           </Suspense>
@@ -679,7 +696,7 @@ export default function Interior() {
 
       {/* ------------------------------------------------- entry and pause */}
       <AnimatePresence>
-        {(!entered || showPause) && (
+        {(!entered || !ready || showPause) && (
           <motion.div
             key="entry"
             initial={{ opacity: 0 }}
@@ -699,7 +716,7 @@ export default function Interior() {
               <h1 className="mt-3 text-3xl leading-tight sm:text-[2.6rem]">{t('interior.brand')}</h1>
               {!entered && <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-ink-soft">{t('interior.showroom.lead')}</p>}
 
-              {!entered && !ready ? (
+              {!ready ? (
                 <div className="mx-auto mt-8 w-64 max-w-full" role="status" aria-live="polite">
                   <div className="h-[3px] overflow-hidden rounded-full bg-beige">
                     {pct == null ? (

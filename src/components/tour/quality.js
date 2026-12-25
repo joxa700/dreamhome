@@ -2,14 +2,35 @@
  * Render quality of the 3D tour. Pure data, no three.js: the tour page reads
  * it too. "high" is the desktop default, "medium" the phone / tablet one;
  * a manual choice is remembered in localStorage.
+ *
+ * anisotropy keeps floors sharp towards the horizon and is the dear part of a
+ * big texture. On "medium" only the colour gets it, not the relief and gloss maps.
  */
 
 export const QUALITY = {
-  high: { tex: 1024, sky: '4k', shadowMap: 2048, shadowRadius: 4, ao: true, bloom: true, dpr: 1.5, anisotropy: 8 },
-  medium: { tex: 512, sky: '2k', shadowMap: 1024, shadowRadius: 2, ao: false, bloom: false, dpr: 1.25, anisotropy: 4 },
+  high: { tex: 1024, sky: '4k', shadowMap: 2048, shadowRadius: 4, ao: true, bloom: true, dpr: 1.5, anisotropy: 8, reliefAnisotropy: 8 },
+  medium: { tex: 512, sky: '2k', shadowMap: 1024, shadowRadius: 2, ao: false, bloom: false, dpr: 1.25, anisotropy: 4, reliefAnisotropy: 1 },
 };
 
 const KEY = 'dh_tour_quality';
+// This tab lost its graphics (or froze) on "high": start on "medium" until the visitor picks again.
+const UNSTABLE = 'dh_tour_unstable';
+
+const unstable = () => {
+  try {
+    return Boolean(sessionStorage.getItem(UNSTABLE));
+  } catch {
+    return false; // private mode
+  }
+};
+
+export function markUnstable() {
+  try {
+    sessionStorage.setItem(UNSTABLE, '1');
+  } catch {
+    // ignore
+  }
+}
 
 export function autoQuality() {
   if (typeof window === 'undefined') return 'high';
@@ -29,11 +50,12 @@ export function savedQuality() {
   }
 }
 
-export const initialQuality = () => savedQuality() ?? autoQuality();
+export const initialQuality = () => (unstable() ? 'medium' : (savedQuality() ?? autoQuality()));
 
 export function saveQuality(q) {
   try {
     localStorage.setItem(KEY, q);
+    sessionStorage.removeItem(UNSTABLE);
   } catch {
     // ignore
   }

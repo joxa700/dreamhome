@@ -12,6 +12,7 @@ import { compareList } from '../../lib/localList';
 import { EASE_LUX } from '../Page';
 import { withNext } from '../../lib/authRedirect';
 import { AUTH_PATHS } from '../../layouts/AuthShell';
+import { afterPaint } from '../../lib/afterPaint';
 
 export const NAV_LINKS = [
   { to: '/', key: 'nav.home', end: true },
@@ -36,9 +37,12 @@ export default function Navbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
+    const cancel = afterPaint(onScroll);
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      cancel();
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   // Close the mobile menu on navigation.

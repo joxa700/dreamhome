@@ -1,14 +1,10 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { matchPath, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout';
 import DashboardLayout from './layouts/DashboardLayout';
 import ProtectedRoute, { GuestRoute } from './components/ProtectedRoute';
 
 import Home from './pages/Home';
-import Properties from './pages/Properties';
-import PropertyDetail from './pages/PropertyDetail';
-import Compare from './pages/Compare';
-import Contact from './pages/Contact';
 import { TourLoader } from './components/tour/TourLoader';
 import NotFound from './pages/NotFound';
 import Spinner from './components/ui/Spinner';
@@ -16,11 +12,27 @@ import BrandLoader from './components/ui/BrandLoader';
 import AssistantWidget from './components/assistant/AssistantWidget';
 import { useAuth } from './context/AuthContext';
 import { useReloadOnNewBuild } from './lib/freshness';
+import { lazyPage, onFirstInteraction } from './lib/lazyPage';
+import { loadAllLanguages } from './i18n';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
 import VerifyEmail from './pages/auth/VerifyEmail';
+
+// Not needed on the home page, so not in the main bundle. The page in the address bar is asked for at once,
+// the others (and the other languages) as soon as the visitor does anything: moving between pages never waits.
+const Properties = lazyPage(() => import('./pages/Properties'));
+const PropertyDetail = lazyPage(() => import('./pages/PropertyDetail'));
+const Compare = lazyPage(() => import('./pages/Compare'));
+const Contact = lazyPage(() => import('./pages/Contact'));
+const MAIN_PAGES = { '/properties': Properties, '/properties/:id': PropertyDetail, '/compare': Compare, '/contact': Contact };
+for (const [path, Screen] of Object.entries(MAIN_PAGES)) if (matchPath(path, window.location.pathname)) Screen.preload();
+onFirstInteraction(() => {
+  Object.values(MAIN_PAGES).forEach((Screen) => Screen.preload());
+  loadAllLanguages().catch(() => {}); // loaded on the switch itself then
+});
+
 // Dashboards load on demand: charts and image compression stay out of the public bundle.
 const named = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })));
 const DashboardSection = named(() => import('./pages/dashboard/DashboardPages'), 'DashboardSection');
@@ -33,7 +45,8 @@ const SellerProperties = named(() => import('./pages/dashboard/seller/SellerPage
 const PropertyForm = lazy(() => import('./pages/dashboard/seller/PropertyForm'));
 const AdminOverview = lazy(() => import('./pages/dashboard/admin/AdminOverview'));
 const AdminProperties = lazy(() => import('./pages/dashboard/admin/AdminProperties'));
-const ImportListings = lazy(() => import('./pages/dashboard/admin/ImportListings'));
+// It reads column names in all three languages, so their texts come first (lib/listingImport.js).
+const ImportListings = lazy(() => loadAllLanguages().then(() => import('./pages/dashboard/admin/ImportListings')));
 const AdminUsers = lazy(() => import('./pages/dashboard/admin/AdminUsers'));
 const AdminFurniture = lazy(() => import('./pages/dashboard/admin/AdminFurniture'));
 const FurnitureForm = lazy(() => import('./pages/dashboard/admin/FurnitureForm'));
@@ -139,9 +152,6 @@ export default function App() {
         {/* Everything else: logged-in users only */}
         <Route element={<ProtectedRoute />}>
           <Route index element={<Home />} />
-          <Route path="properties" element={<Properties />} />
-          <Route path="properties/:id" element={<PropertyDetail />} />
-          <Route path="compare" element={<Compare />} />
           <Route
             path="about"
             element={
@@ -151,6 +161,10 @@ export default function App() {
             }
           />
           {[
+            ['properties', Properties],
+            ['properties/:id', PropertyDetail],
+            ['compare', Compare],
+            ['contact', Contact],
             ['interior', FurnitureCatalog],
             ['interior/products/:id', FurnitureProduct],
           ].map(([path, Screen]) => (
@@ -165,7 +179,6 @@ export default function App() {
             />
           ))}
           <Route path="interior/catalog" element={<OldCatalogLink />} />
-          <Route path="contact" element={<Contact />} />
 
           {/* Dashboards (role-protected) */}
           {dashboardRoutes('buyer', <BuyerOverview />, [

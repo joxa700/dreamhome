@@ -5,11 +5,23 @@ import Footer from '../components/layout/Footer';
 import CompareBar from '../components/property/CompareBar';
 import { useAuth } from '../context/AuthContext';
 import AuthShell, { AUTH_PATHS } from './AuthShell';
+import { afterPaint } from '../lib/afterPaint';
+
+let opened = false; // the first page of this visit has been drawn
 
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    const toTop = () => window.scrollTo({ top: 0, behavior: 'instant' });
+    if (opened) {
+      toTop();
+      return undefined;
+    }
+    // The page was just opened, so it is at the top already; this only matters after a reload.
+    return afterPaint(() => {
+      opened = true;
+      toTop();
+    });
   }, [pathname]);
   return null;
 }

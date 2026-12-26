@@ -29,6 +29,7 @@ Service role kaliti hech qachon frontendga yoki gitga tushmasligi kerak — u fa
 src/
   App.jsx                 marshrutlar; dashboard sahifalari React.lazy bilan
   main.jsx                provayderlar: Router > Auth > MotionConfig > Toast > Favorites > Cart
+  fonts.css               Inter va Playfair Display (`assets/fonts/`, o'zimizda; lotin fayllarini `index.html` oldindan so'raydi)
   index.css               dizayn tokenlari va .btn / .card-lux / .input-lux kabi klasslar
   context/                AuthContext (session, profile, role; signInWithGoogle, verifySignupCode, resendSignupCode, verifyResetCode, `recovering`), FavoritesContext, CartContext (Interior savati, localStorage `dh_cart`)
   hooks/useCompare.js     taqqoslash ro'yxati + toastlar
@@ -57,6 +58,8 @@ src/
     dbErrors.js           `isMissingSchema(error)` — migratsiya hali ishga tushirilmagan (ustun/jadval yo'q); sahifalar shu bilan yiqilmay ishlaydi
     images.js             rasm o'lchami (`sized`, `photoProps` — srcset, `photoAlt` — xona nomi bilan alt), marketing rasmlari
     listingRenders.js     e'lonning vizualizatsiya rasmlari (`public/listings/`): manzildan taniydi, xona nomi, kichik nusxalar
+    lazyPage.jsx          `lazyPage` (oldindan yuklansa kutish belgisisiz ochiladigan lazy sahifa, fayl topilmasa bir marta qayta yuklaydi), `onFirstInteraction`
+    afterPaint.js         kadr chizilgandan keyin bajarish (scroll o'qish/yozish forced reflow bermasligi uchun)
     heroSlides.js         bosh sahifa slayderi: rasmlar tartibi, srcset, qoplama kuchi (`index.html` dagi preload bilan bir xil bo'lsin)
   components/
     layout/               Navbar, Footer, UserMenu (Avatar), LanguageSwitcher, Logo
@@ -292,6 +295,7 @@ Yangi migratsiya: `supabase/migrations/00N_<nom>.sql`, idempotent (`if not exist
 
 ## i18n qoidalari
 
+- Asosiy paketda faqat `uz`, `ru` va `en` alohida chunk (`i18n/index.js`). Uchala til matni birdan kerak bo'lsa, avval `loadAllLanguages()` ni kuting (Excel import shunday).
 - UI matni hech qachon kodga yozilmaydi — faqat `t('kalit')`. Har yangi kalit **uchala** faylga (`uz`, `ru`, `en`) birdan qo'shiladi.
 - Standart til `uz` (`fallbackLng`), tanlov `localStorage.dh_lang` da.
 - O'zbekcha lotin yozuvida, apostrof oddiy `'` (`o'`, `g'`, `ko'rish`) — `‘` yoki `ʻ` emas.
@@ -542,7 +546,17 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Ketma-ket 8 kadr 200 ms dan uzun bo'lsa ham "O'rta"ga o'tadi, qo'lda "Yuqori" tanlangan bo'lsa ham. Bu tanlovni o'chirmaydi: `sessionStorage.dh_tour_unstable` faqat shu tab uchun, "Yuqori" qayta bosilsa o'chadi
 - AI tugmasi va Interior savat tugmasi (`data-floating`) aylantirish to'xtagach eng yaqin bo'sh joyga ko'tariladi (`--dh-dodge`). Yangi suzuvchi tugma qo'shilsa, unga ham `data-floating` bering. Balandligi 96 px dan katta havolalar (karta, rasm) to'siq hisoblanmaydi
 
+**Day 31 — tezlik (`tezlik` branch)**
+- `public/robots.txt`. Vercel avval haqiqiy faylni beradi, rewrite faqat fayl yo'q bo'lsa ishlaydi, shuning uchun `vercel.json` o'zgarmagan
+- Shriftlar Google Fonts'dan emas, saytning o'zidan: sahifani to'xtatib turadigan begona CSS yo'q. Google Fonts havolasini qaytarmang
+- Properties, PropertyDetail, Compare, Contact, `ru` va `en` alohida chunk'larda. Ochilayotgan sahifa darhol, qolganlari birinchi harakatda (sichqoncha, barmoq, klaviatura) yuklanadi, shuning uchun o'tishda kutish belgisi chiqmaydi. Login va boshqa auth sahifalari ataylab asosiy paketda
+- Birinchi chizishdagi forced reflow `ScrollToTop` (`window.scrollTo`) va `Navbar` (`scrollY`) dan edi, endi ikkalasi `afterPaint` bilan. Boshqa sahifaga o'tishdagi scroll o'zgarmagan
+- Qolgan ishlatilmaydigan JS (~126 KB) React, framer-motion va Supabase ichida. Supabase'ning Realtime qismi (~56 KB, siqilmagan) ishlatilmaydi, lekin `createClient` uni doim qo'shadi
+- Third-party cookie: bosh sahifa murojaat qiladigan hostlardan faqat Supabase cookie yuboradi (`__cf_bm`, Cloudflare bot himoyasi, `supabase.co`). Kod bilan o'chirib bo'lmaydi
+
 ## Ochiq ishlar
+
+- Day 31: production build lokal stendda (soxta Supabase API, headless Chromium) tekshirildi. Haqiqiy login bilan, Safari va telefonda sinalmagan. Lighthouse'dagi ikkita cookie toza profilda takrorlanmadi
 
 - Day 30: production build headless Chromium'da (GTX 950M, 320–1920px, soxta Supabase API) tekshirildi, grafika uzilishi `loseContext()` va GPU jarayonini yiqitish bilan sinaldi. Haqiqiy telefon va Safari'da sinalmagan. About'dagi FAQ past ekranda (610 px) butun ustunni egallasa, tugma bitta savol qatori chetiga tegib turadi. Xona rejalashtirgich va mahsulotning 360° ko'rinishida grafika uzilishidan tiklash yo'q
 
@@ -578,6 +592,6 @@ Git tarixi Day 2 dan boshlanadi (`e38604d` Day 1–2 ni birga saqlaydi), shuning
 - Google va to'g'ri kod bilan to'liq oqim haqiqiy pochta/Google akkaunt bilan sinalmagan
 - Storage bucketlari hali URL orqali ommaviy (rasm/GLB havolasini bilgan mehmon ochadi) — to'liq yopish uchun private bucket + signed URL kerak
 - Telegram oqimi migratsiya 005 va secretlar qo'yilgandan keyin haqiqiy bot bilan sinalishi kerak
-- Asosiy JS paket ~1.1 MB / 338 KB gzip (Vite ogohlantiradi); Leaflet alohida: 150 KB / 44 KB gzip; umumiy three chunk'i ~1.05 MB / 282 KB gzip + Effects ~380 KB / 185 KB gzip, faqat tur yoki shourum ochilganda.
+- Asosiy JS paket ~0.9 MB / 282 KB gzip (Vite ogohlantiradi); Leaflet alohida: 150 KB / 44 KB gzip; umumiy three chunk'i ~1.05 MB / 282 KB gzip + Effects ~380 KB / 185 KB gzip, faqat tur yoki shourum ochilganda.
   Shourum: sahifa 30 KB / 10 KB gzip, sahna (bezaklar bilan) 50 KB / 18 KB, 360° ko'ruvchi 23 KB / 7.3 KB; assetlar — 4 ta tekstura to'plami (128px 27 KB, keyin 512px 0.3 MB yoki 1024px 1.4 MB), HDRI 1.6 MB, panorama 0.1/0.5 MB, demo modellar 6.7 MB (zona-zona), bezak GLB'lari ~1.5 MB.
   Tur assetlari jami 8.5 MB: birinchi ekrangacha ~3.2 MB (JS + modellar + 128px teksturalar), keyin Yuqori ~5 MB / O'rta ~2.5 MB

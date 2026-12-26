@@ -2,7 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
-import './i18n';
+import { i18nReady } from './i18n';
+import './fonts.css';
 import './index.css';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -11,7 +12,10 @@ import { FavoritesProvider } from './context/FavoritesContext';
 import { CartProvider } from './context/CartContext';
 import App from './App';
 
-createRoot(document.getElementById('root')).render(
+const root = createRoot(document.getElementById('root'));
+
+// Russian and English are separate files: the first drawing waits for the visitor's language.
+i18nReady.then(() => root.render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>
@@ -29,4 +33,4 @@ createRoot(document.getElementById('root')).render(
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>
-);
+));

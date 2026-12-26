@@ -39,6 +39,13 @@ Four photos from Pexels, checked on 24 December 2026.
 - License: CC0 1.0 (public domain) — https://polyhaven.com/license
 - Edited by us: cut into 60 × 12 cm planks and laid as a seamless herringbone tile, toned, with our own relief and roughness maps (`scripts/showroom-floor.mjs`).
 
+## Text fonts — `src/assets/fonts/*.woff2`
+
+- Inter — The Inter Project Authors, https://github.com/rsms/inter
+- Playfair Display — The Playfair Project Authors, https://github.com/clauseggers/Playfair
+- License: SIL Open Font License 1.1 (hosting and commercial use allowed) — https://openfontlicense.org
+- The files Google Fonts serves (Inter v21, Playfair Display v40; latin, latin-ext, cyrillic, cyrillic-ext), unchanged.
+
 ## Logo
 
 - DREAMHOME logo — the owner's own; SVG redraw in `public/brand/*.svg` (wordmark letters outlined from Cormorant Garamond, SIL OFL).
